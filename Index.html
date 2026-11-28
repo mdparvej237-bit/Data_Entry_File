@@ -566,7 +566,8 @@
   </div>
 
   <script>
-    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxnhxv6W2mbioObHQC2iSAmjhfbWZM-BQiY6dfoQNNYvPShsUErFs8aHQXfAGbm84tHlQ/exec";
+    // চাইলে নিচের খালি কোটেশনের ভেতরে আপনার Google Apps Script Web App (/exec) URL বসাতে পারেন
+    const SHEET_WEBAPP_URL = "";
 
     const STORAGE_KEYS = {
       row: "jl_prod_row_v1",
@@ -800,7 +801,7 @@
       document.getElementById("entry-sah").value = "";
       document.getElementById("entry-eff").value = "";
       idInput.focus();
-      flashStatus(`Saved ID ${id} to Row file & syncing to Google Sheet...`);
+      flashStatus(`Saved ID ${id} to Row file (Row ${rowData.length + 4})`);
 
       if (SHEET_WEBAPP_URL) {
         fetch(SHEET_WEBAPP_URL, {
@@ -808,24 +809,7 @@
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "saveRow", row: newRow })
-        })
-          .then(() => flashStatus(`Saved ID ${id} to Row file & Google Sheet`))
-          .catch(() => flashStatus(`Saved locally (Sheet sync pending)`, true));
-      }
-    }
-
-    async function loadFromGoogleSheet() {
-      if (!SHEET_WEBAPP_URL) return;
-      try {
-        const res = await fetch(SHEET_WEBAPP_URL);
-        const data = await res.json();
-        if (Array.isArray(data.admin) && data.admin.length) adminData = data.admin;
-        if (Array.isArray(data.operators) && data.operators.length) opData = data.operators;
-        if (Array.isArray(data.rows) && data.rows.length) rowData = data.rows;
-        saveState();
-        renderAll();
-      } catch (err) {
-        // Keep local data if fetch fails
+        }).catch(() => {});
       }
     }
 
@@ -1017,7 +1001,6 @@
     }
 
     renderAll();
-    loadFromGoogleSheet();
   </script>
 </body>
 </html>
