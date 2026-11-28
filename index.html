@@ -599,7 +599,6 @@
   </style>
 </head>
 <body>
-  <!-- ================= PIN GATE ================= -->
   <div id="access-pin-gate" class="pin-gate-screen">
     <h2 style="margin: 0 0 8px; color: #1e3a5f;">JL Fashion's Limited</h2>
     <p class="status-note">Enter PIN to continue</p>
@@ -611,7 +610,6 @@
     </p>
   </div>
 
-  <!-- ================= MAIN APPLICATION SHELL ================= -->
   <div id="main-app-shell" class="app-shell" style="display: none;">
     <div class="top-header">
       <div>
@@ -638,7 +636,6 @@
       <button class="tab-btn report-tab" data-tab="share-tab">Share View</button>
     </div>
 
-    <!-- ================= TAB 1: ENTRY FILE ================= -->
     <section id="entry-file" class="tab-content full-only-content">
       <div class="action-row" style="max-width: 1020px; margin: 0 auto 6px;">
         <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Exact SMV)</span>
@@ -805,7 +802,6 @@
       <datalist id="style-datalist"></datalist>
     </section>
 
-    <!-- ================= TAB 2: ROW FILE ================= -->
     <section id="row-file" class="tab-content full-only-content">
       <div class="action-row">
         <div>
@@ -850,7 +846,6 @@
       </div>
     </section>
 
-    <!-- ================= TAB 3: ADMIN ================= -->
     <section id="admin-tab" class="tab-content full-only-content">
       <div class="action-row">
         <div>
@@ -883,7 +878,6 @@
       <div id="admin-style-groups"></div>
     </section>
 
-    <!-- ================= TAB 4: OPERATOR INFO ================= -->
     <section id="operator-tab" class="tab-content full-only-content">
       <div class="action-row">
         <div>
@@ -927,7 +921,6 @@
       </div>
     </section>
 
-    <!-- ================= TAB 5: MONTHLY REPORT ================= -->
     <section id="monthly-tab" class="tab-content report-tab-content">
       <div class="action-row">
         <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
@@ -935,7 +928,6 @@
           <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
           <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoReportData()">Load Demo Report Data</button>
         </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
@@ -950,7 +942,6 @@
       </div>
     </section>
 
-    <!-- ================= TAB 6: SHARE VIEW ================= -->
     <section id="share-tab" class="tab-content report-tab-content">
       <div class="action-row">
         <div>
@@ -962,9 +953,8 @@
           <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
           <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoReportData()">Load Demo Report Data</button>
-          <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
-          <button type="button" id="btn-share-download-all" class="btn btn-export">Download Month Report</button>
+          <button type="button" class="btn btn-save" id="btn-share-download-date">Download Date Report</button>
+          <button type="button" class="btn btn-export" id="btn-share-download-all">Download Month Report</button>
         </div>
       </div>
 
@@ -1029,13 +1019,6 @@
       { id: "113991", name: "Parvej", dep: "Sewing", line: "A-00", jobtype: "Interlock" }
     ];
 
-    const DEMO_REPORT_ROWS = [
-      { date: "2026-11-27", id: "113991", name: "Parvej", dep: "Sewing", jobtype: "Interlock", line: "A-00", style: "1895", operation: "Interlock", smv: 1.5, output: 450, wh: 8, tgt: 336, extra: 114, sah: 11.25, eff: "140.6%", incentive: 271.2 },
-      { date: "2026-11-28", id: "113991", name: "Parvej", dep: "Sewing", jobtype: "Interlock", line: "A-00", style: "1895", operation: "Linking", smv: 1.2, output: 360, wh: 8, tgt: 420, extra: 0, sah: 7.2, eff: "90.0%", incentive: 76.8 },
-      { date: "2026-11-27", id: "105432", name: "Rahim", dep: "Knitting", jobtype: "Rib", line: "B-01", style: "1895", operation: "Interlock", smv: 1.0, output: 420, wh: 8, tgt: 504, extra: 0, sah: 7.0, eff: "87.5%", incentive: 67.2 },
-      { date: "2026-11-28", id: "112345", name: "Sajib", dep: "Linking", jobtype: "V-neck", line: "C-02", style: "1895", operation: "Linking", smv: 0.8, output: 300, wh: 8, tgt: 630, extra: 0, sah: 4.0, eff: "50.0%", incentive: 0.0 }
-    ];
-
     function loadPersistentState(key, initialFallback) {
       const raw = localStorage.getItem(key);
       if (raw !== null) {
@@ -1060,7 +1043,7 @@
     const todayISO = "2026-11-28";
     document.getElementById("entry-date").value = todayISO;
     document.getElementById("row-filter-date").value = todayISO;
-    document.getElementById("share-date-picker").value = "2026-11-27";
+    document.getElementById("share-date-picker").value = todayISO;
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
@@ -1069,13 +1052,6 @@
       localStorage.setItem(STORAGE_KEYS.admin, JSON.stringify(adminData));
       localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
     }
-
-    window.loadDemoReportData = function () {
-      rowData = JSON.parse(JSON.stringify(DEMO_REPORT_ROWS));
-      saveState();
-      syncLiveUI();
-      alert("Demo report data loaded for November 2026!");
-    };
 
     window.downloadBackupJson = function () {
       const payload = {
@@ -1100,9 +1076,9 @@
       reader.onload = function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.rows)) rowData = parsed.rows;
-          if (Array.isArray(parsed.admin)) adminData = parsed.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
-          if (Array.isArray(parsed.operators)) opData = parsed.operators;
+          if (Array.isArray(parsed.rows) && parsed.rows.length > 0) rowData = parsed.rows;
+          if (Array.isArray(parsed.admin) && parsed.admin.length > 0) adminData = parsed.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
+          if (Array.isArray(parsed.operators) && parsed.operators.length > 0) opData = parsed.operators;
           saveState();
           syncLiveUI();
           alert("Data restored successfully!");
@@ -1481,26 +1457,31 @@
       }
     }
 
+    // Safe sync: never wipe existing non-empty local data if remote returns empty/error
     async function loadFromGoogleSheet() {
       if (!SHEET_WEBAPP_URL) return;
       try {
         const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
         const data = await res.json();
-        let synced = false;
-        if (Array.isArray(data.admin) && data.admin.length) {
+        if (!data || typeof data !== "object") return;
+
+        let changed = false;
+        if (Array.isArray(data.admin) && data.admin.length > 0) {
           adminData = data.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
-          synced = true;
+          changed = true;
         }
-        if (Array.isArray(data.operators) && data.operators.length) {
+        if (Array.isArray(data.operators) && data.operators.length > 0) {
           opData = data.operators;
-          synced = true;
+          changed = true;
         }
-        if (Array.isArray(data.rows) && data.rows.length) {
+        if (Array.isArray(data.rows) && data.rows.length > 0) {
           rowData = data.rows;
-          synced = true;
+          changed = true;
         }
-        if (synced) saveState();
-        if (accessMode) syncLiveUI();
+        if (changed) {
+          saveState();
+          if (accessMode) syncLiveUI();
+        }
       } catch (err) {}
     }
 
@@ -1992,7 +1973,7 @@
       thead.innerHTML = h1 + h2;
 
       if (operators.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${4 + days.length * 2 + 2}" style="padding: 16px; font-weight: 700;">No entries found for this month. Click "Load Demo Report Data" or enter data in Entry File.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${4 + days.length * 2 + 2}" style="padding: 16px; font-weight: 700;">No entries found for this month.</td></tr>`;
         return;
       }
 
