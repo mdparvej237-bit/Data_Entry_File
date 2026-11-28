@@ -601,17 +601,15 @@
   </style>
 </head>
 <body>
-  <!-- ================= PIN GATE: 1234 = FULL CONTROL | 5678 = SHARE & MONTHLY ONLY ================= -->
+  <!-- ================= PIN GATE (PIN NUMBER HIDDEN) ================= -->
   <div id="access-pin-gate" class="pin-gate-screen">
-    <h2 style="margin: 0 0 6px; color: #1e3a5f;">JL Fashion's Limited</h2>
-    <p class="status-note">
-      Full Admin PIN: <strong>1234</strong> &nbsp;|&nbsp; Share &amp; Monthly Report PIN: <strong>5678</strong>
-    </p>
+    <h2 style="margin: 0 0 8px; color: #1e3a5f;">JL Fashion's Limited</h2>
+    <p class="status-note">Enter PIN to continue</p>
     <input type="password" id="gate-pin-input" maxlength="8" placeholder="••••" autofocus onkeyup="if(event.key==='Enter') handlePinAccess()" />
     <br />
     <button type="button" class="btn btn-save" onclick="handlePinAccess()">Enter PIN</button>
     <p id="gate-pin-error" style="color: #b91c1c; font-size: 12.5px; margin-top: 8px; display: none;">
-      Invalid PIN! Use 1234 (Full Control) or 5678 (Share &amp; Monthly Report).
+      Incorrect PIN.
     </p>
   </div>
 
@@ -1062,7 +1060,6 @@
       localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
     }
 
-    // Helper: Get exact SMV from Admin panel for style + process without rounding
     function getAdminSmvExact(styleVal, processVal) {
       const st = String(styleVal || "").trim();
       const pr = String(processVal || "").trim();
@@ -1075,7 +1072,6 @@
       return null;
     }
 
-    // ================= PIN ACCESS =================
     window.handlePinAccess = function () {
       const entered = document.getElementById("gate-pin-input").value.trim();
       const errEl = document.getElementById("gate-pin-error");
@@ -1148,7 +1144,6 @@
       flashStatus(`Switched to ${scheme}`);
     }
 
-    // Enter Key -> Move Cursor Down + Arrow Key Navigation
     document.querySelectorAll(".nav-field").forEach((el) => {
       el.addEventListener("keydown", (e) => {
         const r = parseInt(el.dataset.row, 10);
@@ -1187,7 +1182,6 @@
       });
     });
 
-    // Ctrl + Q Instant Save
     document.addEventListener("keydown", (e) => {
       if (accessMode !== "full") return;
       if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "q") {
@@ -1197,7 +1191,6 @@
       }
     }, true);
 
-    // ID Lookup
     const idInput = document.getElementById("entry-id");
     idInput.addEventListener("input", applyOperatorLookup);
     idInput.addEventListener("change", applyOperatorLookup);
@@ -1313,10 +1306,6 @@
     document.getElementById("entry-output").addEventListener("input", recalculateEntry);
     document.getElementById("entry-smv").addEventListener("input", recalculateEntry);
 
-    // Exact requested Entry Calculation:
-    // SAH = (Production * SMV) / 60
-    // Efficiency = SAH / Clock Hour
-    // Incentive = max(0, SAH - (Clock Hour * 0.70)) * 60 * 0.80
     function recalculateEntry() {
       const production = parseFloat(document.getElementById("entry-output").value) || 0;
       const adminExact = getAdminSmvExact(styleInput.value, opSelect.value);
@@ -1460,7 +1449,6 @@
 
     document.getElementById("btn-save").addEventListener("click", saveEntry);
 
-    // ================= ADMIN: EXACT SMV (NO ROUNDING) =================
     document.getElementById("btn-add-more-process").addEventListener("click", () => {
       const container = document.getElementById("dynamic-process-rows");
       const row = document.createElement("div");
@@ -1630,7 +1618,6 @@
       syncLiveUI();
     };
 
-    // ================= OPERATOR INFO =================
     document.getElementById("btn-import-excel-paste").addEventListener("click", () => {
       const rawText = document.getElementById("excel-paste-area").value.trim();
       if (!rawText) {
@@ -1713,7 +1700,6 @@
       renderOperatorTable();
     };
 
-    // ================= ROW FILE =================
     window.deleteRowEntry = function (globalRowIdx) {
       const target = rowData[globalRowIdx];
       if (!target) return;
@@ -1838,7 +1824,6 @@
     document.getElementById("btn-export-csv").addEventListener("click", () => exportCsv(""));
     document.getElementById("btn-export-csv-2").addEventListener("click", () => exportCsv(""));
 
-    // ================= MONTHLY REPORT: ONE ROW PER ID IN MONTH + DAILY TOTAL SAH & TOTAL WH =================
     document.getElementById("report-month-picker").addEventListener("change", renderMonthlyReport);
     document.getElementById("report-search-input").addEventListener("input", renderMonthlyReport);
 
@@ -1870,7 +1855,6 @@
 
       const monthRows = rowData.filter((r) => normalizeDateISO(r.date).startsWith(ym));
 
-      // Unique ID per selected month: sum SAH & WH per date for each ID
       const opMap = new Map();
       monthRows.forEach((r) => {
         const id = String(r.id).trim();
@@ -2037,7 +2021,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // ================= SHARE VIEW: ONE ROW PER ID PER MONTH + MONTH CHANGE UPDATES EFF & INC =================
     document.getElementById("share-month-picker").addEventListener("change", renderShareView);
     document.getElementById("share-date-picker").addEventListener("change", renderShareView);
     document.getElementById("share-search-input").addEventListener("input", renderShareView);
@@ -2047,7 +2030,6 @@
       const sDate = document.getElementById("share-date-picker").value;
       const q = document.getElementById("share-search-input").value.trim().toLowerCase();
 
-      // KPI cards for selected date
       const dateRows = rowData.filter((r) => !sDate || normalizeDateISO(r.date) === sDate);
       const totOut = dateRows.reduce((s, r) => s + (parseFloat(r.output) || 0), 0);
       const totWh = dateRows.reduce((s, r) => s + (parseFloat(r.wh) || 0), 0);
@@ -2070,7 +2052,6 @@
       document.getElementById("share-kpi-sah").textContent = totSah.toFixed(3);
       document.getElementById("share-kpi-inc").textContent = totInc.toFixed(2);
 
-      // Unique ID per selected month
       const { operators } = buildMonthlyMatrix(sMonth, q);
       const tbody = document.getElementById("share-table-body");
 
