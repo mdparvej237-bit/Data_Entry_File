@@ -642,7 +642,7 @@
     <!-- ================= TAB 1: ENTRY FILE ================= -->
     <section id="entry-file" class="tab-content full-only-content">
       <div class="action-row" style="max-width: 1020px; margin: 0 auto 6px;">
-        <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Incentive starts after 70% Target)</span>
+        <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Exact SMV)</span>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button id="btn-export-csv" class="btn btn-export" type="button">Export All Row file (CSV)</button>
           <button id="btn-load-sample" class="btn btn-secondary" type="button">Load Sample Data</button>
@@ -730,7 +730,7 @@
                     </select>
                   </td>
                   <td class="bg-amber">
-                    <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="Achieved SAH" />
+                    <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="SAH = Production * SMV / 60" />
                   </td>
                 </tr>
 
@@ -741,7 +741,7 @@
                   </td>
                   <td class="bg-amber">Smv</td>
                   <td class="bg-amber">
-                    <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="1" value="0" />
+                    <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="any" value="0" />
                   </td>
                   <td class="bg-amber">Extra Pcs</td>
                   <td class="bg-amber">
@@ -811,7 +811,7 @@
       <div class="action-row">
         <div>
           <span class="badge">Row file</span>
-          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Center Aligned | No Incentive Unless Target Met</span>
+          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Center Aligned | Exact SMV</span>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
           <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
@@ -856,7 +856,7 @@
       <div class="action-row">
         <div>
           <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-          <span class="status-note" style="margin-left: 8px;">Process name &amp; SMV both editable; updates sync in &lt; 1 second</span>
+          <span class="status-note" style="margin-left: 8px;">SMV is never rounded; updates sync in &lt; 1 second</span>
         </div>
       </div>
 
@@ -871,7 +871,7 @@
         <div id="dynamic-process-rows">
           <div class="process-row-item">
             <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-            <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
+            <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
           </div>
         </div>
       </div>
@@ -955,13 +955,15 @@
       <div class="action-row">
         <div>
           <span class="badge">Share View</span>
-          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej</span>
+          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej | One Row Per ID per Month</span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <label style="font-weight: 700; font-size: 13px;">Month:</label>
+          <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
-          <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Style..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 210px;" />
+          <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
           <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
-          <button type="button" id="btn-share-download-all" class="btn btn-export">Download Full Report</button>
+          <button type="button" id="btn-share-download-all" class="btn btn-export">Download Month Report</button>
         </div>
       </div>
 
@@ -989,21 +991,15 @@
           <thead>
             <tr>
               <th>SL</th>
-              <th>Date</th>
+              <th>Month</th>
               <th>ID No.</th>
               <th class="col-name">Name</th>
               <th class="col-line">Line</th>
-              <th>Job Type</th>
-              <th>Style</th>
-              <th>Operation</th>
-              <th>SMV</th>
-              <th>Output</th>
-              <th>WH</th>
-              <th>TGT</th>
-              <th>Extra</th>
-              <th>SAH</th>
-              <th>Eff.%</th>
-              <th>Incentive</th>
+              <th>Jobtype</th>
+              <th>Total SAH</th>
+              <th>Total WH</th>
+              <th>Month Eff.%</th>
+              <th>Month Incentive</th>
             </tr>
           </thead>
           <tbody id="share-table-body"></tbody>
@@ -1024,8 +1020,8 @@
     };
 
     const INITIAL_SAMPLE_ADMIN = [
-      { style: "1895", process: "Interlock", smv: 1 },
-      { style: "1895", process: "Linking", smv: 2 }
+      { style: "1895", process: "Interlock", smv: 0.35 },
+      { style: "1895", process: "Linking", smv: 0.45 }
     ];
 
     const INITIAL_SAMPLE_OP = [
@@ -1051,7 +1047,6 @@
     let opData = loadPersistentState(STORAGE_KEYS.op, INITIAL_SAMPLE_OP);
     let currentScheme = "Scheeme 1";
     let activeExpandedStyle = null;
-    // accessMode: null | "full" (PIN 1234) | "report_only" (PIN 5678)
     let accessMode = null;
 
     const todayISO = "2026-11-28";
@@ -1059,6 +1054,7 @@
     document.getElementById("row-filter-date").value = todayISO;
     document.getElementById("share-date-picker").value = todayISO;
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
+    document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
     function saveState() {
       localStorage.setItem(STORAGE_KEYS.row, JSON.stringify(rowData));
@@ -1066,7 +1062,20 @@
       localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
     }
 
-    // ================= PIN ACCESS: 1234 = FULL | 5678 = SHARE & MONTHLY ONLY =================
+    // Helper: Get exact SMV from Admin panel for style + process without rounding
+    function getAdminSmvExact(styleVal, processVal) {
+      const st = String(styleVal || "").trim();
+      const pr = String(processVal || "").trim();
+      const match = adminData.find(
+        (d) => String(d.style).trim() === st && String(d.process).trim() === pr
+      );
+      if (match && match.smv !== "" && !isNaN(parseFloat(match.smv))) {
+        return parseFloat(match.smv);
+      }
+      return null;
+    }
+
+    // ================= PIN ACCESS =================
     window.handlePinAccess = function () {
       const entered = document.getElementById("gate-pin-input").value.trim();
       const errEl = document.getElementById("gate-pin-error");
@@ -1178,7 +1187,7 @@
       });
     });
 
-    // Ctrl + Q Instant Save (Full Control Only)
+    // Ctrl + Q Instant Save
     document.addEventListener("keydown", (e) => {
       if (accessMode !== "full") return;
       if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "q") {
@@ -1290,11 +1299,9 @@
       const cleanStyle = styleInput.value.trim();
       const cleanProc = opSelect.value.trim();
       if (!cleanStyle || !cleanProc) return;
-      const match = adminData.find(
-        (d) => String(d.style).trim() === cleanStyle && String(d.process).trim() === cleanProc
-      );
-      if (match) {
-        document.getElementById("entry-smv").value = Math.round(Number(match.smv) || 0);
+      const exactSmv = getAdminSmvExact(cleanStyle, cleanProc);
+      if (exactSmv !== null) {
+        document.getElementById("entry-smv").value = exactSmv;
       }
       recalculateEntry();
     }
@@ -1304,48 +1311,39 @@
     opSelect.addEventListener("change", applySmvFromAdmin);
 
     document.getElementById("entry-output").addEventListener("input", recalculateEntry);
-    document.getElementById("entry-smv").addEventListener("input", (e) => {
-      const val = parseFloat(e.target.value);
-      if (!isNaN(val)) {
-        e.target.value = Math.round(val);
-      }
-      recalculateEntry();
-    });
+    document.getElementById("entry-smv").addEventListener("input", recalculateEntry);
 
-    // Strict Target & Efficiency Check:
-    // If Output, SMV, or Working Hours is missing/0, or Output < Total Target (70%), Incentive = 0.00
+    // Exact requested Entry Calculation:
+    // SAH = (Production * SMV) / 60
+    // Efficiency = SAH / Clock Hour
+    // Incentive = max(0, SAH - (Clock Hour * 0.70)) * 60 * 0.80
     function recalculateEntry() {
-      const outputRaw = document.getElementById("entry-output").value.trim();
-      const clockRaw = document.getElementById("entry-clock").value.trim();
-      const bottomWHRaw = document.getElementById("entry-wh").value.trim();
+      const production = parseFloat(document.getElementById("entry-output").value) || 0;
+      const adminExact = getAdminSmvExact(styleInput.value, opSelect.value);
+      const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
+      const smv = adminExact !== null ? adminExact : (isNaN(smvInputVal) ? 0 : smvInputVal);
+      if (adminExact !== null && String(document.getElementById("entry-smv").value) !== String(adminExact)) {
+        document.getElementById("entry-smv").value = adminExact;
+      }
 
-      const output = parseFloat(outputRaw) || 0;
-      const smv = Math.round(parseFloat(document.getElementById("entry-smv").value) || 0);
-      const clockHour = parseFloat(clockRaw) || 0;
-      const bottomWH = parseFloat(bottomWHRaw) || 0;
+      const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
 
-      const workingHours = bottomWH > 0 ? bottomWH : clockHour;
+      const sah = (production > 0 && smv > 0) ? Number(((production * smv) / 60).toFixed(4)) : 0;
+      const effDecimal = clockHour > 0 ? (sah / clockHour) : 0;
+      const effPct = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
+
+      const targetSah70 = clockHour * 0.70;
+      const extraSah = clockHour > 0 ? Math.max(0, sah - targetSah70) : 0;
+      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
 
       const tgtPerHour70 = smv > 0 ? Math.round((60 / smv) * 0.70) : 0;
-      const totalTarget70 = workingHours > 0 ? Math.round(tgtPerHour70 * workingHours) : 0;
-
-      const achievedSah = (output > 0 && smv > 0) ? Number(((output * smv) / 60).toFixed(3)) : 0;
-      const effDecimal = workingHours > 0 ? (achievedSah / workingHours) : 0;
-      const effPct = workingHours > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
-
-      // Target must be fulfilled (output > totalTarget70 AND effDecimal >= 0.70)
-      const hasRequiredInputs = output > 0 && smv > 0 && workingHours > 0 && totalTarget70 > 0;
-      const targetFulfilled = hasRequiredInputs && output > totalTarget70 && effDecimal >= 0.70;
-
-      const extraPcs = targetFulfilled ? (output - totalTarget70) : 0;
-      const targetSah70 = workingHours * 0.70;
-      const extraSah = targetFulfilled ? Math.max(0, achievedSah - targetSah70) : 0;
-      const incentive = targetFulfilled && extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+      const totalTarget70 = clockHour > 0 ? Math.round(tgtPerHour70 * clockHour) : 0;
+      const extraPcs = Math.max(0, production - totalTarget70);
 
       document.getElementById("entry-tgt-hr").value = tgtPerHour70;
       document.getElementById("entry-total-tgt").value = totalTarget70;
       document.getElementById("entry-extra").value = extraPcs;
-      document.getElementById("entry-sah").value = achievedSah;
+      document.getElementById("entry-sah").value = sah;
       document.getElementById("entry-eff").value = effPct;
       document.getElementById("entry-amount").value = incentive.toFixed(2);
     }
@@ -1366,27 +1364,29 @@
       const line = document.getElementById("entry-line").value.trim();
       const style = styleInput.value.trim();
       const operation = opSelect.value.trim();
-      const smv = Math.round(parseFloat(document.getElementById("entry-smv").value) || 0);
+
+      const adminExact = getAdminSmvExact(style, operation);
+      const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
+      const smv = adminExact !== null ? adminExact : (isNaN(smvInputVal) ? 0 : smvInputVal);
+
       const output = parseFloat(document.getElementById("entry-output").value) || 0;
       const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
-      const bottomWH = parseFloat(document.getElementById("entry-wh").value) || 0;
-      const wh = bottomWH > 0 ? bottomWH : clockHour;
+      const wh = clockHour;
       const tgt = parseFloat(document.getElementById("entry-total-tgt").value) || 0;
-      const achievedSah = (output > 0 && smv > 0) ? Number(((output * smv) / 60).toFixed(3)) : 0;
-      const effDecimal = wh > 0 ? (achievedSah / wh) : 0;
-      const effText = wh > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
 
-      const targetFulfilled = output > 0 && smv > 0 && wh > 0 && tgt > 0 && output > tgt && effDecimal >= 0.70;
-      const extra = targetFulfilled ? (output - tgt) : 0;
-      const extraSah = targetFulfilled ? Math.max(0, achievedSah - (wh * 0.70)) : 0;
-      const incentive = targetFulfilled && extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+      const sah = (output > 0 && smv > 0) ? Number(((output * smv) / 60).toFixed(4)) : 0;
+      const effDecimal = clockHour > 0 ? (sah / clockHour) : 0;
+      const effText = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
+      const extraSah = clockHour > 0 ? Math.max(0, sah - (clockHour * 0.70)) : 0;
+      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+      const extra = Math.max(0, output - tgt);
 
-      if (style && operation && smv > 0) {
+      if (style && operation && !isNaN(smvInputVal) && smvInputVal > 0 && adminExact === null) {
         const idx = adminData.findIndex(
           (d) => String(d.style).trim() === style && String(d.process).trim() === operation
         );
         if (idx >= 0) {
-          adminData[idx].smv = smv;
+          adminData[idx].smv = smvInputVal;
         }
       }
 
@@ -1404,7 +1404,7 @@
         wh,
         tgt,
         extra,
-        sah: achievedSah,
+        sah,
         eff: effText,
         incentive
       };
@@ -1442,7 +1442,7 @@
         const res = await fetch(SHEET_WEBAPP_URL);
         const data = await res.json();
         if (Array.isArray(data.admin) && data.admin.length) {
-          adminData = data.admin.map((d) => ({ ...d, smv: Math.round(Number(d.smv) || 0) }));
+          adminData = data.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
         }
         if (Array.isArray(data.operators) && data.operators.length) opData = data.operators;
         if (Array.isArray(data.rows) && data.rows.length) rowData = data.rows;
@@ -1460,14 +1460,14 @@
 
     document.getElementById("btn-save").addEventListener("click", saveEntry);
 
-    // ================= ADMIN =================
+    // ================= ADMIN: EXACT SMV (NO ROUNDING) =================
     document.getElementById("btn-add-more-process").addEventListener("click", () => {
       const container = document.getElementById("dynamic-process-rows");
       const row = document.createElement("div");
       row.className = "process-row-item";
       row.innerHTML = `
         <input type="text" class="dyn-proc-name" placeholder="Process Name" style="width: 280px;" />
-        <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round)" style="width: 160px;" />
+        <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact)" style="width: 170px;" />
         <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
       `;
       container.appendChild(row);
@@ -1486,16 +1486,15 @@
 
       procInputs.forEach((pInput, idx) => {
         const procName = pInput.value.trim();
-        const smvRaw = parseFloat(smvInputs[idx].value);
-        if (procName && !isNaN(smvRaw) && smvRaw > 0) {
-          const smvRound = Math.round(smvRaw);
+        const smvExact = parseFloat(smvInputs[idx].value);
+        if (procName && !isNaN(smvExact) && smvExact > 0) {
           const existingIdx = adminData.findIndex(
             (d) => String(d.style).trim() === styleVal && String(d.process).trim() === procName
           );
           if (existingIdx >= 0) {
-            adminData[existingIdx].smv = smvRound;
+            adminData[existingIdx].smv = smvExact;
           } else {
-            adminData.push({ style: styleVal, process: procName, smv: smvRound });
+            adminData.push({ style: styleVal, process: procName, smv: smvExact });
           }
           addedCount++;
         }
@@ -1514,7 +1513,7 @@
       document.getElementById("dynamic-process-rows").innerHTML = `
         <div class="process-row-item">
           <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-          <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
+          <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
         </div>
       `;
       flashStatus(`Saved ${addedCount} process(es) for Style ${styleVal} — Entry File updated in <1s!`);
@@ -1534,7 +1533,7 @@
           return;
         }
         if (!styleMap.has(st)) styleMap.set(st, []);
-        styleMap.get(st).push({ ...item, smv: Math.round(Number(item.smv) || 0), globalIdx });
+        styleMap.get(st).push({ ...item, smv: parseFloat(item.smv) || 0, globalIdx });
       });
 
       if (styleMap.size === 0) {
@@ -1558,7 +1557,7 @@
                   <tr>
                     <th>SL</th>
                     <th>Process Name (Editable)</th>
-                    <th>SMV (Round, Editable)</th>
+                    <th>SMV (Exact, Editable)</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -1570,7 +1569,7 @@
                         <input type="text" id="edit-proc-${p.globalIdx}" value="${escapeHtml(p.process)}" style="width: 240px; padding: 4px 8px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
                       </td>
                       <td>
-                        <input type="number" step="1" id="edit-smv-${p.globalIdx}" value="${p.smv}" style="width: 100px; padding: 4px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
+                        <input type="number" step="any" id="edit-smv-${p.globalIdx}" value="${p.smv}" style="width: 115px; padding: 4px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
                       </td>
                       <td>
                         <button type="button" class="btn btn-save btn-sm" onclick="updateAdminProcessAndSmv(${p.globalIdx})">Update</button>
@@ -1597,14 +1596,14 @@
       const procEl = document.getElementById(`edit-proc-${globalIdx}`);
       const smvEl = document.getElementById(`edit-smv-${globalIdx}`);
       const newProc = procEl.value.trim();
-      const newSmv = Math.round(parseFloat(smvEl.value));
+      const newSmv = parseFloat(smvEl.value);
 
       if (!newProc) {
         alert("Process name cannot be empty.");
         return;
       }
       if (isNaN(newSmv) || newSmv <= 0) {
-        alert("Please enter a valid round SMV.");
+        alert("Please enter a valid SMV.");
         return;
       }
 
@@ -1727,6 +1726,13 @@
       flashStatus(`Deleted entry for ID ${target.id}`);
     };
 
+    function getRowExactSmv(r) {
+      const fromAdmin = getAdminSmvExact(r.style, r.operation);
+      if (fromAdmin !== null) return fromAdmin;
+      const val = parseFloat(r.smv);
+      return isNaN(val) ? 0 : val;
+    }
+
     function renderRowTable(filterDate = "") {
       const tbody = document.getElementById("row-table-body");
       const listWithSerial = rowData.map((r, idx) => ({ ...r, serial: idx + 1, globalIdx: idx }));
@@ -1734,30 +1740,39 @@
         ? listWithSerial.filter((r) => normalizeDateISO(r.date) === filterDate)
         : listWithSerial;
 
-      tbody.innerHTML = filtered.map((r) => `
-        <tr>
-          <td><strong>${r.serial}</strong></td>
-          <td>${escapeHtml(r.date)}</td>
-          <td>${escapeHtml(r.id)}</td>
-          <td>${escapeHtml(r.name)}</td>
-          <td>${escapeHtml(r.dep)}</td>
-          <td>${escapeHtml(r.jobtype)}</td>
-          <td>${escapeHtml(r.line)}</td>
-          <td>${escapeHtml(r.style)}</td>
-          <td>${escapeHtml(r.operation)}</td>
-          <td>${Math.round(Number(r.smv) || 0)}</td>
-          <td>${r.output}</td>
-          <td>${r.wh}</td>
-          <td>${r.tgt}</td>
-          <td>${Math.max(0, Number(r.extra) || 0)}</td>
-          <td>${r.sah}</td>
-          <td>${escapeHtml(r.eff)}</td>
-          <td><strong>${Math.max(0, Number(r.incentive) || 0).toFixed(2)}</strong></td>
-          <td>
-            <button type="button" class="btn btn-danger" onclick="deleteRowEntry(${r.globalIdx})">Delete</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = filtered.map((r) => {
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const wh = parseFloat(r.wh) || 0;
+        const sah = (out > 0 && smvExact > 0) ? Number(((out * smvExact) / 60).toFixed(4)) : 0;
+        const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
+        const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
+
+        return `
+          <tr>
+            <td><strong>${r.serial}</strong></td>
+            <td>${escapeHtml(r.date)}</td>
+            <td>${escapeHtml(r.id)}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(r.dep)}</td>
+            <td>${escapeHtml(r.jobtype)}</td>
+            <td>${escapeHtml(r.line)}</td>
+            <td>${escapeHtml(r.style)}</td>
+            <td>${escapeHtml(r.operation)}</td>
+            <td>${smvExact}</td>
+            <td>${out}</td>
+            <td>${wh}</td>
+            <td>${r.tgt}</td>
+            <td>${Math.max(0, Number(r.extra) || 0)}</td>
+            <td>${sah.toFixed(3)}</td>
+            <td>${effStr}</td>
+            <td><strong>${inc.toFixed(2)}</strong></td>
+            <td>
+              <button type="button" class="btn btn-danger" onclick="deleteRowEntry(${r.globalIdx})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     document.getElementById("row-filter-date").addEventListener("change", (e) => {
@@ -1786,11 +1801,18 @@
 
       const lines = [headers.join(",")];
       targetRows.forEach((r) => {
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const wh = parseFloat(r.wh) || 0;
+        const sah = (out > 0 && smvExact > 0) ? Number(((out * smvExact) / 60).toFixed(4)) : 0;
+        const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
+        const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
+
         const vals = [
           r.serial, r.date, r.id, r.name, r.dep, r.jobtype, r.line, r.style,
-          r.operation, Math.round(Number(r.smv) || 0), r.output, r.wh, r.tgt,
-          Math.max(0, Number(r.extra) || 0), r.sah, r.eff,
-          Math.max(0, Number(r.incentive) || 0).toFixed(2)
+          r.operation, smvExact, out, wh, r.tgt,
+          Math.max(0, Number(r.extra) || 0), sah.toFixed(3), effStr,
+          inc.toFixed(2)
         ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
         lines.push(vals.join(","));
       });
@@ -1816,7 +1838,7 @@
     document.getElementById("btn-export-csv").addEventListener("click", () => exportCsv(""));
     document.getElementById("btn-export-csv-2").addEventListener("click", () => exportCsv(""));
 
-    // ================= MONTHLY REPORT =================
+    // ================= MONTHLY REPORT: ONE ROW PER ID IN MONTH + DAILY TOTAL SAH & TOTAL WH =================
     document.getElementById("report-month-picker").addEventListener("change", renderMonthlyReport);
     document.getElementById("report-search-input").addEventListener("input", renderMonthlyReport);
 
@@ -1832,13 +1854,23 @@
       return dates;
     }
 
-    function buildMonthlyMatrix() {
-      const ym = document.getElementById("report-month-picker").value || "2026-11";
-      const searchQ = document.getElementById("report-search-input").value.trim().toLowerCase();
+    function computeDateMetrics(rec) {
+      if (!rec) return null;
+      const totalSah = rec.sah;
+      const totalWh = rec.wh;
+      const eff = totalWh > 0 ? ((totalSah / totalWh) * 100).toFixed(1) + "%" : "0.0%";
+      const inc = totalWh > 0 ? Number((Math.max(0, totalSah - (totalWh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
+      return { totalSah, totalWh, eff, inc };
+    }
+
+    function buildMonthlyMatrix(selectedYM, searchQuery) {
+      const ym = selectedYM || "2026-11";
+      const searchQ = (searchQuery || "").trim().toLowerCase();
       const days = getDaysInMonth(ym);
 
       const monthRows = rowData.filter((r) => normalizeDateISO(r.date).startsWith(ym));
 
+      // Unique ID per selected month: sum SAH & WH per date for each ID
       const opMap = new Map();
       monthRows.forEach((r) => {
         const id = String(r.id).trim();
@@ -1854,13 +1886,21 @@
           });
         }
         const entry = opMap.get(id);
+        if (!entry.name && r.name) entry.name = r.name;
+        if (!entry.line && r.line) entry.line = r.line;
+        if (!entry.jobtype && r.jobtype) entry.jobtype = r.jobtype;
+
         const dKey = normalizeDateISO(r.date);
         if (!entry.daily[dKey]) {
-          entry.daily[dKey] = { inc: 0, sah: 0, wh: 0 };
+          entry.daily[dKey] = { sah: 0, wh: 0 };
         }
-        entry.daily[dKey].inc += Math.max(0, parseFloat(r.incentive) || 0);
-        entry.daily[dKey].sah += parseFloat(r.sah) || 0;
-        entry.daily[dKey].wh += parseFloat(r.wh) || 0;
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const rowSah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
+        const rowWh = parseFloat(r.wh) || 0;
+
+        entry.daily[dKey].sah += rowSah;
+        entry.daily[dKey].wh += rowWh;
       });
 
       let operators = Array.from(opMap.values());
@@ -1878,7 +1918,9 @@
     }
 
     function renderMonthlyReport() {
-      const { days, operators } = buildMonthlyMatrix();
+      const ym = document.getElementById("report-month-picker").value;
+      const searchQ = document.getElementById("report-search-input").value;
+      const { days, operators } = buildMonthlyMatrix(ym, searchQ);
       const thead = document.getElementById("monthly-thead");
       const tbody = document.getElementById("monthly-tbody");
 
@@ -1907,9 +1949,9 @@
       }
 
       tbody.innerHTML = operators.map((op) => {
-        let totalInc = 0;
-        let totalSah = 0;
-        let totalWh = 0;
+        let monthTotalInc = 0;
+        let monthTotalSah = 0;
+        let monthTotalWh = 0;
 
         let cells = `
           <td class="sticky-col-1 col-id">${escapeHtml(op.id)}</td>
@@ -1919,21 +1961,20 @@
         `;
 
         days.forEach((d) => {
-          const rec = op.daily[d];
-          if (rec) {
-            const eff = rec.wh > 0 ? ((rec.sah / rec.wh) * 100).toFixed(1) + "%" : "0%";
-            totalInc += rec.inc;
-            totalSah += rec.sah;
-            totalWh += rec.wh;
-            cells += `<td style="background:#f0fdf4; font-weight:700;">${rec.inc.toFixed(0)}</td><td>${eff}</td>`;
+          const metrics = computeDateMetrics(op.daily[d]);
+          if (metrics) {
+            monthTotalInc += metrics.inc;
+            monthTotalSah += metrics.totalSah;
+            monthTotalWh += metrics.totalWh;
+            cells += `<td style="background:#f0fdf4; font-weight:700;">${metrics.inc.toFixed(2)}</td><td>${metrics.eff}</td>`;
           } else {
             cells += `<td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td>`;
           }
         });
 
-        const avgEff = totalWh > 0 ? ((totalSah / totalWh) * 100).toFixed(1) + "%" : "0.0%";
+        const avgEff = monthTotalWh > 0 ? ((monthTotalSah / monthTotalWh) * 100).toFixed(1) + "%" : "0.0%";
         cells += `
-          <td style="background:#fef3c7; font-weight:700;">${totalInc.toFixed(2)}</td>
+          <td style="background:#fef3c7; font-weight:700;">${monthTotalInc.toFixed(2)}</td>
           <td style="background:#fef3c7; font-weight:700;">${avgEff}</td>
         `;
         return `<tr>${cells}</tr>`;
@@ -1941,7 +1982,9 @@
     }
 
     document.getElementById("btn-download-monthly-csv").addEventListener("click", () => {
-      const { ym, days, operators } = buildMonthlyMatrix();
+      const ym = document.getElementById("report-month-picker").value;
+      const searchQ = document.getElementById("report-search-input").value;
+      const { days, operators } = buildMonthlyMatrix(ym, searchQ);
       if (operators.length === 0) {
         alert("No data to download for this month.");
         return;
@@ -1963,26 +2006,25 @@
       ];
 
       operators.forEach((op) => {
-        let totalInc = 0;
-        let totalSah = 0;
-        let totalWh = 0;
+        let monthTotalInc = 0;
+        let monthTotalSah = 0;
+        let monthTotalWh = 0;
         const lineArr = [op.id, op.name, op.line, op.jobtype];
 
         days.forEach((d) => {
-          const rec = op.daily[d];
-          if (rec) {
-            const eff = rec.wh > 0 ? ((rec.sah / rec.wh) * 100).toFixed(1) + "%" : "0%";
-            totalInc += rec.inc;
-            totalSah += rec.sah;
-            totalWh += rec.wh;
-            lineArr.push(rec.inc.toFixed(2), eff);
+          const metrics = computeDateMetrics(op.daily[d]);
+          if (metrics) {
+            monthTotalInc += metrics.inc;
+            monthTotalSah += metrics.totalSah;
+            monthTotalWh += metrics.totalWh;
+            lineArr.push(metrics.inc.toFixed(2), metrics.eff);
           } else {
-            lineArr.push("0", "0%");
+            lineArr.push("0.00", "0.0%");
           }
         });
 
-        const avgEff = totalWh > 0 ? ((totalSah / totalWh) * 100).toFixed(1) + "%" : "0.0%";
-        lineArr.push(totalInc.toFixed(2), avgEff);
+        const avgEff = monthTotalWh > 0 ? ((monthTotalSah / monthTotalWh) * 100).toFixed(1) + "%" : "0.0%";
+        lineArr.push(monthTotalInc.toFixed(2), avgEff);
         csvLines.push(lineArr.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
       });
 
@@ -1995,56 +2037,74 @@
       URL.revokeObjectURL(url);
     });
 
-    // ================= SHARE VIEW =================
+    // ================= SHARE VIEW: ONE ROW PER ID PER MONTH + MONTH CHANGE UPDATES EFF & INC =================
+    document.getElementById("share-month-picker").addEventListener("change", renderShareView);
     document.getElementById("share-date-picker").addEventListener("change", renderShareView);
     document.getElementById("share-search-input").addEventListener("input", renderShareView);
 
     function renderShareView() {
+      const sMonth = document.getElementById("share-month-picker").value || "2026-11";
       const sDate = document.getElementById("share-date-picker").value;
       const q = document.getElementById("share-search-input").value.trim().toLowerCase();
 
-      const filtered = rowData.filter((r) => {
-        const matchDate = !sDate || normalizeDateISO(r.date) === sDate;
-        const matchQ = !q ||
-          String(r.id).toLowerCase().includes(q) ||
-          String(r.name).toLowerCase().includes(q) ||
-          String(r.line).toLowerCase().includes(q) ||
-          String(r.style).toLowerCase().includes(q) ||
-          String(r.operation).toLowerCase().includes(q);
-        return matchDate && matchQ;
-      });
-
-      const totOut = filtered.reduce((s, r) => s + (parseFloat(r.output) || 0), 0);
-      const totWh = filtered.reduce((s, r) => s + (parseFloat(r.wh) || 0), 0);
-      const totSah = filtered.reduce((s, r) => s + (parseFloat(r.sah) || 0), 0);
-      const totInc = filtered.reduce((s, r) => s + Math.max(0, parseFloat(r.incentive) || 0), 0);
+      // KPI cards for selected date
+      const dateRows = rowData.filter((r) => !sDate || normalizeDateISO(r.date) === sDate);
+      const totOut = dateRows.reduce((s, r) => s + (parseFloat(r.output) || 0), 0);
+      const totWh = dateRows.reduce((s, r) => s + (parseFloat(r.wh) || 0), 0);
+      const totSah = dateRows.reduce((s, r) => {
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        return s + ((out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0));
+      }, 0);
+      const totInc = dateRows.reduce((s, r) => {
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const wh = parseFloat(r.wh) || 0;
+        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
+        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
+        return s + inc;
+      }, 0);
 
       document.getElementById("share-kpi-output").textContent = totOut;
       document.getElementById("share-kpi-wh").textContent = totWh;
       document.getElementById("share-kpi-sah").textContent = totSah.toFixed(3);
       document.getElementById("share-kpi-inc").textContent = totInc.toFixed(2);
 
+      // Unique ID per selected month
+      const { operators } = buildMonthlyMatrix(sMonth, q);
       const tbody = document.getElementById("share-table-body");
-      tbody.innerHTML = filtered.map((r, i) => `
-        <tr>
-          <td><strong>${i + 1}</strong></td>
-          <td>${escapeHtml(r.date)}</td>
-          <td>${escapeHtml(r.id)}</td>
-          <td class="col-name">${escapeHtml(r.name)}</td>
-          <td class="col-line">${escapeHtml(r.line)}</td>
-          <td>${escapeHtml(r.jobtype)}</td>
-          <td>${escapeHtml(r.style)}</td>
-          <td>${escapeHtml(r.operation)}</td>
-          <td>${Math.round(Number(r.smv) || 0)}</td>
-          <td>${r.output}</td>
-          <td>${r.wh}</td>
-          <td>${r.tgt}</td>
-          <td>${Math.max(0, Number(r.extra) || 0)}</td>
-          <td>${r.sah}</td>
-          <td>${escapeHtml(r.eff)}</td>
-          <td><strong>${Math.max(0, Number(r.incentive) || 0).toFixed(2)}</strong></td>
-        </tr>
-      `).join("");
+
+      tbody.innerHTML = operators.map((op, idx) => {
+        let monthSah = 0;
+        let monthWh = 0;
+        let monthInc = 0;
+
+        Object.keys(op.daily).forEach((dKey) => {
+          const m = computeDateMetrics(op.daily[dKey]);
+          if (m) {
+            monthSah += m.totalSah;
+            monthWh += m.totalWh;
+            monthInc += m.inc;
+          }
+        });
+
+        const monthEff = monthWh > 0 ? ((monthSah / monthWh) * 100).toFixed(1) + "%" : "0.0%";
+
+        return `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td>${escapeHtml(sMonth)}</td>
+            <td>${escapeHtml(op.id)}</td>
+            <td class="col-name">${escapeHtml(op.name)}</td>
+            <td class="col-line">${escapeHtml(op.line)}</td>
+            <td>${escapeHtml(op.jobtype)}</td>
+            <td>${monthSah.toFixed(3)}</td>
+            <td>${monthWh}</td>
+            <td>${monthEff}</td>
+            <td><strong>${monthInc.toFixed(2)}</strong></td>
+          </tr>
+        `;
+      }).join("");
     }
 
     document.getElementById("btn-share-download-date").addEventListener("click", () => {
@@ -2053,7 +2113,43 @@
       exportCsv(sDate);
     });
 
-    document.getElementById("btn-share-download-all").addEventListener("click", () => exportCsv(""));
+    document.getElementById("btn-share-download-all").addEventListener("click", () => {
+      const sMonth = document.getElementById("share-month-picker").value || "2026-11";
+      const q = document.getElementById("share-search-input").value;
+      const { operators } = buildMonthlyMatrix(sMonth, q);
+      if (operators.length === 0) return alert("No data found for this month.");
+
+      const headers = ["SL", "Month", "ID No.", "Name", "Line", "Jobtype", "Total SAH", "Total WH", "Month Eff.%", "Month Incentive"];
+      const lines = [headers.join(",")];
+
+      operators.forEach((op, idx) => {
+        let monthSah = 0;
+        let monthWh = 0;
+        let monthInc = 0;
+        Object.keys(op.daily).forEach((dKey) => {
+          const m = computeDateMetrics(op.daily[dKey]);
+          if (m) {
+            monthSah += m.totalSah;
+            monthWh += m.totalWh;
+            monthInc += m.inc;
+          }
+        });
+        const monthEff = monthWh > 0 ? ((monthSah / monthWh) * 100).toFixed(1) + "%" : "0.0%";
+        const vals = [
+          idx + 1, sMonth, op.id, op.name, op.line, op.jobtype,
+          monthSah.toFixed(3), monthWh, monthEff, monthInc.toFixed(2)
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(vals.join(","));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `JL_Fashions_Share_Month_${sMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     function normalizeDateISO(dStr) {
       const s = String(dStr || "").trim();
@@ -2076,7 +2172,14 @@
     function updateSummary() {
       const uniqueStyles = new Set(rowData.map((r) => String(r.style).trim()).filter(Boolean));
       const totalOutput = rowData.reduce((sum, r) => sum + (parseFloat(r.output) || 0), 0);
-      const totalIncentive = rowData.reduce((sum, r) => sum + Math.max(0, parseFloat(r.incentive) || 0), 0);
+      const totalIncentive = rowData.reduce((sum, r) => {
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const wh = parseFloat(r.wh) || 0;
+        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
+        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
+        return sum + inc;
+      }, 0);
 
       document.getElementById("sum-styles").textContent = uniqueStyles.size;
       document.getElementById("sum-count").textContent = rowData.length;
