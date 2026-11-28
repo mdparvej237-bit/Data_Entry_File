@@ -607,7 +607,7 @@
                   </td>
                 </tr>
 
-                <!-- Row 2 -->
+                <!-- Row 2: Uporer WH = Oi date ekhon porjonto koto hour entry hoyeche (auto) -->
                 <tr>
                   <td class="bg-blue">Style</td>
                   <td class="bg-blue">
@@ -617,7 +617,7 @@
                     <input id="entry-line" class="cell-input nav-field" data-row="1" data-col="1" type="text" />
                   </td>
                   <td class="bg-amber">
-                    <input id="entry-wh-top" class="cell-input nav-field" data-row="1" data-col="2" type="number" step="any" value="8" />
+                    <input id="entry-wh-top" class="cell-input nav-field" data-row="1" data-col="2" type="number" step="any" value="0" readonly title="Total WH entered on selected date" />
                   </td>
                   <td class="bg-amber">Dep</td>
                   <td class="bg-amber">
@@ -647,11 +647,11 @@
                     </select>
                   </td>
                   <td class="bg-amber">
-                    <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="SAH" />
+                    <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="Achieved SAH" />
                   </td>
                 </tr>
 
-                <!-- Row 5 -->
+                <!-- Row 5: SMV sob somoy round figure asbe -->
                 <tr>
                   <td class="bg-blue">Output</td>
                   <td class="bg-blue">
@@ -659,7 +659,7 @@
                   </td>
                   <td class="bg-amber">Smv</td>
                   <td class="bg-amber">
-                    <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="0.001" value="0.00" />
+                    <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="1" value="0" />
                   </td>
                   <td class="bg-amber">Extra Pcs</td>
                   <td class="bg-amber">
@@ -667,11 +667,11 @@
                   </td>
                 </tr>
 
-                <!-- Row 6 -->
+                <!-- Row 6: Clock Hour manually bosanu hobe -->
                 <tr>
                   <td class="bg-blue">Clock Hour</td>
                   <td class="bg-blue">
-                    <input id="entry-clock" class="cell-input nav-field" data-row="5" data-col="0" type="number" step="any" value="1" />
+                    <input id="entry-clock" class="cell-input nav-field" data-row="5" data-col="0" type="number" step="any" placeholder="Enter Clock Hour" />
                   </td>
                   <td class="bg-amber">TGT/Hour</td>
                   <td class="bg-amber">
@@ -683,11 +683,11 @@
                   </td>
                 </tr>
 
-                <!-- Row 7 -->
+                <!-- Row 7: Nicher WH = Clock Hour - Uporer WH (sudu Clock Hour > Uporer WH hole, noyto blank) -->
                 <tr>
                   <td class="bg-blue">WH</td>
                   <td class="bg-blue">
-                    <input id="entry-wh" class="cell-input nav-field" data-row="6" data-col="0" type="number" step="any" value="8" />
+                    <input id="entry-wh" class="cell-input nav-field" data-row="6" data-col="0" type="text" readonly placeholder="" title="Balance WH (Clock Hour - Top WH)" />
                   </td>
                   <td class="bg-amber">Total TGT</td>
                   <td class="bg-amber">
@@ -776,11 +776,10 @@
       <div class="action-row">
         <div>
           <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-          <span class="status-note" style="margin-left: 8px;">Updates sync to Entry File within 1 second</span>
+          <span class="status-note" style="margin-left: 8px;">SMV saved as round figure &amp; synced to Entry File within &lt; 1 second</span>
         </div>
       </div>
 
-      <!-- Dynamic Style + Multiple Processes Form -->
       <div class="admin-builder-box">
         <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
           <label style="font-weight: 700; font-size: 14px;">Style No:</label>
@@ -792,12 +791,11 @@
         <div id="dynamic-process-rows">
           <div class="process-row-item">
             <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-            <input type="number" step="0.001" class="dyn-proc-smv" placeholder="SMV (e.g. 0.35)" style="width: 150px;" />
+            <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
           </div>
         </div>
       </div>
 
-      <!-- Style Search & Style-wise Serial List -->
       <div class="action-row">
         <input id="admin-search-style" type="text" placeholder="Search Style to view/edit SMV..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 300px;" />
         <span class="status-note">Click any Style below to expand its processes and edit SMV</span>
@@ -852,7 +850,6 @@
 
     <!-- ================= TAB 5: MONTHLY REPORT (PIN PROTECTED) ================= -->
     <section id="monthly-tab" class="tab-content">
-      <!-- PIN Lock View -->
       <div id="monthly-pin-gate" class="pin-lock-card">
         <h3 style="margin: 0 0 6px; color: #1e3a5f;">Protected Monthly Incentive &amp; Efficiency Sheet</h3>
         <p class="status-note">Enter Admin PIN to access monthly operator report (Default PIN: <strong>1234</strong>)</p>
@@ -862,7 +859,6 @@
         <p id="pin-error-msg" style="color: #b91c1c; font-size: 12px; margin-top: 8px; display: none;">Incorrect PIN! Try again.</p>
       </div>
 
-      <!-- Unlocked Monthly Summary View -->
       <div id="monthly-report-view" style="display: none;">
         <div class="action-row">
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
@@ -892,16 +888,16 @@
     const REPORT_PIN = "1234";
 
     const STORAGE_KEYS = {
-      row: "jl_prod_row_v2",
-      admin: "jl_prod_admin_v2",
-      op: "jl_prod_op_v2"
+      row: "jl_prod_row_v3",
+      admin: "jl_prod_admin_v3",
+      op: "jl_prod_op_v3"
     };
 
     const DEFAULT_ADMIN = [
-      { style: "1895", process: "Interlock", smv: 0.35 },
-      { style: "1895", process: "Linking", smv: 0.45 },
-      { style: "1745", process: "Ribbing", smv: 0.40 },
-      { style: "1920", process: "Neck Join", smv: 0.55 }
+      { style: "1895", process: "Interlock", smv: 1 },
+      { style: "1895", process: "Linking", smv: 2 },
+      { style: "1745", process: "Ribbing", smv: 1 },
+      { style: "1920", process: "Neck Join", smv: 2 }
     ];
 
     const DEFAULT_OP = [
@@ -916,7 +912,6 @@
     let currentScheme = "Scheeme 1";
     let activeExpandedStyle = null;
 
-    // Set Today's Date & Month defaults (2026-11-28)
     const todayISO = "2026-11-28";
     document.getElementById("entry-date").value = todayISO;
     document.getElementById("row-filter-date").value = todayISO;
@@ -941,6 +936,7 @@
       currentScheme = scheme;
       document.getElementById("link-scheme-1").classList.toggle("active-scheme", scheme === "Scheeme 1");
       document.getElementById("link-scheme-2").classList.toggle("active-scheme", scheme === "Scheeme 2");
+      recalculateEntry();
       flashStatus(`Switched to ${scheme}`);
     }
 
@@ -968,7 +964,6 @@
         if (e.key === "Enter") {
           e.preventDefault();
           nextR = r + 1;
-          // Find closest column in next row if column count differs
           let target = document.querySelector(`.nav-field[data-row="${nextR}"][data-col="${nextC}"]`) ||
                        document.querySelector(`.nav-field[data-row="${nextR}"][data-col="0"]`);
           if (target) {
@@ -1035,7 +1030,48 @@
       }
     }
 
-    // Style & Operation Live Sync (< 1 sec)
+    // Uporer WH: Oi date-e ekhon porjonto koto hour entry hoyeche
+    function updateTopEnteredWH() {
+      const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
+      const totalEnteredHours = rowData
+        .filter((r) => normalizeDateISO(r.date) === selectedDateISO)
+        .reduce((sum, r) => sum + (parseFloat(r.wh) || 0), 0);
+
+      document.getElementById("entry-wh-top").value = totalEnteredHours;
+      updateBalanceBottomWH();
+    }
+
+    // Nicher WH: Clock Hour - Uporer WH (sudu Clock Hour > Uporer WH hole balance dekabe, noyto blank)
+    function updateBalanceBottomWH() {
+      const topWH = parseFloat(document.getElementById("entry-wh-top").value) || 0;
+      const clockRaw = document.getElementById("entry-clock").value.trim();
+      const bottomWHEl = document.getElementById("entry-wh");
+
+      if (clockRaw === "") {
+        bottomWHEl.value = "";
+        return;
+      }
+
+      const clockHour = parseFloat(clockRaw) || 0;
+      if (clockHour > topWH) {
+        const diff = clockHour - topWH;
+        bottomWHEl.value = Number.isInteger(diff) ? diff : Number(diff.toFixed(2));
+      } else {
+        bottomWHEl.value = "";
+      }
+    }
+
+    document.getElementById("entry-date").addEventListener("change", () => {
+      updateTopEnteredWH();
+      recalculateEntry();
+    });
+
+    document.getElementById("entry-clock").addEventListener("input", () => {
+      updateBalanceBottomWH();
+      recalculateEntry();
+    });
+
+    // Style & Operation Live Sync (< 1 sec) + SMV Always Round Figure
     const styleInput = document.getElementById("entry-style");
     const opSelect = document.getElementById("entry-operation");
 
@@ -1061,7 +1097,7 @@
         opSelect.value = uniqueProcs[0];
         applySmvFromAdmin();
       } else {
-        document.getElementById("entry-smv").value = "";
+        document.getElementById("entry-smv").value = 0;
       }
       recalculateEntry();
     }
@@ -1074,7 +1110,7 @@
         (d) => String(d.style).trim() === cleanStyle && String(d.process).trim() === cleanProc
       );
       if (match) {
-        document.getElementById("entry-smv").value = match.smv;
+        document.getElementById("entry-smv").value = Math.round(Number(match.smv) || 0);
       }
       recalculateEntry();
     }
@@ -1083,46 +1119,45 @@
     styleInput.addEventListener("change", () => populateOperationsForStyle(styleInput.value, false));
     opSelect.addEventListener("change", applySmvFromAdmin);
 
-    const whTop = document.getElementById("entry-wh-top");
-    const whBottom = document.getElementById("entry-wh");
-    whTop.addEventListener("input", () => {
-      whBottom.value = whTop.value;
-      recalculateEntry();
-    });
-    whBottom.addEventListener("input", () => {
-      whTop.value = whBottom.value;
+    document.getElementById("entry-output").addEventListener("input", recalculateEntry);
+    document.getElementById("entry-smv").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val)) {
+        e.target.value = Math.round(val);
+      }
       recalculateEntry();
     });
 
-    ["entry-output", "entry-smv", "entry-clock"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", recalculateEntry);
-    });
-
-    // Incentive Calculation (NO NEGATIVE INCENTIVE)
+    // Incentive Calculation:
+    // Working hour er 70% ja hoy, ta achieve SAH theke minus hoye je extra SAH thakbe seita * 60 * 0.80
     function recalculateEntry() {
       const output = parseFloat(document.getElementById("entry-output").value) || 0;
-      const smv = parseFloat(document.getElementById("entry-smv").value) || 0;
-      const wh = parseFloat(document.getElementById("entry-wh").value) || 0;
+      const smv = Math.round(parseFloat(document.getElementById("entry-smv").value) || 0);
+      const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
+      const bottomWH = parseFloat(document.getElementById("entry-wh").value) || 0;
+
+      // Working hour for calculation: balance WH if present, otherwise Clock Hour
+      const workingHours = bottomWH > 0 ? bottomWH : clockHour;
 
       const tgtPerHour = smv > 0 ? Math.round(60 / smv) : 0;
-      const totalTarget = Math.round(tgtPerHour * wh);
-      const rawExtra = output - totalTarget;
-      const extraPcs = rawExtra > 0 ? rawExtra : 0;
-      const sah = Number(((output * smv) / 60).toFixed(3));
-      const effPct = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
-      // Never negative incentive
-      const incentive = extraPcs > 0 ? Number((extraPcs * 60 * 0.80).toFixed(2)) : 0;
+      const totalTarget = Math.round(tgtPerHour * workingHours);
+      const extraPcs = Math.max(0, output - totalTarget);
 
-      if (smv > 0) {
-        document.getElementById("entry-tgt-hr").value = tgtPerHour;
-        document.getElementById("entry-total-tgt").value = totalTarget;
-      }
-      if (output > 0 || smv > 0) {
-        document.getElementById("entry-extra").value = extraPcs;
-        document.getElementById("entry-sah").value = sah;
-        document.getElementById("entry-eff").value = effPct;
-        document.getElementById("entry-amount").value = incentive.toFixed(2);
-      }
+      // Achieved SAH = (Output * SMV) / 60
+      const achievedSah = Number(((output * smv) / 60).toFixed(3));
+      // Target SAH at 70% of working hours = workingHours * 0.70
+      const targetSah70 = workingHours * 0.70;
+      const extraSah = Math.max(0, achievedSah - targetSah70);
+
+      const effPct = workingHours > 0 ? ((achievedSah / workingHours) * 100).toFixed(1) + "%" : "0.0%";
+      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+
+      document.getElementById("entry-tgt-hr").value = tgtPerHour.toFixed(2);
+      document.getElementById("entry-total-tgt").value = totalTarget.toFixed(1);
+      document.getElementById("entry-extra").value = extraPcs;
+      document.getElementById("entry-sah").value = achievedSah;
+      document.getElementById("entry-eff").value = effPct;
+      document.getElementById("entry-amount").value = incentive.toFixed(2);
     }
 
     // Save Entry
@@ -1141,18 +1176,19 @@
       const line = document.getElementById("entry-line").value.trim();
       const style = styleInput.value.trim();
       const operation = opSelect.value.trim();
-      const smv = parseFloat(document.getElementById("entry-smv").value) || 0;
+      const smv = Math.round(parseFloat(document.getElementById("entry-smv").value) || 0);
       const output = parseFloat(document.getElementById("entry-output").value) || 0;
-      const wh = parseFloat(document.getElementById("entry-wh").value) || 0;
+      const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
+      const bottomWH = parseFloat(document.getElementById("entry-wh").value) || 0;
+      const wh = bottomWH > 0 ? bottomWH : clockHour;
       const tgt = parseFloat(document.getElementById("entry-total-tgt").value) || 0;
-      const rawExtra = parseFloat(document.getElementById("entry-extra").value) || 0;
-      const extra = rawExtra > 0 ? rawExtra : 0;
-      const sah = parseFloat(document.getElementById("entry-sah").value) || Number(((output * smv) / 60).toFixed(3));
-      const effText = document.getElementById("entry-eff").value.trim() || (wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%");
-      const rawInc = parseFloat(document.getElementById("entry-amount").value) || 0;
-      const incentive = rawInc > 0 ? Number(rawInc.toFixed(2)) : 0;
+      const extra = Math.max(0, parseFloat(document.getElementById("entry-extra").value) || 0);
+      const achievedSah = Number(((output * smv) / 60).toFixed(3));
+      const extraSah = Math.max(0, achievedSah - (wh * 0.70));
+      const effText = wh > 0 ? ((achievedSah / wh) * 100).toFixed(1) + "%" : "0.0%";
+      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
 
-      // Sync SMV update immediately to Admin & Entry dropdowns (<1s)
+      // Sync SMV update immediately to Admin (<1s) as round figure
       if (style && operation && smv > 0) {
         const idx = adminData.findIndex(
           (d) => String(d.style).trim() === style && String(d.process).trim() === operation
@@ -1176,7 +1212,7 @@
         wh,
         tgt,
         extra,
-        sah,
+        sah: achievedSah,
         eff: effText,
         incentive
       };
@@ -1187,6 +1223,8 @@
 
       idInput.value = "";
       document.getElementById("entry-output").value = "";
+      document.getElementById("entry-clock").value = "";
+      document.getElementById("entry-wh").value = "";
       document.getElementById("entry-extra").value = "0";
       document.getElementById("entry-amount").value = "0.00";
       document.getElementById("entry-sah").value = "0";
@@ -1213,7 +1251,9 @@
       try {
         const res = await fetch(SHEET_WEBAPP_URL);
         const data = await res.json();
-        if (Array.isArray(data.admin) && data.admin.length) adminData = data.admin;
+        if (Array.isArray(data.admin) && data.admin.length) {
+          adminData = data.admin.map((d) => ({ ...d, smv: Math.round(Number(d.smv) || 0) }));
+        }
         if (Array.isArray(data.operators) && data.operators.length) opData = data.operators;
         if (Array.isArray(data.rows) && data.rows.length) rowData = data.rows;
         saveState();
@@ -1236,7 +1276,7 @@
       row.className = "process-row-item";
       row.innerHTML = `
         <input type="text" class="dyn-proc-name" placeholder="Process Name" style="width: 280px;" />
-        <input type="number" step="0.001" class="dyn-proc-smv" placeholder="SMV" style="width: 150px;" />
+        <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round)" style="width: 160px;" />
         <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
       `;
       container.appendChild(row);
@@ -1255,15 +1295,16 @@
 
       procInputs.forEach((pInput, idx) => {
         const procName = pInput.value.trim();
-        const smvVal = parseFloat(smvInputs[idx].value);
-        if (procName && !isNaN(smvVal) && smvVal > 0) {
+        const smvRaw = parseFloat(smvInputs[idx].value);
+        if (procName && !isNaN(smvRaw) && smvRaw > 0) {
+          const smvRound = Math.round(smvRaw);
           const existingIdx = adminData.findIndex(
             (d) => String(d.style).trim() === styleVal && String(d.process).trim() === procName
           );
           if (existingIdx >= 0) {
-            adminData[existingIdx].smv = smvVal;
+            adminData[existingIdx].smv = smvRound;
           } else {
-            adminData.push({ style: styleVal, process: procName, smv: smvVal });
+            adminData.push({ style: styleVal, process: procName, smv: smvRound });
           }
           addedCount++;
         }
@@ -1278,12 +1319,11 @@
       activeExpandedStyle = styleVal;
       syncLiveUI();
 
-      // Reset builder to 1 clean row
       document.getElementById("admin-bulk-style").value = "";
       document.getElementById("dynamic-process-rows").innerHTML = `
         <div class="process-row-item">
           <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-          <input type="number" step="0.001" class="dyn-proc-smv" placeholder="SMV (e.g. 0.35)" style="width: 150px;" />
+          <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
         </div>
       `;
       flashStatus(`Updated ${addedCount} process(es) for Style ${styleVal} — Entry File updated immediately!`);
@@ -1295,7 +1335,6 @@
       const container = document.getElementById("admin-style-groups");
       const searchQuery = document.getElementById("admin-search-style").value.trim().toLowerCase();
 
-      // Group by Style maintaining serial order
       const styleMap = new Map();
       adminData.forEach((item, globalIdx) => {
         const st = String(item.style).trim();
@@ -1304,7 +1343,7 @@
           return;
         }
         if (!styleMap.has(st)) styleMap.set(st, []);
-        styleMap.get(st).push({ ...item, globalIdx });
+        styleMap.get(st).push({ ...item, smv: Math.round(Number(item.smv) || 0), globalIdx });
       });
 
       if (styleMap.size === 0) {
@@ -1328,7 +1367,7 @@
                   <tr>
                     <th>SL</th>
                     <th>Process</th>
-                    <th>SMV (Editable)</th>
+                    <th>SMV (Round)</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -1338,7 +1377,7 @@
                       <td>${idx + 1}</td>
                       <td>${escapeHtml(p.process)}</td>
                       <td>
-                        <input type="number" step="0.001" id="edit-smv-${p.globalIdx}" value="${p.smv}" style="width: 110px; padding: 4px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
+                        <input type="number" step="1" id="edit-smv-${p.globalIdx}" value="${p.smv}" style="width: 100px; padding: 4px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
                       </td>
                       <td>
                         <button type="button" class="btn btn-save btn-sm" onclick="updateAdminSmv(${p.globalIdx})">Update SMV</button>
@@ -1363,9 +1402,9 @@
 
     window.updateAdminSmv = function (globalIdx) {
       const inputEl = document.getElementById(`edit-smv-${globalIdx}`);
-      const newVal = parseFloat(inputEl.value);
+      const newVal = Math.round(parseFloat(inputEl.value));
       if (isNaN(newVal) || newVal <= 0) {
-        alert("Please enter a valid SMV.");
+        alert("Please enter a valid round SMV.");
         return;
       }
       adminData[globalIdx].smv = newVal;
@@ -1393,7 +1432,6 @@
 
       lines.forEach((lineStr) => {
         if (!lineStr.trim()) return;
-        // Split by Tab (Excel default) or Comma
         const cols = lineStr.includes("\t") ? lineStr.split("\t") : lineStr.split(",");
         const id = (cols[0] || "").trim();
         const name = (cols[1] || "").trim();
@@ -1401,7 +1439,6 @@
         const line = (cols[3] || "").trim();
         const jobtype = (cols[4] || "").trim();
 
-        // Skip header row if copied from Excel
         if (!id || id.toLowerCase() === "id" || id.toLowerCase() === "id no.") return;
 
         const existingIdx = opData.findIndex((o) => String(o.id).trim() === id);
@@ -1484,7 +1521,7 @@
           <td>${escapeHtml(r.line)}</td>
           <td>${escapeHtml(r.style)}</td>
           <td>${escapeHtml(r.operation)}</td>
-          <td>${r.smv}</td>
+          <td>${Math.round(Number(r.smv) || 0)}</td>
           <td>${r.output}</td>
           <td>${r.wh}</td>
           <td>${r.tgt}</td>
@@ -1524,7 +1561,7 @@
       targetRows.forEach((r) => {
         const vals = [
           r.serial, r.date, r.id, r.name, r.dep, r.jobtype, r.line, r.style,
-          r.operation, r.smv, r.output, r.wh, r.tgt,
+          r.operation, Math.round(Number(r.smv) || 0), r.output, r.wh, r.tgt,
           Math.max(0, Number(r.extra) || 0), r.sah, r.eff,
           Math.max(0, Number(r.incentive) || 0).toFixed(2)
         ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
@@ -1594,7 +1631,6 @@
 
       const monthRows = rowData.filter((r) => normalizeDateISO(r.date).startsWith(ym));
 
-      // Group by Operator ID
       const opMap = new Map();
       monthRows.forEach((r) => {
         const id = String(r.id).trim();
@@ -1638,7 +1674,6 @@
       const thead = document.getElementById("monthly-thead");
       const tbody = document.getElementById("monthly-tbody");
 
-      // Header Row 1: ID, Name, Line, Jobtype, Dates (colspan 2 each), Total (colspan 2)
       let h1 = `
         <tr>
           <th rowspan="2" class="sticky-col-1" style="color:#0f172a;">ID</th>
@@ -1651,7 +1686,6 @@
       });
       h1 += `<th colspan="2" style="background:#7c2d12;">Month Total</th></tr>`;
 
-      // Header Row 2: Sub-columns (Inc. Amount | Eff.%)
       let h2 = `<tr>`;
       days.forEach(() => {
         h2 += `<th>Inc.</th><th>Eff.%</th>`;
@@ -1753,7 +1787,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // Helper: Normalize YYYY-MM-DD or MM/DD/YYYY to YYYY-MM-DD
     function normalizeDateISO(dStr) {
       const s = String(dStr || "").trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -1791,12 +1824,12 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Real-time sync across all tabs within < 1 second
     function syncLiveUI() {
       refreshStyleDatalist();
       if (styleInput.value.trim()) {
         populateOperationsForStyle(styleInput.value, true);
       }
+      updateTopEnteredWH();
       renderAdminStyleGroups();
       renderOperatorTable();
       renderRowTable(document.getElementById("row-filter-date").value);
