@@ -935,7 +935,7 @@
           <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
           <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Sync Sheet</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoReportData()">Load Demo Report Data</button>
         </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
@@ -962,7 +962,7 @@
           <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
           <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Sync Sheet</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoReportData()">Load Demo Report Data</button>
           <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
           <button type="button" id="btn-share-download-all" class="btn btn-export">Download Month Report</button>
         </div>
@@ -1029,6 +1029,13 @@
       { id: "113991", name: "Parvej", dep: "Sewing", line: "A-00", jobtype: "Interlock" }
     ];
 
+    const DEMO_REPORT_ROWS = [
+      { date: "2026-11-27", id: "113991", name: "Parvej", dep: "Sewing", jobtype: "Interlock", line: "A-00", style: "1895", operation: "Interlock", smv: 1.5, output: 450, wh: 8, tgt: 336, extra: 114, sah: 11.25, eff: "140.6%", incentive: 271.2 },
+      { date: "2026-11-28", id: "113991", name: "Parvej", dep: "Sewing", jobtype: "Interlock", line: "A-00", style: "1895", operation: "Linking", smv: 1.2, output: 360, wh: 8, tgt: 420, extra: 0, sah: 7.2, eff: "90.0%", incentive: 76.8 },
+      { date: "2026-11-27", id: "105432", name: "Rahim", dep: "Knitting", jobtype: "Rib", line: "B-01", style: "1895", operation: "Interlock", smv: 1.0, output: 420, wh: 8, tgt: 504, extra: 0, sah: 7.0, eff: "87.5%", incentive: 67.2 },
+      { date: "2026-11-28", id: "112345", name: "Sajib", dep: "Linking", jobtype: "V-neck", line: "C-02", style: "1895", operation: "Linking", smv: 0.8, output: 300, wh: 8, tgt: 630, extra: 0, sah: 4.0, eff: "50.0%", incentive: 0.0 }
+    ];
+
     function loadPersistentState(key, initialFallback) {
       const raw = localStorage.getItem(key);
       if (raw !== null) {
@@ -1053,7 +1060,7 @@
     const todayISO = "2026-11-28";
     document.getElementById("entry-date").value = todayISO;
     document.getElementById("row-filter-date").value = todayISO;
-    document.getElementById("share-date-picker").value = todayISO;
+    document.getElementById("share-date-picker").value = "2026-11-27";
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
@@ -1063,7 +1070,13 @@
       localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
     }
 
-    // Export / Import JSON Backup (works across devices without Apps Script setup)
+    window.loadDemoReportData = function () {
+      rowData = JSON.parse(JSON.stringify(DEMO_REPORT_ROWS));
+      saveState();
+      syncLiveUI();
+      alert("Demo report data loaded for November 2026!");
+    };
+
     window.downloadBackupJson = function () {
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -1468,7 +1481,7 @@
       }
     }
 
-    async function loadFromGoogleSheet(notifyIfNone = false) {
+    async function loadFromGoogleSheet() {
       if (!SHEET_WEBAPP_URL) return;
       try {
         const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
@@ -1488,14 +1501,7 @@
         }
         if (synced) saveState();
         if (accessMode) syncLiveUI();
-        if (notifyIfNone && !synced) {
-          flashStatus("Using device saved data (no new remote rows returned)", false);
-        }
-      } catch (err) {
-        if (notifyIfNone && accessMode) {
-          syncLiveUI();
-        }
-      }
+      } catch (err) {}
     }
 
     function flashStatus(msg, isWarn = false) {
@@ -1986,7 +1992,7 @@
       thead.innerHTML = h1 + h2;
 
       if (operators.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${4 + days.length * 2 + 2}" style="padding: 16px; font-weight: 700;">No entries found for this month.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${4 + days.length * 2 + 2}" style="padding: 16px; font-weight: 700;">No entries found for this month. Click "Load Demo Report Data" or enter data in Entry File.</td></tr>`;
         return;
       }
 
