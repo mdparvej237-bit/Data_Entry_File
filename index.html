@@ -37,7 +37,6 @@
       color: var(--ink);
     }
 
-    /* PIN Gate Screen */
     .pin-gate-screen {
       max-width: 460px;
       margin: 65px auto;
@@ -322,7 +321,6 @@
       font-size: 19px;
     }
 
-    /* Buttons & Utility */
     .btn {
       border: none;
       border-radius: 5px;
@@ -601,7 +599,7 @@
   </style>
 </head>
 <body>
-  <!-- ================= PIN GATE (PIN NUMBER HIDDEN) ================= -->
+  <!-- ================= PIN GATE ================= -->
   <div id="access-pin-gate" class="pin-gate-screen">
     <h2 style="margin: 0 0 8px; color: #1e3a5f;">JL Fashion's Limited</h2>
     <p class="status-note">Enter PIN to continue</p>
@@ -624,6 +622,9 @@
         <div class="shortcut-pill" id="full-mode-shortcuts">
           Save: <strong>Ctrl + Q</strong> &nbsp;|&nbsp; Next Box Down: <strong>Enter</strong>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="downloadBackupJson()">Backup Data</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('restore-json-file').click()">Restore Data</button>
+        <input type="file" id="restore-json-file" accept=".json" style="display:none;" onchange="restoreBackupJson(event)" />
         <button type="button" class="btn btn-secondary btn-sm" onclick="lockAppToGate()">Lock / Switch PIN</button>
       </div>
     </div>
@@ -934,7 +935,7 @@
           <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
           <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Refresh Sheet</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Sync Sheet</button>
         </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
@@ -961,7 +962,7 @@
           <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
           <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Refresh Sheet</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Sync Sheet</button>
           <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
           <button type="button" id="btn-share-download-all" class="btn btn-export">Download Month Report</button>
         </div>
@@ -1009,7 +1010,7 @@
   </div>
 
   <script>
-    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzgcbR_SqEIidlGlTh3m0KvH2t2BjyjaPHhiRU6KN5Xh2R5BX-oOfJ-Id6zIzII2yUDRQ/exec";
+    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxVn-C8FXHLV7IoJ7nlP2gdmEAYOoCghuzVjb_shaEYc3XWSiA5h9AHibAa411ksegQeQ/exec";
     const FULL_CONTROL_PIN = "1234";
     const REPORT_ONLY_PIN = "5678";
 
@@ -1062,6 +1063,44 @@
       localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
     }
 
+    // Export / Import JSON Backup (works across devices without Apps Script setup)
+    window.downloadBackupJson = function () {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        rows: rowData,
+        admin: adminData,
+        operators: opData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "JL_Fashions_Data_Backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.restoreBackupJson = function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.rows)) rowData = parsed.rows;
+          if (Array.isArray(parsed.admin)) adminData = parsed.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
+          if (Array.isArray(parsed.operators)) opData = parsed.operators;
+          saveState();
+          syncLiveUI();
+          alert("Data restored successfully!");
+        } catch (err) {
+          alert("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    };
+
     function getAdminSmvExact(styleVal, processVal) {
       const st = String(styleVal || "").trim();
       const pr = String(processVal || "").trim();
@@ -1089,7 +1128,7 @@
         errEl.style.display = "none";
         document.getElementById("gate-pin-input").value = "";
         applyAccessModeLayout("share-tab");
-        loadFromGoogleSheet(true);
+        loadFromGoogleSheet();
       } else {
         errEl.style.display = "block";
       }
@@ -1429,34 +1468,32 @@
       }
     }
 
-    async function loadFromGoogleSheet(showAlertIfEmpty = false) {
+    async function loadFromGoogleSheet(notifyIfNone = false) {
       if (!SHEET_WEBAPP_URL) return;
       try {
         const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
         const data = await res.json();
-        let updated = false;
+        let synced = false;
         if (Array.isArray(data.admin) && data.admin.length) {
           adminData = data.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
-          updated = true;
+          synced = true;
         }
         if (Array.isArray(data.operators) && data.operators.length) {
           opData = data.operators;
-          updated = true;
+          synced = true;
         }
         if (Array.isArray(data.rows) && data.rows.length) {
           rowData = data.rows;
-          updated = true;
+          synced = true;
         }
-        if (updated) {
-          saveState();
-        }
+        if (synced) saveState();
         if (accessMode) syncLiveUI();
-        if (showAlertIfEmpty && !updated) {
-          alert("Google Sheet-e ekhon kono row data pawa jayni. Sheet name ba Apps Script doGet() check korun.");
+        if (notifyIfNone && !synced) {
+          flashStatus("Using device saved data (no new remote rows returned)", false);
         }
       } catch (err) {
-        if (showAlertIfEmpty) {
-          alert("Google Sheet theke data load kora jayni. Apps Script Web App access 'Anyone' ache kina check korun.");
+        if (notifyIfNone && accessMode) {
+          syncLiveUI();
         }
       }
     }
@@ -2153,7 +2190,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // Supports YYYY-MM-DD, MM/DD/YYYY, DD-Mon-YY, and ISO timestamps from Google Sheets
     function normalizeDateISO(dStr) {
       const s = String(dStr || "").trim();
       if (!s) return "";
