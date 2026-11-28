@@ -6,16 +6,16 @@
   <title>JL Fashion's Limited - Production Data Entry & Incentive System</title>
   <style>
     :root {
-      --bg: #cbd5e1;
+      --bg: #dce5ec;
       --card: #f8fafc;
       --ink: #0f172a;
       --muted: #334155;
-      --border: #94a3b8;
-      --primary: #134e4a;
-      --primary-hover: #0f766e;
+      --border: #8da2b5;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
       --accent: #1e3a5f;
       --danger: #991b1b;
-      --outer-frame: #cbd5e1;
+      --outer-frame: #d8e3ec;
       --inner-border: #1e3a5f;
       --cell-blue: #bae6fd;
       --cell-amber: #fde68a;
@@ -54,7 +54,7 @@
       font-size: 19px;
       text-align: center;
       letter-spacing: 5px;
-      border: 1.5px solid #94a3b8;
+      border: 1.5px solid #8da2b5;
       border-radius: 6px;
       margin: 12px 0;
     }
@@ -76,7 +76,7 @@
       align-items: center;
       gap: 8px;
       padding: 8px 14px;
-      background: #0f172a;
+      background: #13293d;
       color: #ffffff;
     }
 
@@ -87,7 +87,7 @@
 
     .brand-sub {
       font-size: 12px;
-      color: #cbd5e1;
+      color: #bae6fd;
     }
 
     .header-right {
@@ -98,16 +98,16 @@
     }
 
     .shortcut-pill {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #e2e8f0;
+      background: #1e3a5f;
+      border: 1px solid #2b4c7e;
+      color: #f0f9ff;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
     }
 
     .shortcut-pill strong {
-      color: #38bdf8;
+      color: #67e8f9;
     }
 
     .tab-bar {
@@ -712,7 +712,7 @@
                   <td class="bg-amber" colspan="2">
                     <input id="entry-name" class="cell-input nav-field" data-row="2" data-col="1" type="text" />
                   </td>
-                  <td class="bg-amber">Total Amount</td>
+                  <td class="bg-amber">SAH</td>
                 </tr>
 
                 <tr>
@@ -1317,9 +1317,11 @@
       const extraSah = clockHour > 0 ? Math.max(0, sah - targetSah70) : 0;
       const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
 
-      const tgtPerHour70 = smv > 0 ? Math.round((60 / smv) * 0.70) : 0;
-      const totalTarget70 = clockHour > 0 ? Math.round(tgtPerHour70 * clockHour) : 0;
-      const extraPcs = Math.max(0, production - totalTarget70);
+      // Hourly target = (60 / smv * 70%)
+      // Total target = (60 / smv * 70%) * Clock hour
+      const tgtPerHour70 = smv > 0 ? Number(((60 / smv) * 0.70).toFixed(2)) : 0;
+      const totalTarget70 = (smv > 0 && clockHour > 0) ? Number((tgtPerHour70 * clockHour).toFixed(2)) : 0;
+      const extraPcs = Math.max(0, Number((production - totalTarget70).toFixed(2)));
 
       document.getElementById("entry-tgt-hr").value = tgtPerHour70;
       document.getElementById("entry-total-tgt").value = totalTarget70;
@@ -1360,7 +1362,7 @@
       const effText = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
       const extraSah = clockHour > 0 ? Math.max(0, sah - (clockHour * 0.70)) : 0;
       const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
-      const extra = Math.max(0, output - tgt);
+      const extra = Math.max(0, Number((output - tgt).toFixed(2)));
 
       if (style && operation && !isNaN(smvInputVal) && smvInputVal > 0 && adminExact === null) {
         const idx = adminData.findIndex(
@@ -1417,7 +1419,6 @@
       }
     }
 
-    // Exact match with Google Sheet rows when sheet returns rows
     async function loadFromGoogleSheet() {
       if (!SHEET_WEBAPP_URL) return;
       try {
