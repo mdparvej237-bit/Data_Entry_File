@@ -934,6 +934,7 @@
           <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
           <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Refresh Sheet</button>
         </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
@@ -960,6 +961,7 @@
           <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
           <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
           <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Refresh Sheet</button>
           <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
           <button type="button" id="btn-share-download-all" class="btn btn-export">Download Month Report</button>
         </div>
@@ -1081,11 +1083,13 @@
         errEl.style.display = "none";
         document.getElementById("gate-pin-input").value = "";
         applyAccessModeLayout("entry-file");
+        loadFromGoogleSheet();
       } else if (entered === REPORT_ONLY_PIN) {
         accessMode = "report_only";
         errEl.style.display = "none";
         document.getElementById("gate-pin-input").value = "";
         applyAccessModeLayout("share-tab");
+        loadFromGoogleSheet(true);
       } else {
         errEl.style.display = "block";
       }
@@ -1425,19 +1429,36 @@
       }
     }
 
-    async function loadFromGoogleSheet() {
+    async function loadFromGoogleSheet(showAlertIfEmpty = false) {
       if (!SHEET_WEBAPP_URL) return;
       try {
-        const res = await fetch(SHEET_WEBAPP_URL);
+        const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
         const data = await res.json();
+        let updated = false;
         if (Array.isArray(data.admin) && data.admin.length) {
           adminData = data.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
+          updated = true;
         }
-        if (Array.isArray(data.operators) && data.operators.length) opData = data.operators;
-        if (Array.isArray(data.rows) && data.rows.length) rowData = data.rows;
-        saveState();
+        if (Array.isArray(data.operators) && data.operators.length) {
+          opData = data.operators;
+          updated = true;
+        }
+        if (Array.isArray(data.rows) && data.rows.length) {
+          rowData = data.rows;
+          updated = true;
+        }
+        if (updated) {
+          saveState();
+        }
         if (accessMode) syncLiveUI();
-      } catch (err) {}
+        if (showAlertIfEmpty && !updated) {
+          alert("Google Sheet-e ekhon kono row data pawa jayni. Sheet name ba Apps Script doGet() check korun.");
+        }
+      } catch (err) {
+        if (showAlertIfEmpty) {
+          alert("Google Sheet theke data load kora jayni. Apps Script Web App access 'Anyone' ache kina check korun.");
+        }
+      }
     }
 
     function flashStatus(msg, isWarn = false) {
@@ -2132,13 +2153,43 @@
       URL.revokeObjectURL(url);
     });
 
+    // Supports YYYY-MM-DD, MM/DD/YYYY, DD-Mon-YY, and ISO timestamps from Google Sheets
     function normalizeDateISO(dStr) {
       const s = String(dStr || "").trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const parts = s.split("/");
-      if (parts.length === 3) {
-        return `${parts[2]}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}`;
+      if (!s) return "";
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+      const slashParts = s.split("/");
+      if (slashParts.length === 3) {
+        const p0 = parseInt(slashParts[0], 10);
+        const p1 = parseInt(slashParts[1], 10);
+        const year = slashParts[2].slice(0, 4);
+        if (p0 > 12) {
+          return `${year}-${String(p1).padStart(2, "0")}-${String(p0).padStart(2, "0")}`;
+        }
+        return `${year}-${String(p0).padStart(2, "0")}-${String(p1).padStart(2, "0")}`;
       }
+
+      const monthMap = {
+        jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+        jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+      };
+      const dashParts = s.split("-");
+      if (dashParts.length === 3 && monthMap[dashParts[1].toLowerCase()]) {
+        const day = String(parseInt(dashParts[0], 10)).padStart(2, "0");
+        const mon = monthMap[dashParts[1].toLowerCase()];
+        const yr = dashParts[2].length === 2 ? "20" + dashParts[2] : dashParts[2];
+        return `${yr}-${mon}-${day}`;
+      }
+
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        const yr = parsed.getFullYear();
+        const mo = String(parsed.getMonth() + 1).padStart(2, "0");
+        const da = String(parsed.getDate()).padStart(2, "0");
+        return `${yr}-${mo}-${da}`;
+      }
+
       return s;
     }
 
