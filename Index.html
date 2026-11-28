@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JL Fashion's Limited - Production Data Entry & Incentive System</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent: #0f766e;
+      --soft-blue: #eff6ff;
+      --soft-amber: #fffbeb;
+      --soft-green: #f0fdf4;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .shortcut-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .shortcut-pill strong {
+      color: #38bdf8;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      border-bottom: 2px solid var(--border);
+      padding: 8px 14px 0;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--border);
+      position: relative;
+      top: 2px;
+      padding-bottom: 11px;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 18px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .sheet-frame {
+      border: 2px solid #2563eb;
+      padding: 14px;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 24px;
+      font-size: 14px;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-export {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .grid-form {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+
+    .grid-form th,
+    .grid-form td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    .label-cell {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #1e293b;
+      width: 12%;
+      white-space: nowrap;
+    }
+
+    .input-cell {
+      background: var(--soft-amber);
+      width: 21.3%;
+    }
+
+    .auto-cell {
+      background: var(--soft-blue);
+    }
+
+    .calc-cell {
+      background: var(--soft-green);
+      font-weight: 600;
+    }
+
+    .grid-form input,
+    .grid-form select {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 3px 4px;
+      outline: none;
+    }
+
+    .grid-form input:focus,
+    .grid-form select:focus {
+      background: #ffffff;
+      border: 1px solid var(--primary);
+      border-radius: 3px;
+    }
+
+    #entry-id {
+      background: #fef08a;
+      border: 1px solid #eab308;
+      border-radius: 3px;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    #entry-id:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .summary-table th {
+      background: #f1f5f9;
+      text-align: left;
+      width: 62%;
+    }
+
+    .summary-table td {
+      background: #ffffff;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1050px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: #e2e8f0;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .inline-form input {
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-header">
+      <div>
+        <div class="brand-title">JL Fashion's Limited — Production Data Entry &amp; Incentive System</div>
+        <div class="brand-sub">Created by Parvej | Entry File • Row file • Admin • Operator Info</div>
+      </div>
+      <div class="shortcut-pill">
+        Instant Save: <strong>Ctrl + Q</strong> &nbsp;|&nbsp; Navigate: <strong>Arrow Keys</strong>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="entry-file">Entry File</button>
+      <button class="tab-btn" data-tab="row-file">Row file</button>
+      <button class="tab-btn" data-tab="admin-tab">Admin</button>
+      <button class="tab-btn" data-tab="operator-tab">Operator Info</button>
+    </div>
+
+    <!-- ENTRY FILE TAB -->
+    <section id="entry-file" class="tab-content active">
+      <div class="sheet-frame">
+        <div class="action-row">
+          <div>
+            <button id="btn-save" class="btn btn-save" type="button">SAVE (Ctrl + Q)</button>
+            <span class="status-note" id="save-indicator" style="margin-left: 10px;">Ready</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="btn-export-csv" class="btn btn-export" type="button">Export Row file (CSV)</button>
+            <button id="btn-load-sample" class="btn btn-secondary" type="button">Load Sample Admin &amp; Operators</button>
+          </div>
+        </div>
+
+        <table class="grid-form" id="entry-grid">
+          <tbody>
+            <tr>
+              <td class="label-cell">Date</td>
+              <td class="input-cell"><input id="entry-date" class="nav-field" data-row="0" data-col="0" type="text" value="11/28/2026" /></td>
+              <td class="label-cell">Line</td>
+              <td class="input-cell auto-cell"><input id="entry-line" class="nav-field" data-row="0" data-col="1" type="text" placeholder="Auto or Line" /></td>
+              <td class="label-cell">Dep</td>
+              <td class="input-cell auto-cell"><input id="entry-dep" class="nav-field" data-row="0" data-col="2" type="text" placeholder="Auto or Dep" /></td>
+            </tr>
+            <tr>
+              <td class="label-cell">Style</td>
+              <td class="input-cell"><input id="entry-style" class="nav-field" data-row="1" data-col="0" list="style-datalist" type="text" placeholder="Type or pick Style" /></td>
+              <td class="label-cell">Name</td>
+              <td class="input-cell auto-cell"><input id="entry-name" class="nav-field" data-row="1" data-col="1" type="text" placeholder="Auto from ID" /></td>
+              <td class="label-cell">Jobtype</td>
+              <td class="input-cell auto-cell"><input id="entry-jobtype" class="nav-field" data-row="1" data-col="2" type="text" placeholder="Auto from ID" /></td>
+            </tr>
+            <tr>
+              <td class="label-cell">ID</td>
+              <td class="input-cell"><input id="entry-id" class="nav-field" data-row="2" data-col="0" type="text" placeholder="Scan / Type ID" autofocus /></td>
+              <td class="label-cell">Operation</td>
+              <td class="input-cell">
+                <select id="entry-operation" class="nav-field" data-row="2" data-col="1">
+                  <option value="">-- Select Process --</option>
+                </select>
+              </td>
+              <td class="label-cell">Output</td>
+              <td class="input-cell"><input id="entry-output" class="nav-field" data-row="2" data-col="2" type="number" step="any" placeholder="0" /></td>
+            </tr>
+            <tr>
+              <td class="label-cell">SMV</td>
+              <td class="input-cell auto-cell"><input id="entry-smv" class="nav-field" data-row="3" data-col="0" type="number" step="0.001" placeholder="0.00" /></td>
+              <td class="label-cell">Extra Pcs</td>
+              <td class="input-cell calc-cell"><input id="entry-extra" class="nav-field" data-row="3" data-col="1" type="number" step="any" placeholder="Auto or Extra" /></td>
+              <td class="label-cell">Clock hour</td>
+              <td class="input-cell"><input id="entry-clock" class="nav-field" data-row="3" data-col="2" type="number" step="any" value="1" /></td>
+            </tr>
+            <tr>
+              <td class="label-cell">Target/Hour</td>
+              <td class="input-cell calc-cell"><input id="entry-tgt-hr" class="nav-field" data-row="4" data-col="0" type="number" step="any" placeholder="Auto calc" /></td>
+              <td class="label-cell">Efficiency</td>
+              <td class="input-cell calc-cell"><input id="entry-eff" class="nav-field" data-row="4" data-col="1" type="text" placeholder="Auto %" /></td>
+              <td class="label-cell">W.H</td>
+              <td class="input-cell"><input id="entry-wh" class="nav-field" data-row="4" data-col="2" type="number" step="any" value="8" /></td>
+            </tr>
+            <tr>
+              <td class="label-cell">Total Target</td>
+              <td class="input-cell calc-cell"><input id="entry-total-tgt" class="nav-field" data-row="5" data-col="0" type="number" step="any" placeholder="Auto TGT" /></td>
+              <td class="label-cell">Amount</td>
+              <td class="input-cell calc-cell"><input id="entry-amount" class="nav-field" data-row="5" data-col="1" type="number" step="any" placeholder="Auto Incentive" /></td>
+              <td class="label-cell">SAH</td>
+              <td class="input-cell calc-cell"><input id="entry-sah" class="nav-field" data-row="5" data-col="2" type="number" step="0.001" placeholder="Auto SAH" /></td>
+            </tr>
+          </tbody>
+        </table>
+        <datalist id="style-datalist"></datalist>
+
+        <div class="bottom-grid">
+          <div class="status-note">
+            <p><strong>Workflow Rules:</strong></p>
+            <p>1. Enter or scan <strong>ID</strong> to pull <strong>Name, Line, Dep, Jobtype</strong> from <em>Operator Info</em>.</p>
+            <p>2. Pick/type <strong>Style</strong> to load matching processes in <strong>Operation</strong>; selecting <strong>Operation</strong> fills <strong>SMV</strong> from <em>Admin</em>. Editing <strong>SMV</strong> before saving updates <em>Admin</em> too.</p>
+            <p>3. Press <strong>Ctrl + Q</strong> (or click <strong>SAVE</strong>) to append to <em>Row file</em> without gaps, clear <strong>ID</strong>, and keep cursor ready at <strong>ID</strong>.</p>
+          </div>
+
+          <table class="summary-table">
+            <tbody>
+              <tr>
+                <th>No. of Style</th>
+                <td id="sum-styles">0</td>
+              </tr>
+              <tr>
+                <th>No. of today Entered Data</th>
+                <td id="sum-count">0</td>
+              </tr>
+              <tr>
+                <th>Today total Entered Data (Output)</th>
+                <td id="sum-output">0</td>
+              </tr>
+              <tr>
+                <th>Total Amount (Incentive)</th>
+                <td id="sum-amount">0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW FILE TAB -->
+    <section id="row-file" class="tab-content">
+      <div class="action-row">
+        <div>
+          <span class="badge">Row file</span>
+          <span class="status-note" style="margin-left: 8px;">Consecutive rows from Row 5 (no blank gaps)</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-export-csv-2" class="btn btn-export" type="button">Download Excel / CSV</button>
+          <button id="btn-clear-row" class="btn btn-danger" type="button">Clear Row file</button>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table" id="row-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Date</th>
+              <th>ID No.</th>
+              <th>Name</th>
+              <th>Dep:</th>
+              <th>Job Type</th>
+              <th>Line</th>
+              <th>Style</th>
+              <th>Operation</th>
+              <th>SMV</th>
+              <th>Output</th>
+              <th>WH</th>
+              <th>TGT</th>
+              <th>Extra</th>
+              <th>SAH</th>
+              <th>Eff.%</th>
+              <th>Incentive</th>
+            </tr>
+          </thead>
+          <tbody id="row-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="admin-tab" class="tab-content">
+      <div class="action-row">
+        <div>
+          <span class="badge">Admin</span>
+          <span class="status-note" style="margin-left: 8px;">Manage Style, Process, and SMV (updates automatically when SMV changes in Entry File)</span>
+        </div>
+      </div>
+
+      <form class="inline-form" id="admin-add-form">
+        <input id="admin-style" type="text" placeholder="Style (e.g., 1895)" required />
+        <input id="admin-process" type="text" placeholder="Process (e.g., Interlock)" required />
+        <input id="admin-smv" type="number" step="0.001" placeholder="SMV (e.g., 0.35)" required />
+        <button type="submit" class="btn btn-save">Add / Update Style Process</button>
+      </form>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Style</th>
+              <th>Process</th>
+              <th>SMV</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- OPERATOR INFO TAB -->
+    <section id="operator-tab" class="tab-content">
+      <div class="action-row">
+        <div>
+          <span class="badge">Operator Info</span>
+          <span class="status-note" style="margin-left: 8px;">Operator master list for instant ID lookup in Entry File</span>
+        </div>
+      </div>
+
+      <form class="inline-form" id="op-add-form">
+        <input id="op-id" type="text" placeholder="ID No. (e.g., 113991)" required />
+        <input id="op-name" type="text" placeholder="Name (e.g., Parvej)" required />
+        <input id="op-line" type="text" placeholder="Line (e.g., A-00)" required />
+        <input id="op-dep" type="text" placeholder="Dep (e.g., Sewing)" />
+        <input id="op-jobtype" type="text" placeholder="Jobtype (e.g., Interlock)" required />
+        <button type="submit" class="btn btn-save">Add / Update Operator</button>
+      </form>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ID No.</th>
+              <th>Name</th>
+              <th>Dep</th>
+              <th>Line</th>
+              <th>Jobtype</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="op-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxnhxv6W2mbioObHQC2iSAmjhfbWZM-BQiY6dfoQNNYvPShsUErFs8aHQXfAGbm84tHlQ/exec";
+
+    const STORAGE_KEYS = {
+      row: "jl_prod_row_v1",
+      admin: "jl_prod_admin_v1",
+      op: "jl_prod_op_v1"
+    };
+
+    const DEFAULT_ADMIN = [
+      { style: "1895", process: "Interlock", smv: 0.35 },
+      { style: "1895", process: "Linking", smv: 0.45 },
+      { style: "1745", process: "Ribbing", smv: 0.40 },
+      { style: "1920", process: "Neck Join", smv: 0.55 }
+    ];
+
+    const DEFAULT_OP = [
+      { id: "113991", name: "Parvej", dep: "Sewing", line: "A-00", jobtype: "Interlock" },
+      { id: "105432", name: "Rahim", dep: "Knitting", line: "B-01", jobtype: "Rib" },
+      { id: "112345", name: "Sajib", dep: "Linking", line: "C-02", jobtype: "V-neck" }
+    ];
+
+    let rowData = loadState(STORAGE_KEYS.row, []);
+    let adminData = loadState(STORAGE_KEYS.admin, DEFAULT_ADMIN);
+    let opData = loadState(STORAGE_KEYS.op, DEFAULT_OP);
+
+    function loadState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.row, JSON.stringify(rowData));
+      localStorage.setItem(STORAGE_KEYS.admin, JSON.stringify(adminData));
+      localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".nav-field").forEach((el) => {
+      el.addEventListener("keydown", (e) => {
+        if (el.tagName === "SELECT" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+          return;
+        }
+        const r = parseInt(el.dataset.row, 10);
+        const c = parseInt(el.dataset.col, 10);
+        let nextR = r;
+        let nextC = c;
+
+        if (e.key === "ArrowUp") nextR = r - 1;
+        else if (e.key === "ArrowDown") nextR = r + 1;
+        else if (e.key === "ArrowLeft") nextC = c - 1;
+        else if (e.key === "ArrowRight") nextC = c + 1;
+        else return;
+
+        const target = document.querySelector(`.nav-field[data-row="${nextR}"][data-col="${nextC}"]`);
+        if (target) {
+          e.preventDefault();
+          target.focus();
+          if (target.select) target.select();
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "q") {
+        e.preventDefault();
+        e.stopPropagation();
+        saveEntry();
+      }
+    }, true);
+
+    const idInput = document.getElementById("entry-id");
+    idInput.addEventListener("input", applyOperatorLookup);
+    idInput.addEventListener("change", applyOperatorLookup);
+
+    function applyOperatorLookup() {
+      const idVal = idInput.value.trim();
+      if (!idVal) return;
+      const found = opData.find((item) => String(item.id).trim() === idVal);
+      if (found) {
+        document.getElementById("entry-name").value = found.name || "";
+        document.getElementById("entry-line").value = found.line || "";
+        document.getElementById("entry-dep").value = found.dep || "";
+        document.getElementById("entry-jobtype").value = found.jobtype || "";
+      }
+    }
+
+    const styleInput = document.getElementById("entry-style");
+    const opSelect = document.getElementById("entry-operation");
+
+    function refreshStyleDatalist() {
+      const dl = document.getElementById("style-datalist");
+      const uniqueStyles = [...new Set(adminData.map((d) => String(d.style).trim()).filter(Boolean))];
+      dl.innerHTML = uniqueStyles.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
+    }
+
+    function populateOperationsForStyle(styleVal, selectedProcess = "") {
+      const cleanStyle = String(styleVal).trim();
+      const matches = adminData.filter((d) => String(d.style).trim() === cleanStyle);
+      const uniqueProcs = [...new Set(matches.map((m) => String(m.process).trim()).filter(Boolean))];
+
+      opSelect.innerHTML = `<option value="">-- Select Process --</option>` +
+        uniqueProcs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+
+      if (selectedProcess && uniqueProcs.includes(selectedProcess)) {
+        opSelect.value = selectedProcess;
+      } else if (uniqueProcs.length === 1) {
+        opSelect.value = uniqueProcs[0];
+        applySmvFromAdmin();
+      } else {
+        document.getElementById("entry-smv").value = "";
+      }
+      recalculateEntry();
+    }
+
+    function applySmvFromAdmin() {
+      const cleanStyle = styleInput.value.trim();
+      const cleanProc = opSelect.value.trim();
+      if (!cleanStyle || !cleanProc) return;
+      const match = adminData.find(
+        (d) => String(d.style).trim() === cleanStyle && String(d.process).trim() === cleanProc
+      );
+      if (match) {
+        document.getElementById("entry-smv").value = match.smv;
+      }
+      recalculateEntry();
+    }
+
+    styleInput.addEventListener("input", () => populateOperationsForStyle(styleInput.value));
+    styleInput.addEventListener("change", () => populateOperationsForStyle(styleInput.value));
+    opSelect.addEventListener("change", applySmvFromAdmin);
+
+    ["entry-output", "entry-smv", "entry-wh", "entry-clock"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", recalculateEntry);
+    });
+
+    function recalculateEntry() {
+      const output = parseFloat(document.getElementById("entry-output").value) || 0;
+      const smv = parseFloat(document.getElementById("entry-smv").value) || 0;
+      const wh = parseFloat(document.getElementById("entry-wh").value) || 0;
+
+      const tgtPerHour = smv > 0 ? Math.round(60 / smv) : 0;
+      const totalTarget = Math.round(tgtPerHour * wh);
+      const extraPcs = output - totalTarget;
+      const sah = Number(((output * smv) / 60).toFixed(3));
+      const effPct = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
+      const incentive = Number((extraPcs * 60 * 0.80).toFixed(2));
+
+      if (smv > 0) {
+        document.getElementById("entry-tgt-hr").value = tgtPerHour;
+        document.getElementById("entry-total-tgt").value = totalTarget;
+      }
+      if (output > 0 || smv > 0) {
+        document.getElementById("entry-extra").value = extraPcs;
+        document.getElementById("entry-sah").value = sah;
+        document.getElementById("entry-eff").value = effPct;
+        document.getElementById("entry-amount").value = incentive;
+      }
+    }
+
+    function saveEntry() {
+      const id = idInput.value.trim();
+      if (!id) {
+        flashStatus("ID is empty — nothing saved", true);
+        idInput.focus();
+        return;
+      }
+
+      const dateVal = document.getElementById("entry-date").value.trim();
+      const name = document.getElementById("entry-name").value.trim();
+      const dep = document.getElementById("entry-dep").value.trim();
+      const jobtype = document.getElementById("entry-jobtype").value.trim();
+      const line = document.getElementById("entry-line").value.trim();
+      const style = styleInput.value.trim();
+      const operation = opSelect.value.trim();
+      const smv = parseFloat(document.getElementById("entry-smv").value) || 0;
+      const output = parseFloat(document.getElementById("entry-output").value) || 0;
+      const wh = parseFloat(document.getElementById("entry-wh").value) || 0;
+      const tgt = parseFloat(document.getElementById("entry-total-tgt").value) || 0;
+      const extra = parseFloat(document.getElementById("entry-extra").value) || 0;
+      const sah = parseFloat(document.getElementById("entry-sah").value) || Number(((output * smv) / 60).toFixed(3));
+      const effText = document.getElementById("entry-eff").value.trim() || (wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%");
+      const incentive = parseFloat(document.getElementById("entry-amount").value) || Number((extra * 60 * 0.80).toFixed(2));
+
+      if (style && operation && smv > 0) {
+        const idx = adminData.findIndex(
+          (d) => String(d.style).trim() === style && String(d.process).trim() === operation
+        );
+        if (idx >= 0) {
+          adminData[idx].smv = smv;
+        }
+      }
+
+      const newRow = {
+        date: dateVal,
+        id,
+        name,
+        dep,
+        jobtype,
+        line,
+        style,
+        operation,
+        smv,
+        output,
+        wh,
+        tgt,
+        extra,
+        sah,
+        eff: effText,
+        incentive
+      };
+
+      rowData.push(newRow);
+      saveState();
+      renderAll();
+
+      idInput.value = "";
+      document.getElementById("entry-output").value = "";
+      document.getElementById("entry-extra").value = "";
+      document.getElementById("entry-amount").value = "";
+      document.getElementById("entry-sah").value = "";
+      document.getElementById("entry-eff").value = "";
+      idInput.focus();
+      flashStatus(`Saved ID ${id} to Row file & syncing to Google Sheet...`);
+
+      if (SHEET_WEBAPP_URL) {
+        fetch(SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "saveRow", row: newRow })
+        })
+          .then(() => flashStatus(`Saved ID ${id} to Row file & Google Sheet`))
+          .catch(() => flashStatus(`Saved locally (Sheet sync pending)`, true));
+      }
+    }
+
+    async function loadFromGoogleSheet() {
+      if (!SHEET_WEBAPP_URL) return;
+      try {
+        const res = await fetch(SHEET_WEBAPP_URL);
+        const data = await res.json();
+        if (Array.isArray(data.admin) && data.admin.length) adminData = data.admin;
+        if (Array.isArray(data.operators) && data.operators.length) opData = data.operators;
+        if (Array.isArray(data.rows) && data.rows.length) rowData = data.rows;
+        saveState();
+        renderAll();
+      } catch (err) {
+        // Keep local data if fetch fails
+      }
+    }
+
+    function flashStatus(msg, isWarn = false) {
+      const el = document.getElementById("save-indicator");
+      el.textContent = msg;
+      el.style.color = isWarn ? "#b91c1c" : "#0f766e";
+    }
+
+    document.getElementById("btn-save").addEventListener("click", saveEntry);
+
+    document.getElementById("admin-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const style = document.getElementById("admin-style").value.trim();
+      const process = document.getElementById("admin-process").value.trim();
+      const smv = parseFloat(document.getElementById("admin-smv").value);
+      if (!style || !process || isNaN(smv)) return;
+
+      const existingIdx = adminData.findIndex(
+        (d) => String(d.style).trim() === style && String(d.process).trim() === process
+      );
+      if (existingIdx >= 0) {
+        adminData[existingIdx].smv = smv;
+      } else {
+        adminData.push({ style, process, smv });
+      }
+
+      saveState();
+      renderAdminTable();
+      refreshStyleDatalist();
+      e.target.reset();
+    });
+
+    document.getElementById("op-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("op-id").value.trim();
+      const name = document.getElementById("op-name").value.trim();
+      const line = document.getElementById("op-line").value.trim();
+      const dep = document.getElementById("op-dep").value.trim();
+      const jobtype = document.getElementById("op-jobtype").value.trim();
+      if (!id || !name) return;
+
+      const existingIdx = opData.findIndex((o) => String(o.id).trim() === id);
+      if (existingIdx >= 0) {
+        opData[existingIdx] = { id, name, dep, line, jobtype };
+      } else {
+        opData.push({ id, name, dep, line, jobtype });
+      }
+
+      saveState();
+      renderOperatorTable();
+      e.target.reset();
+    });
+
+    document.getElementById("btn-load-sample").addEventListener("click", () => {
+      adminData = JSON.parse(JSON.stringify(DEFAULT_ADMIN));
+      opData = JSON.parse(JSON.stringify(DEFAULT_OP));
+      saveState();
+      renderAll();
+      flashStatus("Loaded sample Admin & Operator Info data");
+    });
+
+    document.getElementById("btn-clear-row").addEventListener("click", () => {
+      if (confirm("Clear all rows from Row file?")) {
+        rowData = [];
+        saveState();
+        renderRowTable();
+        updateSummary();
+      }
+    });
+
+    function exportCsv() {
+      const headers = [
+        "Date", "ID No.", "Name", "Dep:", "Job Type", "Line", "Style",
+        "Operation", "SMV", "Output", "WH", "TGT", "Extra", "SAH", "Eff.%", "Incentive"
+      ];
+      const lines = [headers.join(",")];
+      rowData.forEach((r) => {
+        const vals = [
+          r.date, r.id, r.name, r.dep, r.jobtype, r.line, r.style,
+          r.operation, r.smv, r.output, r.wh, r.tgt, r.extra, r.sah, r.eff, r.incentive
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(vals.join(","));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "JL_Fashions_Row_File.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btn-export-csv").addEventListener("click", exportCsv);
+    document.getElementById("btn-export-csv-2").addEventListener("click", exportCsv);
+
+    function renderRowTable() {
+      const tbody = document.getElementById("row-table-body");
+      tbody.innerHTML = rowData.map((r, i) => `
+        <tr>
+          <td>${i + 5}</td>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.id)}</td>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${escapeHtml(r.dep)}</td>
+          <td>${escapeHtml(r.jobtype)}</td>
+          <td>${escapeHtml(r.line)}</td>
+          <td>${escapeHtml(r.style)}</td>
+          <td>${escapeHtml(r.operation)}</td>
+          <td>${r.smv}</td>
+          <td>${r.output}</td>
+          <td>${r.wh}</td>
+          <td>${r.tgt}</td>
+          <td>${r.extra}</td>
+          <td>${r.sah}</td>
+          <td>${escapeHtml(r.eff)}</td>
+          <td>${r.incentive}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("admin-table-body");
+      tbody.innerHTML = adminData.map((d, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(d.style)}</td>
+          <td>${escapeHtml(d.process)}</td>
+          <td>${d.smv}</td>
+          <td><button type="button" class="btn btn-danger" onclick="deleteAdmin(${i})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderOperatorTable() {
+      const tbody = document.getElementById("op-table-body");
+      tbody.innerHTML = opData.map((o, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(o.id)}</td>
+          <td>${escapeHtml(o.name)}</td>
+          <td>${escapeHtml(o.dep || "")}</td>
+          <td>${escapeHtml(o.line)}</td>
+          <td>${escapeHtml(o.jobtype)}</td>
+          <td><button type="button" class="btn btn-danger" onclick="deleteOp(${i})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.deleteAdmin = function (idx) {
+      adminData.splice(idx, 1);
+      saveState();
+      renderAdminTable();
+      refreshStyleDatalist();
+    };
+
+    window.deleteOp = function (idx) {
+      opData.splice(idx, 1);
+      saveState();
+      renderOperatorTable();
+    };
+
+    function updateSummary() {
+      const uniqueStyles = new Set(rowData.map((r) => String(r.style).trim()).filter(Boolean));
+      const totalOutput = rowData.reduce((sum, r) => sum + (parseFloat(r.output) || 0), 0);
+      const totalIncentive = rowData.reduce((sum, r) => sum + (parseFloat(r.incentive) || 0), 0);
+
+      document.getElementById("sum-styles").textContent = uniqueStyles.size;
+      document.getElementById("sum-count").textContent = rowData.length;
+      document.getElementById("sum-output").textContent = totalOutput;
+      document.getElementById("sum-amount").textContent = totalIncentive.toFixed(2);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      refreshStyleDatalist();
+      renderRowTable();
+      renderAdminTable();
+      renderOperatorTable();
+      updateSummary();
+    }
+
+    renderAll();
+    loadFromGoogleSheet();
+  </script>
+</body>
+</html>
