@@ -37,6 +37,29 @@
       color: var(--ink);
     }
 
+    /* Full App Lock Screen */
+    .app-gate-screen {
+      max-width: 440px;
+      margin: 70px auto;
+      padding: 28px 24px;
+      background: #f8fafc;
+      border: 2.5px solid #1e3a5f;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      text-align: center;
+    }
+
+    .app-gate-screen input {
+      width: 200px;
+      padding: 10px;
+      font-size: 19px;
+      text-align: center;
+      letter-spacing: 5px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+
     .app-shell {
       max-width: 1420px;
       margin: 0 auto;
@@ -88,7 +111,7 @@
       color: #38bdf8;
     }
 
-    .admin-pin-badge {
+    .pin-status-btn {
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
@@ -97,12 +120,12 @@
       cursor: pointer;
     }
 
-    .admin-pin-badge.locked {
+    .pin-status-btn.locked {
       background: #fee2e2;
       color: #991b1b;
     }
 
-    .admin-pin-badge.unlocked {
+    .pin-status-btn.unlocked {
       background: #ccfbf1;
       color: #115e59;
     }
@@ -534,7 +557,7 @@
     table.monthly-table th,
     table.monthly-table td {
       border: 1px solid #94a3b8;
-      padding: 4px 6px;
+      padding: 5px 8px;
       text-align: center;
       white-space: nowrap;
     }
@@ -548,14 +571,47 @@
     }
 
     table.monthly-table thead tr:nth-child(2) th {
-      top: 26px;
+      top: 27px;
       background: #0f766e;
     }
 
-    .sticky-col-1 { position: sticky; left: 0; background: #f1f5f9 !important; z-index: 2; font-weight: 700; }
-    .sticky-col-2 { position: sticky; left: 68px; background: #f1f5f9 !important; z-index: 2; font-weight: 700; }
+    /* Spacious separation between ID, Name, and Line columns */
+    .col-id {
+      min-width: 78px;
+      width: 78px;
+    }
 
-    /* Share View Cards */
+    .col-name {
+      min-width: 165px;
+      width: 165px;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+
+    .col-line {
+      min-width: 90px;
+      width: 90px;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+
+    .sticky-col-1 {
+      position: sticky;
+      left: 0;
+      background: #f1f5f9 !important;
+      z-index: 2;
+      font-weight: 700;
+    }
+
+    .sticky-col-2 {
+      position: sticky;
+      left: 78px;
+      background: #f1f5f9 !important;
+      z-index: 2;
+      font-weight: 700;
+      border-right: 2px solid #64748b !important;
+    }
+
     .share-kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -586,7 +642,18 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- ================= FULL APP PIN GATE ================= -->
+  <div id="full-app-gate" class="app-gate-screen">
+    <h2 style="margin: 0 0 6px; color: #1e3a5f;">JL Fashion's Limited</h2>
+    <p class="status-note">Enter Total App PIN to access system (Default PIN: <strong>1234</strong>)</p>
+    <input type="password" id="app-pin-input" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') unlockFullApp()" />
+    <br />
+    <button type="button" class="btn btn-save" onclick="unlockFullApp()">Unlock System</button>
+    <p id="app-pin-error" style="color: #b91c1c; font-size: 12px; margin-top: 8px; display: none;">Incorrect Total App PIN!</p>
+  </div>
+
+  <!-- ================= MAIN APPLICATION SHELL ================= -->
+  <div id="main-app-shell" class="app-shell" style="display: none;">
     <div class="top-header">
       <div>
         <div class="brand-title">JL Fashion's Limited — Production Data Entry &amp; Incentive System</div>
@@ -596,9 +663,10 @@
         <div class="shortcut-pill">
           Save: <strong>Ctrl + Q</strong> &nbsp;|&nbsp; Next Box Down: <strong>Enter</strong>
         </div>
-        <button id="header-admin-pin-btn" type="button" class="admin-pin-badge locked" onclick="handleHeaderPinClick()">
-          Admin PIN: Locked (Click to Unlock)
+        <button id="header-report-pin-btn" type="button" class="pin-status-btn locked" onclick="handleHeaderReportPinClick()">
+          Report PIN (5678): Locked
         </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="lockFullApp()">Lock App</button>
       </div>
     </div>
 
@@ -778,12 +846,12 @@
       <datalist id="style-datalist"></datalist>
     </section>
 
-    <!-- ================= TAB 2: ROW FILE (WITH DELETE OPTION PER ROW) ================= -->
+    <!-- ================= TAB 2: ROW FILE ================= -->
     <section id="row-file" class="tab-content">
       <div class="action-row">
         <div>
           <span class="badge">Row file</span>
-          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Center Aligned | No Negative Incentive | Delete Requires Admin PIN</span>
+          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Center Aligned | No Negative Incentive</span>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
           <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
@@ -823,49 +891,37 @@
       </div>
     </section>
 
-    <!-- ================= TAB 3: ADMIN (PROTECTED BY ADMIN PIN) ================= -->
+    <!-- ================= TAB 3: ADMIN (CHANGE BOTH PROCESS & SMV) ================= -->
     <section id="admin-tab" class="tab-content">
-      <div id="admin-pin-gate" class="pin-lock-card">
-        <h3 style="margin: 0 0 6px; color: #1e3a5f;">Admin PIN Required</h3>
-        <p class="status-note">Enter Admin PIN to manage Style, Process, SMV &amp; Delete Rows (Default PIN: <strong>1234</strong>)</p>
-        <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') unlockAdminPin()" />
-        <br />
-        <button type="button" class="btn btn-save" onclick="unlockAdminPin()">Unlock Admin</button>
-        <p id="admin-pin-error" style="color: #b91c1c; font-size: 12px; margin-top: 8px; display: none;">Incorrect Admin PIN!</p>
+      <div class="action-row">
+        <div>
+          <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
+          <span class="status-note" style="margin-left: 8px;">Process name &amp; SMV both editable; updates sync in &lt; 1 second</span>
+        </div>
       </div>
 
-      <div id="admin-unlocked-view" style="display: none;">
-        <div class="action-row">
-          <div>
-            <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-            <span class="status-note" style="margin-left: 8px;">Saved Style &amp; SMV stay safe across code updates &amp; sync in &lt; 1 second</span>
-          </div>
-          <button type="button" class="btn btn-secondary" onclick="lockAdminPin()">Lock Admin PIN</button>
+      <div class="admin-builder-box">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
+          <label style="font-weight: 700; font-size: 14px;">Style No:</label>
+          <input id="admin-bulk-style" type="text" placeholder="Enter Style (e.g. 1895)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 220px;" />
+          <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
+          <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
         </div>
 
-        <div class="admin-builder-box">
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
-            <label style="font-weight: 700; font-size: 14px;">Style No:</label>
-            <input id="admin-bulk-style" type="text" placeholder="Enter Style (e.g. 1895)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 220px;" />
-            <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
-            <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
-          </div>
-
-          <div id="dynamic-process-rows">
-            <div class="process-row-item">
-              <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-              <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
-            </div>
+        <div id="dynamic-process-rows">
+          <div class="process-row-item">
+            <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
+            <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
           </div>
         </div>
-
-        <div class="action-row">
-          <input id="admin-search-style" type="text" placeholder="Search Style to view/edit SMV..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 300px;" />
-          <span class="status-note">Click any Style below to expand its processes and edit SMV</span>
-        </div>
-
-        <div id="admin-style-groups"></div>
       </div>
+
+      <div class="action-row">
+        <input id="admin-search-style" type="text" placeholder="Search Style or Process to view/edit..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 320px;" />
+        <span class="status-note">Click any Style below to change Process name or SMV</span>
+      </div>
+
+      <div id="admin-style-groups"></div>
     </section>
 
     <!-- ================= TAB 4: OPERATOR INFO ================= -->
@@ -912,15 +968,15 @@
       </div>
     </section>
 
-    <!-- ================= TAB 5: MONTHLY REPORT ================= -->
+    <!-- ================= TAB 5: MONTHLY REPORT (DEDICATED REPORT PIN: 5678) ================= -->
     <section id="monthly-tab" class="tab-content">
       <div id="monthly-pin-gate" class="pin-lock-card">
-        <h3 style="margin: 0 0 6px; color: #1e3a5f;">Protected Monthly Incentive &amp; Efficiency Sheet</h3>
-        <p class="status-note">Enter Admin PIN to access monthly operator report (Default PIN: <strong>1234</strong>)</p>
-        <input type="password" id="monthly-pin-input" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') unlockMonthlyReport()" />
+        <h3 style="margin: 0 0 6px; color: #1e3a5f;">Monthly Report PIN Required</h3>
+        <p class="status-note">Enter Report PIN for Monthly Report &amp; Share View (Default PIN: <strong>5678</strong>)</p>
+        <input type="password" id="monthly-pin-input" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') unlockReportPin('monthly-pin-input', 'pin-error-msg')" />
         <br />
-        <button type="button" class="btn btn-save" onclick="unlockMonthlyReport()">Unlock Report</button>
-        <p id="pin-error-msg" style="color: #b91c1c; font-size: 12px; margin-top: 8px; display: none;">Incorrect PIN! Try again.</p>
+        <button type="button" class="btn btn-save" onclick="unlockReportPin('monthly-pin-input', 'pin-error-msg')">Unlock Monthly Report</button>
+        <p id="pin-error-msg" style="color: #b91c1c; font-size: 12px; margin-top: 8px; display: none;">Incorrect Report PIN!</p>
       </div>
 
       <div id="monthly-report-view" style="display: none;">
@@ -933,7 +989,7 @@
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
-            <button type="button" class="btn btn-secondary" onclick="lockMonthlyReport()">Lock Page</button>
+            <button type="button" class="btn btn-secondary" onclick="lockReportPin()">Lock Report PIN</button>
           </div>
         </div>
 
@@ -946,71 +1002,84 @@
       </div>
     </section>
 
-    <!-- ================= TAB 6: SHARE VIEW (NO PIN REQUIRED - VIEW & SHARE ONLY) ================= -->
+    <!-- ================= TAB 6: SHARE VIEW (DEDICATED REPORT PIN: 5678) ================= -->
     <section id="share-tab" class="tab-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Share View (Read-Only)</span>
-          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej — Safe to share with management/floor</span>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
-          <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Style..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 210px;" />
-          <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
-          <button type="button" id="btn-share-download-all" class="btn btn-export">Download Full Report</button>
-        </div>
+      <div id="share-pin-gate" class="pin-lock-card">
+        <h3 style="margin: 0 0 6px; color: #1e3a5f;">Share View PIN Required</h3>
+        <p class="status-note">Enter Report PIN for Share View &amp; Monthly Report (Default PIN: <strong>5678</strong>)</p>
+        <input type="password" id="share-pin-input" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') unlockReportPin('share-pin-input', 'share-pin-error')" />
+        <br />
+        <button type="button" class="btn btn-save" onclick="unlockReportPin('share-pin-input', 'share-pin-error')">Unlock Share View</button>
+        <p id="share-pin-error" style="color: #b91c1c; font-size: 12px; margin-top: 8px; display: none;">Incorrect Report PIN!</p>
       </div>
 
-      <div class="share-kpi-grid">
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date Output</div>
-          <div class="share-kpi-val" id="share-kpi-output">0</div>
+      <div id="share-unlocked-view" style="display: none;">
+        <div class="action-row">
+          <div>
+            <span class="badge">Share View</span>
+            <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
+            <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Style..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 210px;" />
+            <button type="button" id="btn-share-download-date" class="btn btn-save">Download Date Report</button>
+            <button type="button" id="btn-share-download-all" class="btn btn-export">Download Full Report</button>
+            <button type="button" class="btn btn-secondary" onclick="lockReportPin()">Lock Report PIN</button>
+          </div>
         </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date WH</div>
-          <div class="share-kpi-val" id="share-kpi-wh">0</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date SAH</div>
-          <div class="share-kpi-val" id="share-kpi-sah">0.000</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date Incentive</div>
-          <div class="share-kpi-val" id="share-kpi-inc">0.00</div>
-        </div>
-      </div>
 
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>SL</th>
-              <th>Date</th>
-              <th>ID No.</th>
-              <th>Name</th>
-              <th>Line</th>
-              <th>Job Type</th>
-              <th>Style</th>
-              <th>Operation</th>
-              <th>SMV</th>
-              <th>Output</th>
-              <th>WH</th>
-              <th>TGT</th>
-              <th>Extra</th>
-              <th>SAH</th>
-              <th>Eff.%</th>
-              <th>Incentive</th>
-            </tr>
-          </thead>
-          <tbody id="share-table-body"></tbody>
-        </table>
+        <div class="share-kpi-grid">
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date Output</div>
+            <div class="share-kpi-val" id="share-kpi-output">0</div>
+          </div>
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date WH</div>
+            <div class="share-kpi-val" id="share-kpi-wh">0</div>
+          </div>
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date SAH</div>
+            <div class="share-kpi-val" id="share-kpi-sah">0.000</div>
+          </div>
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date Incentive</div>
+            <div class="share-kpi-val" id="share-kpi-inc">0.00</div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>Date</th>
+                <th>ID No.</th>
+                <th class="col-name">Name</th>
+                <th class="col-line">Line</th>
+                <th>Job Type</th>
+                <th>Style</th>
+                <th>Operation</th>
+                <th>SMV</th>
+                <th>Output</th>
+                <th>WH</th>
+                <th>TGT</th>
+                <th>Extra</th>
+                <th>SAH</th>
+                <th>Eff.%</th>
+                <th>Incentive</th>
+              </tr>
+            </thead>
+            <tbody id="share-table-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>
 
   <script>
     const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzgcbR_SqEIidlGlTh3m0KvH2t2BjyjaPHhiRU6KN5Xh2R5BX-oOfJ-Id6zIzII2yUDRQ/exec";
-    const ADMIN_PIN = "1234";
+    const TOTAL_APP_PIN = "1234";
+    const REPORT_SHARE_PIN = "5678";
 
     const STORAGE_KEYS = {
       row: "jl_prod_row_persistent",
@@ -1046,7 +1115,8 @@
     let opData = loadPersistentState(STORAGE_KEYS.op, INITIAL_SAMPLE_OP);
     let currentScheme = "Scheeme 1";
     let activeExpandedStyle = null;
-    let isAdminUnlocked = false;
+    let isAppUnlocked = false;
+    let isReportUnlocked = false;
 
     const todayISO = "2026-11-28";
     document.getElementById("entry-date").value = todayISO;
@@ -1060,79 +1130,82 @@
       localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
     }
 
-    // ================= GLOBAL ADMIN PIN CONTROLS =================
-    function refreshPinBadges() {
-      const btn = document.getElementById("header-admin-pin-btn");
-      if (isAdminUnlocked) {
-        btn.className = "admin-pin-badge unlocked";
-        btn.textContent = "Admin PIN: Unlocked (Click to Lock)";
-        document.getElementById("admin-pin-gate").style.display = "none";
-        document.getElementById("admin-unlocked-view").style.display = "block";
+    // ================= FULL APP PIN & REPORT PIN CONTROLS =================
+    window.unlockFullApp = function () {
+      const entered = document.getElementById("app-pin-input").value.trim();
+      if (entered === TOTAL_APP_PIN) {
+        isAppUnlocked = true;
+        document.getElementById("app-pin-input").value = "";
+        document.getElementById("app-pin-error").style.display = "none";
+        document.getElementById("full-app-gate").style.display = "none";
+        document.getElementById("main-app-shell").style.display = "block";
+        syncLiveUI();
+      } else {
+        document.getElementById("app-pin-error").style.display = "block";
+      }
+    };
+
+    window.lockFullApp = function () {
+      isAppUnlocked = false;
+      isReportUnlocked = false;
+      document.getElementById("main-app-shell").style.display = "none";
+      document.getElementById("full-app-gate").style.display = "block";
+      document.getElementById("app-pin-input").focus();
+    };
+
+    function refreshReportPinViews() {
+      const btn = document.getElementById("header-report-pin-btn");
+      if (isReportUnlocked) {
+        btn.className = "pin-status-btn unlocked";
+        btn.textContent = "Report PIN (5678): Unlocked";
         document.getElementById("monthly-pin-gate").style.display = "none";
         document.getElementById("monthly-report-view").style.display = "block";
+        document.getElementById("share-pin-gate").style.display = "none";
+        document.getElementById("share-unlocked-view").style.display = "block";
       } else {
-        btn.className = "admin-pin-badge locked";
-        btn.textContent = "Admin PIN: Locked (Click to Unlock)";
-        document.getElementById("admin-pin-gate").style.display = "block";
-        document.getElementById("admin-unlocked-view").style.display = "none";
+        btn.className = "pin-status-btn locked";
+        btn.textContent = "Report PIN (5678): Locked";
         document.getElementById("monthly-pin-gate").style.display = "block";
         document.getElementById("monthly-report-view").style.display = "none";
+        document.getElementById("share-pin-gate").style.display = "block";
+        document.getElementById("share-unlocked-view").style.display = "none";
       }
     }
 
-    window.handleHeaderPinClick = function () {
-      if (isAdminUnlocked) {
-        isAdminUnlocked = false;
-        refreshPinBadges();
-        flashStatus("Admin PIN locked");
+    window.unlockReportPin = function (inputId, errId) {
+      const entered = document.getElementById(inputId).value.trim();
+      if (entered === REPORT_SHARE_PIN) {
+        isReportUnlocked = true;
+        document.getElementById(inputId).value = "";
+        document.getElementById(errId).style.display = "none";
+        refreshReportPinViews();
+        renderMonthlyReport();
+        renderShareView();
       } else {
-        const entered = prompt("Enter Admin PIN:");
+        document.getElementById(errId).style.display = "block";
+      }
+    };
+
+    window.lockReportPin = function () {
+      isReportUnlocked = false;
+      refreshReportPinViews();
+    };
+
+    window.handleHeaderReportPinClick = function () {
+      if (isReportUnlocked) {
+        lockReportPin();
+      } else {
+        const entered = prompt("Enter Report PIN (5678) for Monthly Report & Share View:");
         if (entered === null) return;
-        if (entered.trim() === ADMIN_PIN) {
-          isAdminUnlocked = true;
-          refreshPinBadges();
+        if (entered.trim() === REPORT_SHARE_PIN) {
+          isReportUnlocked = true;
+          refreshReportPinViews();
           renderMonthlyReport();
-          flashStatus("Admin PIN unlocked");
+          renderShareView();
         } else {
-          alert("Incorrect Admin PIN!");
+          alert("Incorrect Report PIN!");
         }
       }
-    };
-
-    window.unlockAdminPin = function () {
-      const entered = document.getElementById("admin-pin-input").value.trim();
-      if (entered === ADMIN_PIN) {
-        isAdminUnlocked = true;
-        document.getElementById("admin-pin-input").value = "";
-        document.getElementById("admin-pin-error").style.display = "none";
-        refreshPinBadges();
-      } else {
-        document.getElementById("admin-pin-error").style.display = "block";
-      }
-    };
-
-    window.lockAdminPin = function () {
-      isAdminUnlocked = false;
-      refreshPinBadges();
-    };
-
-    window.unlockMonthlyReport = function () {
-      const entered = document.getElementById("monthly-pin-input").value.trim();
-      const errEl = document.getElementById("pin-error-msg");
-      if (entered === ADMIN_PIN) {
-        isAdminUnlocked = true;
-        errEl.style.display = "none";
-        document.getElementById("monthly-pin-input").value = "";
-        refreshPinBadges();
-        renderMonthlyReport();
-      } else {
-        errEl.style.display = "block";
-      }
-    };
-
-    window.lockMonthlyReport = function () {
-      isAdminUnlocked = false;
-      refreshPinBadges();
     };
 
     function setScheme(scheme) {
@@ -1150,11 +1223,11 @@
         document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
-        refreshPinBadges();
-        if (btn.dataset.tab === "monthly-tab" && isAdminUnlocked) {
+        refreshReportPinViews();
+        if (btn.dataset.tab === "monthly-tab" && isReportUnlocked) {
           renderMonthlyReport();
         }
-        if (btn.dataset.tab === "share-tab") {
+        if (btn.dataset.tab === "share-tab" && isReportUnlocked) {
           renderShareView();
         }
       });
@@ -1201,6 +1274,7 @@
 
     // Ctrl + Q Instant Save
     document.addEventListener("keydown", (e) => {
+      if (!isAppUnlocked) return;
       if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "q") {
         e.preventDefault();
         e.stopPropagation();
@@ -1454,7 +1528,7 @@
         if (Array.isArray(data.operators) && data.operators.length) opData = data.operators;
         if (Array.isArray(data.rows) && data.rows.length) rowData = data.rows;
         saveState();
-        syncLiveUI();
+        if (isAppUnlocked) syncLiveUI();
       } catch (err) {}
     }
 
@@ -1466,9 +1540,8 @@
 
     document.getElementById("btn-save").addEventListener("click", saveEntry);
 
-    // ================= ADMIN =================
+    // ================= ADMIN: ADD MORE + EDIT BOTH PROCESS & SMV =================
     document.getElementById("btn-add-more-process").addEventListener("click", () => {
-      if (!isAdminUnlocked) return alert("Unlock Admin PIN first!");
       const container = document.getElementById("dynamic-process-rows");
       const row = document.createElement("div");
       row.className = "process-row-item";
@@ -1481,7 +1554,6 @@
     });
 
     document.getElementById("btn-save-admin-bulk").addEventListener("click", () => {
-      if (!isAdminUnlocked) return alert("Unlock Admin PIN first!");
       const styleVal = document.getElementById("admin-bulk-style").value.trim();
       if (!styleVal) {
         alert("Please enter a Style number first.");
@@ -1525,7 +1597,7 @@
           <input type="number" step="1" class="dyn-proc-smv" placeholder="SMV (Round, e.g. 4)" style="width: 160px;" />
         </div>
       `;
-      flashStatus(`Updated ${addedCount} process(es) for Style ${styleVal} — Entry File updated immediately!`);
+      flashStatus(`Saved ${addedCount} process(es) for Style ${styleVal} — Entry File updated in <1s!`);
     });
 
     document.getElementById("admin-search-style").addEventListener("input", renderAdminStyleGroups);
@@ -1558,15 +1630,15 @@
           <div class="style-group-card">
             <div class="style-group-header" onclick="toggleStyleGroup('${escapeHtml(styleName)}')">
               <span>${serial++}. Style: <strong>${escapeHtml(styleName)}</strong> (${items.length} Processes)</span>
-              <span>${isOpen ? "▲ Hide Processes" : "▼ Click to View / Edit SMV"}</span>
+              <span>${isOpen ? "▲ Hide Processes" : "▼ Click to Change Process / SMV"}</span>
             </div>
             <div class="style-group-body ${isOpen ? "open" : ""}">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th>SL</th>
-                    <th>Process</th>
-                    <th>SMV (Round)</th>
+                    <th>Process Name (Editable)</th>
+                    <th>SMV (Round, Editable)</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -1574,12 +1646,14 @@
                   ${items.map((p, idx) => `
                     <tr>
                       <td>${idx + 1}</td>
-                      <td>${escapeHtml(p.process)}</td>
+                      <td>
+                        <input type="text" id="edit-proc-${p.globalIdx}" value="${escapeHtml(p.process)}" style="width: 240px; padding: 4px 8px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
+                      </td>
                       <td>
                         <input type="number" step="1" id="edit-smv-${p.globalIdx}" value="${p.smv}" style="width: 100px; padding: 4px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
                       </td>
                       <td>
-                        <button type="button" class="btn btn-save btn-sm" onclick="updateAdminSmv(${p.globalIdx})">Update SMV</button>
+                        <button type="button" class="btn btn-save btn-sm" onclick="updateAdminProcessAndSmv(${p.globalIdx})">Update</button>
                         <button type="button" class="btn btn-danger" onclick="deleteAdmin(${p.globalIdx})">Delete</button>
                       </td>
                     </tr>
@@ -1599,22 +1673,40 @@
       renderAdminStyleGroups();
     };
 
-    window.updateAdminSmv = function (globalIdx) {
-      if (!isAdminUnlocked) return alert("Unlock Admin PIN first!");
-      const inputEl = document.getElementById(`edit-smv-${globalIdx}`);
-      const newVal = Math.round(parseFloat(inputEl.value));
-      if (isNaN(newVal) || newVal <= 0) {
+    window.updateAdminProcessAndSmv = function (globalIdx) {
+      const procEl = document.getElementById(`edit-proc-${globalIdx}`);
+      const smvEl = document.getElementById(`edit-smv-${globalIdx}`);
+      const newProc = procEl.value.trim();
+      const newSmv = Math.round(parseFloat(smvEl.value));
+
+      if (!newProc) {
+        alert("Process name cannot be empty.");
+        return;
+      }
+      if (isNaN(newSmv) || newSmv <= 0) {
         alert("Please enter a valid round SMV.");
         return;
       }
-      adminData[globalIdx].smv = newVal;
+
+      const oldProc = adminData[globalIdx].process;
+      const st = adminData[globalIdx].style;
+      adminData[globalIdx].process = newProc;
+      adminData[globalIdx].smv = newSmv;
       saveState();
-      syncLiveUI();
-      flashStatus(`SMV updated to ${newVal} for ${adminData[globalIdx].style} - ${adminData[globalIdx].process}`);
+
+      // Immediately update Entry File operation dropdown if currently viewing this style
+      if (styleInput.value.trim() === String(st).trim()) {
+        populateOperationsForStyle(styleInput.value, false);
+        opSelect.value = newProc;
+        applySmvFromAdmin();
+      }
+
+      renderAdminStyleGroups();
+      refreshStyleDatalist();
+      flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv}) in <1s!`);
     };
 
     window.deleteAdmin = function (idx) {
-      if (!isAdminUnlocked) return alert("Unlock Admin PIN first!");
       adminData.splice(idx, 1);
       saveState();
       syncLiveUI();
@@ -1698,38 +1790,18 @@
     }
 
     window.deleteOp = function (idx) {
-      if (!isAdminUnlocked) {
-        const pin = prompt("Enter Admin PIN to delete operator:");
-        if (pin === null || pin.trim() !== ADMIN_PIN) {
-          alert("Incorrect Admin PIN!");
-          return;
-        }
-        isAdminUnlocked = true;
-        refreshPinBadges();
-      }
       opData.splice(idx, 1);
       saveState();
       renderOperatorTable();
     };
 
-    // ================= ROW FILE: INDIVIDUAL ROW DELETE OPTION =================
+    // ================= ROW FILE =================
     window.deleteRowEntry = function (globalRowIdx) {
-      if (!isAdminUnlocked) {
-        const pin = prompt("Enter Admin PIN to delete this operator entry:");
-        if (pin === null || pin.trim() !== ADMIN_PIN) {
-          alert("Incorrect Admin PIN! Entry not deleted.");
-          return;
-        }
-        isAdminUnlocked = true;
-        refreshPinBadges();
-      }
-
       const target = rowData[globalRowIdx];
       if (!target) return;
       if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
         return;
       }
-
       rowData.splice(globalRowIdx, 1);
       saveState();
       syncLiveUI();
@@ -1893,9 +1965,9 @@
 
       let h1 = `
         <tr>
-          <th rowspan="2" class="sticky-col-1" style="color:#0f172a;">ID</th>
-          <th rowspan="2" class="sticky-col-2" style="color:#0f172a;">Name</th>
-          <th rowspan="2">Line</th>
+          <th rowspan="2" class="sticky-col-1 col-id" style="color:#0f172a;">ID</th>
+          <th rowspan="2" class="sticky-col-2 col-name" style="color:#0f172a;">Name</th>
+          <th rowspan="2" class="col-line">Line</th>
           <th rowspan="2">Jobtype</th>
       `;
       days.forEach((d) => {
@@ -1921,9 +1993,9 @@
         let totalWh = 0;
 
         let cells = `
-          <td class="sticky-col-1">${escapeHtml(op.id)}</td>
-          <td class="sticky-col-2">${escapeHtml(op.name)}</td>
-          <td>${escapeHtml(op.line)}</td>
+          <td class="sticky-col-1 col-id">${escapeHtml(op.id)}</td>
+          <td class="sticky-col-2 col-name">${escapeHtml(op.name)}</td>
+          <td class="col-line">${escapeHtml(op.line)}</td>
           <td>${escapeHtml(op.jobtype)}</td>
         `;
 
@@ -2004,7 +2076,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // ================= SHARE VIEW (NO PIN - READ ONLY) =================
+    // ================= SHARE VIEW =================
     document.getElementById("share-date-picker").addEventListener("change", renderShareView);
     document.getElementById("share-search-input").addEventListener("input", renderShareView);
 
@@ -2039,8 +2111,8 @@
           <td><strong>${i + 1}</strong></td>
           <td>${escapeHtml(r.date)}</td>
           <td>${escapeHtml(r.id)}</td>
-          <td>${escapeHtml(r.name)}</td>
-          <td>${escapeHtml(r.line)}</td>
+          <td class="col-name">${escapeHtml(r.name)}</td>
+          <td class="col-line">${escapeHtml(r.line)}</td>
           <td>${escapeHtml(r.jobtype)}</td>
           <td>${escapeHtml(r.style)}</td>
           <td>${escapeHtml(r.operation)}</td>
@@ -2102,7 +2174,7 @@
     }
 
     function syncLiveUI() {
-      refreshPinBadges();
+      refreshReportPinViews();
       refreshStyleDatalist();
       if (styleInput.value.trim()) {
         populateOperationsForStyle(styleInput.value, true);
@@ -2111,11 +2183,13 @@
       renderAdminStyleGroups();
       renderOperatorTable();
       renderRowTable(document.getElementById("row-filter-date").value);
-      renderShareView();
+      if (isReportUnlocked) {
+        renderMonthlyReport();
+        renderShareView();
+      }
       updateSummary();
     }
 
-    syncLiveUI();
     loadFromGoogleSheet();
   </script>
 </body>
