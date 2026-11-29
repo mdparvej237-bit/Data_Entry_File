@@ -6,7 +6,7 @@
   <title>JL Fashion's Limited - Production Data Entry & Incentive System</title>
   <style>
     :root {
-      --bg: #dce5ec;
+      --bg: #eef2f7;
       --card: #f8fafc;
       --ink: #0f172a;
       --muted: #334155;
@@ -15,13 +15,13 @@
       --primary-hover: #115e59;
       --accent: #1e3a5f;
       --danger: #991b1b;
-      --outer-frame: #d8e3ec;
+      --outer-frame: #edf2f7;
       --inner-border: #1e3a5f;
-      --cell-blue: #bae6fd;
-      --cell-amber: #fde68a;
+      --cell-blue: #93c5fd;
+      --cell-amber: #fcd34d;
       --status-warn-bg: #7c2d12;
       --status-warn-txt: #fef08a;
-      --status-ok-bg: #115e59;
+      --status-ok-bg: #15803d;
       --status-ok-txt: #ffffff;
     }
 
@@ -44,7 +44,7 @@
       padding: 26px 24px;
       background: #f8fafc;
       border: 2.5px solid #1e3a5f;
-      border-radius: 8px;
+      border-radius: 10px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       text-align: center;
     }
@@ -65,10 +65,6 @@
       max-width: none;
       margin: 0;
       background: var(--card);
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      overflow: hidden;
       min-height: 100vh;
     }
 
@@ -144,7 +140,7 @@
 
     .tab-content {
       display: none;
-      padding: 8px 10px;
+      padding: 8px 12px 14px;
       width: 100%;
     }
 
@@ -152,20 +148,58 @@
       display: block;
     }
 
-    .page-surface {
-      width: 100%;
-      background: #f8fafc;
-      border: 1.5px solid #94a3b8;
-      border-radius: 6px;
-      padding: 10px 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    /* ================= ENTRY FILE ANIMATED BRAND BANNER + 3-COL LAYOUT ================= */
+    .entry-brand-banner {
+      margin-bottom: 10px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      background: linear-gradient(120deg, #0f2942, #0f766e, #1d4ed8, #0f2942);
+      background-size: 300% 300%;
+      animation: jlBannerFlow 6s ease infinite;
+      box-shadow: 0 6px 18px rgba(15, 41, 66, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    /* ================= ENTRY FILE + FULL-WIDTH ANALYTICS SIDEBARS ================= */
+    @keyframes jlBannerFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .entry-animated-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffffff, #fef08a, #67e8f9, #ffffff);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: jlTextShine 3.2s linear infinite;
+    }
+
+    @keyframes jlTextShine {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .entry-banner-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ecfeff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
     .entry-layout-wrapper {
       display: grid;
-      grid-template-columns: minmax(260px, 1fr) minmax(680px, 2.2fr) minmax(280px, 1fr);
-      gap: 10px;
+      grid-template-columns: 235px minmax(680px, 1fr) 255px;
+      gap: 12px;
       align-items: stretch;
       width: 100%;
     }
@@ -179,16 +213,16 @@
     .side-analytics-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       height: 100%;
     }
 
     .analytics-card {
-      background: #e8eff5;
-      border: 2px solid #1e3a5f;
-      border-radius: 6px;
-      padding: 10px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 11px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -202,12 +236,13 @@
       font-size: 13.5px;
       font-weight: 700;
       color: #0f172a;
-      border-bottom: 1.5px solid #8da2b5;
-      padding-bottom: 5px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
     }
 
     .proc-graph-list {
@@ -219,20 +254,20 @@
     }
 
     .proc-bar-item {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 7px 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 7px 8px;
     }
 
     .proc-bar-top {
       display: flex;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 4px;
-      gap: 6px;
+      margin-bottom: 3px;
+      gap: 4px;
     }
 
     .proc-bar-sub {
@@ -244,16 +279,16 @@
 
     .proc-bar-track {
       width: 100%;
-      height: 12px;
+      height: 11px;
       background: #e2e8f0;
-      border-radius: 3px;
+      border-radius: 999px;
       overflow: hidden;
     }
 
     .proc-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0f766e, #1e3a5f);
-      border-radius: 3px;
+      background: linear-gradient(90deg, #0d9488, #1e3a8a);
+      border-radius: 999px;
       transition: width 0.25s ease;
     }
 
@@ -266,9 +301,9 @@
     }
 
     .op-rank-row {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
       padding: 6px 8px;
       display: flex;
       justify-content: space-between;
@@ -284,10 +319,10 @@
     }
 
     .op-rank-badge {
-      width: 18px;
-      height: 18px;
-      border-radius: 3px;
-      background: #1e3a5f;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #1e3a8a;
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
@@ -298,11 +333,11 @@
     }
 
     .op-rank-badge.low-badge {
-      background: #991b1b;
+      background: #b91c1c;
     }
 
     .op-rank-name {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #0f172a;
       white-space: nowrap;
@@ -311,7 +346,7 @@
     }
 
     .op-rank-id {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #475569;
       font-weight: 600;
     }
@@ -322,21 +357,21 @@
     }
 
     .op-eff-high {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      color: #0f766e;
+      color: #15803d;
     }
 
     .op-eff-low {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #b91c1c;
     }
 
     .op-inc-val {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: #1e3a5f;
+      color: #1e3a8a;
     }
 
     /* ================= ENTRY FILE SHEET ================= */
@@ -344,36 +379,26 @@
       width: 100%;
       height: 100%;
       margin: 0 auto;
-      background-color: var(--outer-frame);
-      border-right: 4px solid #0f766e;
-      border-bottom: 4px solid #0f766e;
-      padding: 10px 14px 14px 14px;
-      position: relative;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 16px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
-    .outer-sheet::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 64px;
-      height: 10px;
-      background: #f8fafc;
-    }
-
     .inner-frame {
-      border: 2.5px solid var(--inner-border);
-      padding: 10px 14px 14px 14px;
+      border: 2px solid var(--inner-border);
+      border-radius: 8px;
+      padding: 10px 14px 14px;
       background-color: var(--outer-frame);
     }
 
     .main-title {
       font-family: "Times New Roman", Times, serif;
-      font-size: 30px;
+      font-size: 29px;
       font-weight: bold;
       text-align: center;
       color: #0f172a;
@@ -383,9 +408,11 @@
     .controls-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 4px;
+      align-items: center;
+      margin-bottom: 6px;
       padding: 0 2px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .btn-group {
@@ -396,31 +423,30 @@
 
     .excel-btn {
       width: 96px;
-      height: 28px;
-      background-color: #f8fafc;
-      border-top: 1px solid #ffffff;
-      border-left: 1px solid #ffffff;
-      border-right: 2px solid #475569;
-      border-bottom: 2px solid #475569;
-      font-size: 14px;
+      height: 29px;
+      background-color: #ffffff;
+      border: 1px solid #64748b;
+      border-radius: 5px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #0f172a;
       cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .excel-btn:hover {
+      background-color: #f1f5f9;
     }
 
     .excel-btn:active {
-      border-top: 2px solid #475569;
-      border-left: 2px solid #475569;
-      border-right: 1px solid #ffffff;
-      border-bottom: 1px solid #ffffff;
-      transform: translate(1px, 1px);
+      transform: translateY(1px);
     }
 
     .scheme-links {
       display: flex;
-      gap: 36px;
-      padding-right: 10px;
-      font-size: 14px;
+      gap: 24px;
+      padding-right: 6px;
+      font-size: 13.5px;
     }
 
     .scheme-link {
@@ -433,32 +459,37 @@
     .scheme-link.active-scheme {
       font-weight: 700;
       color: #115e59;
-      background: rgba(255, 255, 255, 0.75);
-      padding: 1px 6px;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      text-decoration: none;
+      padding: 2px 10px;
+      border-radius: 5px;
     }
 
     .form-box {
       border: 2px solid var(--inner-border);
+      border-radius: 6px;
+      overflow: hidden;
       background-color: var(--outer-frame);
     }
 
     .sub-header {
       display: flex;
       justify-content: space-between;
-      padding: 3px 8px;
-      font-size: 14px;
+      padding: 4px 10px;
+      font-size: 13.5px;
       font-weight: bold;
       font-style: italic;
       color: #0f172a;
       border-bottom: 1px solid #64748b;
-      background-color: var(--outer-frame);
+      background-color: #e2e8f0;
     }
 
     table.incentive-grid {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: bold;
     }
 
@@ -486,7 +517,7 @@
       border: none;
       background: transparent;
       text-align: center;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: bold;
       color: #0f172a;
       outline: none;
@@ -501,7 +532,7 @@
     .status-box {
       background-color: var(--status-warn-bg);
       color: var(--status-warn-txt);
-      font-size: 22px;
+      font-size: 21px;
       font-weight: bold;
       line-height: 1.35;
       text-align: center;
@@ -573,6 +604,15 @@
       font-weight: 600;
     }
 
+    .page-surface {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
     .data-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -642,6 +682,34 @@
       padding: 12px;
       margin-bottom: 12px;
       width: 100%;
+    }
+
+    .admin-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #e8eff5;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .admin-search-bar label {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .admin-search-bar input {
+      padding: 7px 12px;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      width: 240px;
     }
 
     .process-row-item {
@@ -833,7 +901,12 @@
 
     <!-- 1. ENTRY FILE -->
     <section id="entry-file" class="tab-content full-only-content">
-      <div class="action-row" style="margin: 0 auto 6px;">
+      <div class="entry-brand-banner">
+        <div class="entry-animated-title">JL Fashion's Limited</div>
+        <div class="entry-banner-tag">Production Data Entry &amp; Incentive System</div>
+      </div>
+
+      <div class="action-row" style="margin: 0 auto 8px;">
         <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</span>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button id="btn-export-csv" class="btn btn-export" type="button">Export All Row file (CSV)</button>
@@ -847,7 +920,7 @@
           <div class="analytics-card">
             <div class="analytics-card-title">
               <span>Process Production Graph</span>
-              <span style="font-size: 11px; color: #0f766e;" id="graph-date-badge">Today</span>
+              <span style="font-size: 10.5px; color: #0f766e;" id="graph-date-badge">Today</span>
             </div>
             <div class="proc-graph-list" id="process-production-graph">
               <div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>
@@ -855,7 +928,7 @@
           </div>
         </div>
 
-        <!-- CENTER: ORIGINAL ENTRY SHEET -->
+        <!-- CENTER: ENTRY SHEET -->
         <div class="outer-sheet">
           <div class="inner-frame">
             <div class="main-title">Linkers Individual Incentive</div>
@@ -1108,8 +1181,10 @@
           </div>
         </div>
 
-        <div class="action-row">
-          <input id="admin-search-style" type="text" placeholder="Search Style or Process to view/edit..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 320px;" />
+        <div class="admin-search-bar">
+          <label for="admin-search-style">Style Search:</label>
+          <input id="admin-search-style" type="text" placeholder="Search Style No. or Process..." />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearAdminStyleSearch()">Clear</button>
           <span class="status-note">Click any Style below to change Process name or SMV</span>
         </div>
 
@@ -1575,7 +1650,7 @@
 
       const badgeEl = document.getElementById("graph-date-badge");
       if (badgeEl) {
-        badgeEl.textContent = dateRows.length > 0 ? selectedDateISO : "All Data";
+        badgeEl.textContent = dateRows.length > 0 ? selectedDateISO : "All";
       }
 
       const graphBox = document.getElementById("process-production-graph");
@@ -1604,7 +1679,7 @@
                   <span>${escapeHtml(procName)}</span>
                   <span style="color:#0f766e;">${totalQty} pcs</span>
                 </div>
-                <div class="proc-bar-sub">Share: ${sharePct}% of ${grandOut} pcs</div>
+                <div class="proc-bar-sub">${sharePct}% of ${grandOut} pcs</div>
                 <div class="proc-bar-track">
                   <div class="proc-bar-fill" style="width: ${widthPct.toFixed(1)}%;"></div>
                 </div>
@@ -1971,6 +2046,12 @@
     });
 
     document.getElementById("admin-search-style").addEventListener("input", renderAdminStyleGroups);
+
+    window.clearAdminStyleSearch = function () {
+      document.getElementById("admin-search-style").value = "";
+      renderAdminStyleGroups();
+      document.getElementById("admin-search-style").focus();
+    };
 
     function renderAdminStyleGroups() {
       const container = document.getElementById("admin-style-groups");
