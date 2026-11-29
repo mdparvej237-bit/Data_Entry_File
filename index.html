@@ -198,7 +198,7 @@
 
     .entry-layout-wrapper {
       display: grid;
-      grid-template-columns: 235px minmax(680px, 1fr) 255px;
+      grid-template-columns: 245px minmax(680px, 1fr) 255px;
       gap: 12px;
       align-items: start;
       width: 100%;
@@ -243,11 +243,50 @@
       gap: 4px;
     }
 
+    .graph-style-search-wrap {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .graph-style-search-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .graph-style-search-input:focus {
+      background: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .graph-style-clear-btn {
+      padding: 4px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .graph-style-clear-btn:hover {
+      background: #cbd5e1;
+    }
+
     .proc-graph-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 430px;
+      max-height: 410px;
       overflow-y: auto;
     }
 
@@ -1003,12 +1042,27 @@
       </div>
 
       <div class="entry-layout-wrapper">
-        <!-- LEFT SIDEBAR: Process-Wise Production Graph -->
+        <!-- LEFT SIDEBAR: Process-Wise Production Graph + Style Search -->
         <div class="side-analytics-col">
           <div class="analytics-card">
             <div class="analytics-card-title">
               <span>Process Production Graph</span>
               <span style="font-size: 10.5px; color: #0f766e;" id="graph-date-badge">Today</span>
+            </div>
+            <div class="graph-style-search-wrap">
+              <input
+                type="text"
+                id="graph-style-search"
+                class="graph-style-search-input"
+                placeholder="Search Style..."
+                oninput="renderEntryAnalytics()"
+              />
+              <button
+                type="button"
+                class="graph-style-clear-btn"
+                onclick="clearGraphStyleSearch()"
+                title="Clear Style Search"
+              >✕</button>
             </div>
             <div class="proc-graph-list" id="process-production-graph">
               <div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>
@@ -1744,43 +1798,65 @@
       document.getElementById("entry-amount").value = incentive.toFixed(2);
     }
 
+    window.clearGraphStyleSearch = function () {
+      const inp = document.getElementById("graph-style-search");
+      if (inp) inp.value = "";
+      renderEntryAnalytics();
+    };
+
     function renderEntryAnalytics() {
       const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
       const dateRows = rowData.filter((r) => normalizeDateISO(r.date) === selectedDateISO);
       const displayRows = dateRows.length > 0 ? dateRows : rowData;
 
+      const styleSearchVal = (document.getElementById("graph-style-search")?.value || "").trim().toLowerCase();
+      const graphSourceRows = styleSearchVal
+        ? displayRows.filter((r) => String(r.style || "").trim().toLowerCase().includes(styleSearchVal))
+        : displayRows;
+
       const badgeEl = document.getElementById("graph-date-badge");
       if (badgeEl) {
-        badgeEl.textContent = dateRows.length > 0 ? selectedDateISO : "All";
+        if (styleSearchVal) {
+          badgeEl.textContent = `Style: ${styleSearchVal.toUpperCase()}`;
+        } else {
+          badgeEl.textContent = dateRows.length > 0 ? selectedDateISO : "All";
+        }
       }
 
       const graphBox = document.getElementById("process-production-graph");
       if (graphBox) {
-        if (displayRows.length === 0) {
-          graphBox.innerHTML = `<div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>`;
+        if (graphSourceRows.length === 0) {
+          graphBox.innerHTML = `<div class="status-note" style="text-align:center; padding: 14px 4px;">${
+            styleSearchVal ? "No entries for this style" : "No production data yet"
+          }</div>`;
         } else {
           const procTotals = new Map();
           let grandOut = 0;
-          displayRows.forEach((r) => {
+          graphSourceRows.forEach((r) => {
             const opName = String(r.operation || "Other").trim();
             const qty = parseFloat(r.output) || 0;
             grandOut += qty;
-            procTotals.set(opName, (procTotals.get(opName) || 0) + qty);
+            if (!procTotals.has(opName)) {
+              procTotals.set(opName, { qty: 0, entries: 0 });
+            }
+            const cur = procTotals.get(opName);
+            cur.qty += qty;
+            cur.entries += 1;
           });
 
-          const sortedProcs = Array.from(procTotals.entries()).sort((a, b) => b[1] - a[1]);
-          const maxQty = Math.max(...sortedProcs.map((p) => p[1]), 1);
+          const sortedProcs = Array.from(procTotals.entries()).sort((a, b) => b[1].qty - a[1].qty);
+          const maxQty = Math.max(...sortedProcs.map((p) => p[1].qty), 1);
 
-          graphBox.innerHTML = sortedProcs.map(([procName, totalQty]) => {
-            const widthPct = Math.max(5, Math.min(100, (totalQty / maxQty) * 100));
-            const sharePct = grandOut > 0 ? ((totalQty / grandOut) * 100).toFixed(1) : "0.0";
+          graphBox.innerHTML = sortedProcs.map(([procName, info]) => {
+            const widthPct = Math.max(5, Math.min(100, (info.qty / maxQty) * 100));
+            const sharePct = grandOut > 0 ? ((info.qty / grandOut) * 100).toFixed(1) : "0.0";
             return `
               <div class="proc-bar-item">
                 <div class="proc-bar-top">
                   <span>${escapeHtml(procName)}</span>
-                  <span style="color:#0f766e;">${totalQty} pcs</span>
+                  <span style="color:#0f766e;">${info.qty} pcs</span>
                 </div>
-                <div class="proc-bar-sub">${sharePct}% of ${grandOut} pcs</div>
+                <div class="proc-bar-sub">${info.entries} entry | ${sharePct}% of ${grandOut} pcs</div>
                 <div class="proc-bar-track">
                   <div class="proc-bar-fill" style="width: ${widthPct.toFixed(1)}%;"></div>
                 </div>
