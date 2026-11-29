@@ -107,9 +107,7 @@
     background: var(--panel); border: 1.5px solid #94a3b8; border-radius: 5px;
     padding: 9px 10px; box-shadow: 0 2px 5px rgba(15,23,42,0.06);
   }
-  .card-hd {
-    font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 6px;
-  }
+  .card-hd { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
 
   /* Left Widgets */
   .gauge-box { text-align: center; }
@@ -198,12 +196,34 @@
     background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
     padding: 14px; overflow-x: auto;
   }
-  .page-card h3 { font-size: 16px; margin-bottom: 10px; }
-  .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .form-row input { padding: 6px 9px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 12px; }
-  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .page-card h3 { font-size: 16px; margin-bottom: 10px; color: var(--navy); }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .form-row input, .form-row select {
+    padding: 6px 9px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 12px;
+  }
+  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
   table.data-tbl th, table.data-tbl td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
   table.data-tbl th { background: var(--navy); color: #fff; }
+
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .kpi-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7;
+    border-radius: 6px; padding: 10px 12px;
+  }
+  .kpi-lbl { font-size: 11px; color: #475569; font-weight: 700; }
+  .kpi-num { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+
+  .share-box {
+    background: #f1f5f9; border: 1px dashed #64748b; border-radius: 6px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 12px;
+  }
+  .share-box code {
+    display: block; background: #fff; padding: 7px 10px; border: 1px solid #cbd5e1;
+    border-radius: 4px; margin-top: 6px; word-break: break-all; font-size: 11.5px;
+  }
 
   footer {
     text-align: center; font-size: 11px; color: #334155; padding: 6px;
@@ -238,12 +258,12 @@
 
 <!-- Navigation Tabs -->
 <div class="nav-strip">
-  <button type="button" class="tab-btn active" onclick="openTab('tabEntry', this)">Entry File</button>
-  <button type="button" class="tab-btn" onclick="openTab('tabRow', this)">Row file</button>
-  <button type="button" class="tab-btn admin-only" onclick="openTab('tabAdmin', this)">Admin</button>
-  <button type="button" class="tab-btn admin-only" onclick="openTab('tabOperator', this)">Operator Info</button>
-  <button type="button" class="tab-btn" onclick="openTab('tabMonthly', this)">Monthly Report</button>
-  <button type="button" class="tab-btn" onclick="openTab('tabShare', this)">Share View</button>
+  <button type="button" class="tab-btn active" data-tab="tabEntry" onclick="openTab('tabEntry', this)">Entry File</button>
+  <button type="button" class="tab-btn" data-tab="tabRow" onclick="openTab('tabRow', this)">Row file</button>
+  <button type="button" class="tab-btn admin-only" data-tab="tabAdmin" onclick="openTab('tabAdmin', this)">Admin</button>
+  <button type="button" class="tab-btn admin-only" data-tab="tabOperator" onclick="openTab('tabOperator', this)">Operator Info</button>
+  <button type="button" class="tab-btn" data-tab="tabMonthly" onclick="openTab('tabMonthly', this)">Monthly Report</button>
+  <button type="button" class="tab-btn" data-tab="tabShare" onclick="openTab('tabShare', this)">Share View</button>
 </div>
 
 <!-- Status & Actions -->
@@ -331,7 +351,7 @@
         </tr>
         <tr>
           <td class="c-blue">Style</td>
-          <td class="c-blue"><input type="text" id="fStyle" class="nav-inp" placeholder="Style" oninput="updateSummary()"></td>
+          <td class="c-blue"><input type="text" id="fStyle" list="styleList" class="nav-inp" placeholder="Style" oninput="lookupStyleSMV(); updateSummary();"></td>
           <td class="c-yellow" id="dLine"></td>
           <td class="c-yellow" id="dOpWH">0</td>
           <td class="c-yellow">Dep</td>
@@ -397,6 +417,7 @@
           <td class="c-sum" id="sAmount">0.00</td>
         </tr>
       </table>
+      <datalist id="styleList"></datalist>
     </div>
 
     <!-- RIGHT COLUMN -->
@@ -436,17 +457,21 @@
   </div>
 </div>
 
-<!-- 3. ADMIN -->
+<!-- 3. ADMIN (SMV Master — Style + Process + Exact SMV) -->
 <div id="tabAdmin" class="page">
   <div class="page-card">
-    <h3>Admin — Process & Exact SMV</h3>
+    <h3>Admin — SMV Master (Style / Process & Exact SMV)</h3>
     <div class="form-row">
-      <input type="text" id="pName" placeholder="Process Name">
-      <input type="number" step="any" id="pSmv" placeholder="Exact SMV">
-      <button type="button" class="btn-mini btn-csv" onclick="addProc()">Save Process</button>
+      <input type="text" id="pStyle" placeholder="Style No. (Optional, e.g. 117)">
+      <input type="text" id="pName" placeholder="Process / Operation Name">
+      <input type="number" step="any" id="pSmv" placeholder="Exact SMV (e.g. 3.36)">
+      <button type="button" class="btn-mini btn-csv" onclick="addProc()">Save SMV</button>
+      <button type="button" class="btn-mini btn-light" onclick="pushAdminToSheet()">Sync SMV to Sheet</button>
     </div>
     <table class="data-tbl">
-      <thead><tr><th>Process</th><th>Exact SMV</th><th>Target/Hr (70%)</th><th>Del</th></tr></thead>
+      <thead>
+        <tr><th>Style</th><th>Process / Operation</th><th>Exact SMV</th><th>Target/Hr (70%)</th><th>Del</th></tr>
+      </thead>
       <tbody id="procBody"></tbody>
     </table>
   </div>
@@ -475,6 +500,12 @@
 <div id="tabMonthly" class="page">
   <div class="page-card">
     <h3>Monthly / Operator Incentive Report</h3>
+    <div class="kpi-strip">
+      <div class="kpi-box"><div class="kpi-lbl">Total Output (Pcs)</div><div class="kpi-num" id="mTotOut">0</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Total Clock Hour</div><div class="kpi-num" id="mTotHr">0.00</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Total SAH</div><div class="kpi-num" id="mTotSah">0.000</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Total Incentive</div><div class="kpi-num" id="mTotAmt">0.00</div></div>
+    </div>
     <table class="data-tbl">
       <thead>
         <tr><th>ID</th><th>Name</th><th>Line</th><th>Output</th><th>Clock Hr</th><th>SAH</th><th>Avg Eff %</th><th>Amount</th></tr>
@@ -487,9 +518,24 @@
 <!-- 6. SHARE VIEW -->
 <div id="tabShare" class="page">
   <div class="page-card">
-    <h3>Share View & Live Sync</h3>
-    <p style="font-size:12.5px;"><b>PINs:</b> 1234 (Full Control) | 5678 (View Reports)</p>
-    <p style="font-size:12.5px; margin-top:4px;"><b>Google Sheet Tabs:</b> RowFile, Admin, Operators</p>
+    <h3>Share View — Live Dashboard & Access</h3>
+    <div class="kpi-strip">
+      <div class="kpi-box"><div class="kpi-lbl">Total Saved Entries</div><div class="kpi-num" id="shTotalRows">0</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Total Output</div><div class="kpi-num" id="shTotalOut">0</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Total Incentive</div><div class="kpi-num" id="shTotalAmt">0.00</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Active PINs</div><div class="kpi-num" style="font-size:14px;">1234 / 5678</div></div>
+    </div>
+    <div class="share-box">
+      <b>Google Apps Script Web App URL:</b>
+      <code id="shareUrlText">https://script.google.com/macros/s/AKfycbwR8DvmMXlTE9ul8gxQgzrCSCzZg815afAzPmRrreRGhEIfNZ48TbFDOjvsVsXXi5c/exec</code>
+      <button type="button" class="btn-mini btn-csv" style="margin-top:8px;" onclick="copyShareLink()">Copy Web App URL</button>
+    </div>
+    <table class="data-tbl">
+      <thead>
+        <tr><th>Date</th><th>Style</th><th>ID</th><th>Name</th><th>Line</th><th>Operation</th><th>Output</th><th>SAH</th><th>Eff %</th><th>Amount</th></tr>
+      </thead>
+      <tbody id="shareBody"></tbody>
+    </table>
   </div>
 </div>
 
@@ -497,17 +543,17 @@
 
 <script>
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwR8DvmMXlTE9ul8gxQgzrCSCzZg815afAzPmRrreRGhEIfNZ48TbFDOjvsVsXXi5c/exec";
-const STORE_KEY = "jl_fashion_dash_v3";
+const STORE_KEY = "jl_fashion_dash_v4";
 
 let role = "admin";
 let scheme = 1;
 let db = {
   rows: [],
   processes: [
-    { name: "Interlock", smv: 4.2 },
-    { name: "Sep. Neck Atach With F/R", smv: 3.36 },
-    { name: "Side Linking", smv: 2.85 },
-    { name: "Piping Attach", smv: 1.95 }
+    { style: "117", name: "Interlock", smv: 4.2 },
+    { style: "117", name: "Sep. Neck Atach With F/R", smv: 3.36 },
+    { style: "", name: "Side Linking", smv: 2.85 },
+    { style: "", name: "Piping Attach", smv: 1.95 }
   ],
   operators: [
     { id: "113991", name: "Md. Parvej", line: "A-29", job: "Linking", dep: "Linking" },
@@ -520,9 +566,9 @@ function loadDB() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (p.rows) db.rows = p.rows;
-      if (p.processes && p.processes.length) db.processes = p.processes;
-      if (p.operators && p.operators.length) db.operators = p.operators;
+      if (Array.isArray(p.rows)) db.rows = p.rows;
+      if (Array.isArray(p.processes) && p.processes.length) db.processes = p.processes;
+      if (Array.isArray(p.operators) && p.operators.length) db.operators = p.operators;
     }
   } catch (e) {}
 }
@@ -533,19 +579,31 @@ function saveDB() {
 
 document.getElementById("fDate").value = new Date().toISOString().slice(0, 10);
 
+function applyRoleVisibility() {
+  const isAdmin = role === "admin";
+  document.querySelectorAll(".admin-only").forEach(el => {
+    el.style.display = isAdmin ? "" : "none";
+  });
+  const activePage = document.querySelector(".page.active");
+  if (!isAdmin && activePage && (activePage.id === "tabAdmin" || activePage.id === "tabOperator")) {
+    const entryBtn = document.querySelector('.tab-btn[data-tab="tabEntry"]');
+    openTab("tabEntry", entryBtn);
+  }
+}
+
 function checkPin() {
   const p = document.getElementById("pinInput").value.trim();
   if (p === "1234") {
     role = "admin";
     document.getElementById("pinModal").style.display = "none";
     document.getElementById("roleText").innerText = "Created by Parvej | Full Control Mode (Live Google Sheet)";
-    document.querySelectorAll(".admin-only").forEach(el => el.style.display = "");
+    applyRoleVisibility();
     document.getElementById("fStyle").focus();
   } else if (p === "5678") {
     role = "viewer";
     document.getElementById("pinModal").style.display = "none";
     document.getElementById("roleText").innerText = "Created by Parvej | Report View Only Mode";
-    document.querySelectorAll(".admin-only").forEach(el => el.style.display = "none");
+    applyRoleVisibility();
   } else {
     document.getElementById("pinErr").innerText = "Invalid PIN (1234 or 5678)";
   }
@@ -565,8 +623,10 @@ function lockScreen() {
 function openTab(id, btn) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
   if (btn) btn.classList.add("active");
+  renderAll();
 }
 
 function pickScheme(n) {
@@ -582,6 +642,7 @@ seq.forEach((id, i) => {
     if (e.key === "Enter") {
       e.preventDefault();
       if (id === "fID") lookupOp();
+      if (id === "fStyle") lookupStyleSMV();
       const nxt = seq[i + 1];
       if (nxt) document.getElementById(nxt).focus();
       else saveEntry();
@@ -622,9 +683,24 @@ function checkID() {
   pushAlert("Checked ID: " + (document.getElementById("fID").value || "None"));
 }
 
+function lookupStyleSMV() {
+  const stVal = document.getElementById("fStyle").value.trim().toLowerCase();
+  if (!stVal) return;
+  const matched = db.processes.find(p => (p.style || "").toLowerCase() === stVal);
+  if (matched) {
+    const sel = document.getElementById("fOperation");
+    sel.value = matched.name;
+    document.getElementById("dSMV").innerText = matched.smv;
+    calcAll();
+  }
+}
+
 function lookupProc() {
   const pName = document.getElementById("fOperation").value;
-  const proc = db.processes.find(p => p.name === pName);
+  const stVal = document.getElementById("fStyle").value.trim().toLowerCase();
+  const proc =
+    db.processes.find(p => p.name === pName && (p.style || "").toLowerCase() === stVal) ||
+    db.processes.find(p => p.name === pName);
   document.getElementById("dSMV").innerText = proc ? proc.smv : "0";
   calcAll();
 }
@@ -704,6 +780,19 @@ function saveEntry() {
   });
 }
 
+function pushAdminToSheet() {
+  fetch(WEBAPP_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ sheet: "Admin", processes: db.processes })
+  }).then(() => {
+    alert("SMV Master synced to Admin tab!");
+  }).catch(() => {
+    alert("Saved locally in Admin master.");
+  });
+}
+
 function syncSheet() {
   document.getElementById("syncStatus").innerText = "Syncing...";
   fetch(WEBAPP_URL + "?sheet=RowFile")
@@ -732,12 +821,16 @@ function pushAlert(text) {
 function renderAll() {
   const sel = document.getElementById("fOperation");
   const cur = sel.value;
+  const uniqueNames = [...new Set(db.processes.map(p => p.name))];
   sel.innerHTML = '<option value="">-- Select Process --</option>' +
-    db.processes.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
-  if (cur) sel.value = cur;
+    uniqueNames.map(n => `<option value="${n}">${n}</option>`).join("");
+  if (cur && uniqueNames.includes(cur)) sel.value = cur;
+
+  const uniqueStyles = [...new Set(db.processes.map(p => p.style).filter(Boolean))];
+  document.getElementById("styleList").innerHTML = uniqueStyles.map(s => `<option value="${s}">`).join("");
 
   document.getElementById("procBody").innerHTML = db.processes.map((p, i) =>
-    `<tr><td>${p.name}</td><td>${p.smv}</td><td>${((60/p.smv)*0.7).toFixed(2)}</td>
+    `<tr><td>${p.style || "-"}</td><td>${p.name}</td><td>${p.smv}</td><td>${((60/p.smv)*0.7).toFixed(2)}</td>
      <td><button type="button" class="btn-mini btn-light" onclick="delProc(${i})">Del</button></td></tr>`
   ).join("");
 
@@ -754,7 +847,7 @@ function renderAll() {
   ).join("");
 
   updateSummary();
-  updateLeaderboardAndMonthly();
+  updateLeaderboardMonthlyAndShare();
 }
 
 function updateSummary() {
@@ -770,15 +863,32 @@ function updateSummary() {
   document.getElementById("sAmount").innerText = amt.toFixed(2);
 }
 
-function updateLeaderboardAndMonthly() {
+function updateLeaderboardMonthlyAndShare() {
   const map = {};
+  let gOut = 0, gHr = 0, gSah = 0, gAmt = 0;
+
   db.rows.forEach(r => {
+    const out = parseFloat(r.output) || 0;
+    const hr = parseFloat(r.clockHr) || 0;
+    const sah = parseFloat(r.sah) || 0;
+    const amt = parseFloat(r.amount) || 0;
+    gOut += out; gHr += hr; gSah += sah; gAmt += amt;
+
     if (!map[r.id]) map[r.id] = { id: r.id, name: r.name, line: r.line, out: 0, hr: 0, sah: 0, amt: 0 };
-    map[r.id].out += parseFloat(r.output) || 0;
-    map[r.id].hr += parseFloat(r.clockHr) || 0;
-    map[r.id].sah += parseFloat(r.sah) || 0;
-    map[r.id].amt += parseFloat(r.amount) || 0;
+    map[r.id].out += out;
+    map[r.id].hr += hr;
+    map[r.id].sah += sah;
+    map[r.id].amt += amt;
   });
+
+  document.getElementById("mTotOut").innerText = gOut;
+  document.getElementById("mTotHr").innerText = gHr.toFixed(2);
+  document.getElementById("mTotSah").innerText = gSah.toFixed(3);
+  document.getElementById("mTotAmt").innerText = gAmt.toFixed(2);
+
+  document.getElementById("shTotalRows").innerText = db.rows.length;
+  document.getElementById("shTotalOut").innerText = gOut;
+  document.getElementById("shTotalAmt").innerText = gAmt.toFixed(2);
 
   const sorted = Object.values(map).sort((a, b) => b.amt - a.amt);
   const top5 = sorted.slice(0, 5);
@@ -801,18 +911,31 @@ function updateLeaderboardAndMonthly() {
     return `<tr><td>${op.id}</td><td>${op.name}</td><td>${op.line}</td><td>${op.out}</td>
             <td>${op.hr.toFixed(2)}</td><td>${op.sah.toFixed(3)}</td><td>${avg.toFixed(1)}%</td><td>${op.amt.toFixed(2)}</td></tr>`;
   }).join("");
+
+  document.getElementById("shareBody").innerHTML = db.rows.map(r =>
+    `<tr><td>${r.date}</td><td>${r.style}</td><td>${r.id}</td><td>${r.name}</td><td>${r.line}</td>
+     <td>${r.operation}</td><td>${r.output}</td><td>${Number(r.sah).toFixed(3)}</td>
+     <td>${Number(r.eff).toFixed(1)}%</td><td>${Number(r.amount).toFixed(2)}</td></tr>`
+  ).join("");
 }
 
 function addProc() {
+  const style = document.getElementById("pStyle").value.trim();
   const name = document.getElementById("pName").value.trim();
   const smv = parseFloat(document.getElementById("pSmv").value);
   if (!name || isNaN(smv) || smv <= 0) return;
-  const idx = db.processes.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+
+  const idx = db.processes.findIndex(
+    p => p.name.toLowerCase() === name.toLowerCase() && (p.style || "").toLowerCase() === style.toLowerCase()
+  );
   if (idx > -1) db.processes[idx].smv = smv;
-  else db.processes.push({ name, smv });
+  else db.processes.push({ style, name, smv });
+
+  document.getElementById("pStyle").value = "";
   document.getElementById("pName").value = "";
   document.getElementById("pSmv").value = "";
-  saveDB(); renderAll();
+  saveDB();
+  renderAll();
 }
 
 function delProc(i) { db.processes.splice(i, 1); saveDB(); renderAll(); }
@@ -827,11 +950,16 @@ function addOp() {
   const idx = db.operators.findIndex(o => o.id === id);
   if (idx > -1) db.operators[idx] = { id, name, line, job, dep };
   else db.operators.push({ id, name, line, job, dep });
-  saveDB(); renderAll();
+  saveDB();
+  renderAll();
 }
 
 function delOp(i) { db.operators.splice(i, 1); saveDB(); renderAll(); }
 function delRow(i) { db.rows.splice(i, 1); saveDB(); renderAll(); }
+
+function copyShareLink() {
+  navigator.clipboard.writeText(WEBAPP_URL).then(() => alert("Web App URL copied!"));
+}
 
 function exportCSV() {
   let csv = "Date,Style,ID,Name,Line,Operation,SMV,Output,ClockHour,SAH,Eff%,Amount\n";
@@ -851,7 +979,8 @@ function loadSample() {
     { date: d, style: "117", id: "113991", name: "Md. Parvej", line: "A-29", operation: "Interlock", smv: 4.2, output: 180, clockHr: 8, wh: 8, sah: 12.6, eff: 157.5, amount: 336.00 },
     { date: d, style: "117", id: "113992", name: "Rahima Khatun", line: "A-29", operation: "Sep. Neck Atach With F/R", smv: 3.36, output: 150, clockHr: 8, wh: 8, sah: 8.4, eff: 105.0, amount: 134.40 }
   );
-  saveDB(); renderAll();
+  saveDB();
+  renderAll();
   pushAlert("Sample data loaded");
 }
 
