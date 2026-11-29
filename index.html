@@ -152,6 +152,15 @@
       display: block;
     }
 
+    .page-surface {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
     /* ================= ENTRY FILE + FULL-WIDTH ANALYTICS SIDEBARS ================= */
     .entry-layout-wrapper {
       display: grid;
@@ -570,7 +579,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       margin-top: 8px;
-      max-height: 580px;
+      max-height: 620px;
     }
 
     table.data-table {
@@ -632,6 +641,7 @@
       border-radius: 6px;
       padding: 12px;
       margin-bottom: 12px;
+      width: 100%;
     }
 
     .process-row-item {
@@ -654,6 +664,7 @@
       border-radius: 6px;
       margin-bottom: 8px;
       overflow: hidden;
+      width: 100%;
     }
 
     .style-group-header {
@@ -757,9 +768,10 @@
 
     .share-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
+      width: 100%;
     }
 
     .share-kpi-card {
@@ -819,6 +831,7 @@
       <button class="tab-btn report-tab" data-tab="share-tab">Share View</button>
     </div>
 
+    <!-- 1. ENTRY FILE -->
     <section id="entry-file" class="tab-content full-only-content">
       <div class="action-row" style="margin: 0 auto 6px;">
         <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</span>
@@ -1023,198 +1036,213 @@
       <datalist id="style-datalist"></datalist>
     </section>
 
+    <!-- 2. ROW FILE -->
     <section id="row-file" class="tab-content full-only-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Row file</span>
-          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Google Sheet Live Sync | Exact SMV</span>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
-          <input type="date" id="row-filter-date" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
-          <button id="btn-download-date-csv" class="btn btn-save" type="button">Download Selected Date</button>
-          <button id="btn-export-csv-2" class="btn btn-export" type="button">Download All (CSV)</button>
-        </div>
-      </div>
-
-      <div class="data-table-wrap">
-        <table class="data-table" id="row-table">
-          <thead>
-            <tr>
-              <th>Row</th>
-              <th>Date</th>
-              <th>ID No.</th>
-              <th>Name</th>
-              <th>Dep:</th>
-              <th>Job Type</th>
-              <th>Line</th>
-              <th>Style</th>
-              <th>Operation</th>
-              <th>SMV</th>
-              <th>Output</th>
-              <th>WH</th>
-              <th>TGT</th>
-              <th>Extra</th>
-              <th>SAH</th>
-              <th>Eff.%</th>
-              <th>Incentive</th>
-              <th>Delete</th>
-            </tr>
-          </thead>
-          <tbody id="row-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="admin-tab" class="tab-content full-only-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-          <span class="status-note" style="margin-left: 8px;">SMV is never rounded; syncs to Google Sheet in &lt; 1 second</span>
-        </div>
-      </div>
-
-      <div class="admin-builder-box">
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
-          <label style="font-weight: 700; font-size: 14px;">Style No:</label>
-          <input id="admin-bulk-style" type="text" placeholder="Enter Style (e.g. 1895)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 220px;" />
-          <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
-          <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
-        </div>
-
-        <div id="dynamic-process-rows">
-          <div class="process-row-item">
-            <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-            <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
+      <div class="page-surface">
+        <div class="action-row">
+          <div>
+            <span class="badge">Row file</span>
+            <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Google Sheet Live Sync | Exact SMV</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
+            <input type="date" id="row-filter-date" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
+            <button id="btn-download-date-csv" class="btn btn-save" type="button">Download Selected Date</button>
+            <button id="btn-export-csv-2" class="btn btn-export" type="button">Download All (CSV)</button>
           </div>
         </div>
-      </div>
 
-      <div class="action-row">
-        <input id="admin-search-style" type="text" placeholder="Search Style or Process to view/edit..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 320px;" />
-        <span class="status-note">Click any Style below to change Process name or SMV</span>
+        <div class="data-table-wrap">
+          <table class="data-table" id="row-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Date</th>
+                <th>ID No.</th>
+                <th>Name</th>
+                <th>Dep:</th>
+                <th>Job Type</th>
+                <th>Line</th>
+                <th>Style</th>
+                <th>Operation</th>
+                <th>SMV</th>
+                <th>Output</th>
+                <th>WH</th>
+                <th>TGT</th>
+                <th>Extra</th>
+                <th>SAH</th>
+                <th>Eff.%</th>
+                <th>Incentive</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="row-table-body"></tbody>
+          </table>
+        </div>
       </div>
-
-      <div id="admin-style-groups"></div>
     </section>
 
+    <!-- 3. ADMIN -->
+    <section id="admin-tab" class="tab-content full-only-content">
+      <div class="page-surface">
+        <div class="action-row">
+          <div>
+            <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
+            <span class="status-note" style="margin-left: 8px;">SMV is never rounded; syncs to Google Sheet in &lt; 1 second</span>
+          </div>
+        </div>
+
+        <div class="admin-builder-box">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
+            <label style="font-weight: 700; font-size: 14px;">Style No:</label>
+            <input id="admin-bulk-style" type="text" placeholder="Enter Style (e.g. 1895)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 220px;" />
+            <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
+            <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
+          </div>
+
+          <div id="dynamic-process-rows">
+            <div class="process-row-item">
+              <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
+              <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <input id="admin-search-style" type="text" placeholder="Search Style or Process to view/edit..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 320px;" />
+          <span class="status-note">Click any Style below to change Process name or SMV</span>
+        </div>
+
+        <div id="admin-style-groups"></div>
+      </div>
+    </section>
+
+    <!-- 4. OPERATOR INFO -->
     <section id="operator-tab" class="tab-content full-only-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Operator Info</span>
-          <span class="status-note" style="margin-left: 8px;">Copy columns from Excel (ID, Name, Dept, Line, JobType) and paste below</span>
+      <div class="page-surface">
+        <div class="action-row">
+          <div>
+            <span class="badge">Operator Info</span>
+            <span class="status-note" style="margin-left: 8px;">Copy columns from Excel (ID, Name, Dept, Line, JobType) and paste below</span>
+          </div>
         </div>
-      </div>
 
-      <div class="admin-builder-box">
-        <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">
-          Bulk Paste from Excel (Columns order: <span style="color:#0f766e;">ID &nbsp;|&nbsp; Operator Name &nbsp;|&nbsp; Dept &nbsp;|&nbsp; Line &nbsp;|&nbsp; JobType</span>):
+        <div class="admin-builder-box">
+          <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">
+            Bulk Paste from Excel (Columns order: <span style="color:#0f766e;">ID &nbsp;|&nbsp; Operator Name &nbsp;|&nbsp; Dept &nbsp;|&nbsp; Line &nbsp;|&nbsp; JobType</span>):
+          </div>
+          <textarea id="excel-paste-area" class="paste-box" placeholder="Select 5 columns in Excel (ID, Name, Dept, Line, JobType), press Ctrl+C, click here and press Ctrl+V..."></textarea>
+          <button type="button" id="btn-import-excel-paste" class="btn btn-save">Import Pasted Excel Data</button>
         </div>
-        <textarea id="excel-paste-area" class="paste-box" placeholder="Select 5 columns in Excel (ID, Name, Dept, Line, JobType), press Ctrl+C, click here and press Ctrl+V..."></textarea>
-        <button type="button" id="btn-import-excel-paste" class="btn btn-save">Import Pasted Excel Data</button>
-      </div>
 
-      <form class="inline-form" id="op-add-form">
-        <input id="op-id" type="text" placeholder="ID No." required />
-        <input id="op-name" type="text" placeholder="Operator Name" required />
-        <input id="op-dep" type="text" placeholder="Dept" />
-        <input id="op-line" type="text" placeholder="Line" required />
-        <input id="op-jobtype" type="text" placeholder="JobType" required />
-        <button type="submit" class="btn btn-save">Add / Update Single Operator</button>
-      </form>
+        <form class="inline-form" id="op-add-form">
+          <input id="op-id" type="text" placeholder="ID No." required />
+          <input id="op-name" type="text" placeholder="Operator Name" required />
+          <input id="op-dep" type="text" placeholder="Dept" />
+          <input id="op-line" type="text" placeholder="Line" required />
+          <input id="op-jobtype" type="text" placeholder="JobType" required />
+          <button type="submit" class="btn btn-save">Add / Update Single Operator</button>
+        </form>
 
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>SL</th>
-              <th>ID No.</th>
-              <th>Operator Name</th>
-              <th>Dept</th>
-              <th>Line</th>
-              <th>JobType</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="op-table-body"></tbody>
-        </table>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>ID No.</th>
+                <th>Operator Name</th>
+                <th>Dept</th>
+                <th>Line</th>
+                <th>JobType</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="op-table-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- 5. MONTHLY REPORT -->
     <section id="monthly-tab" class="tab-content report-tab-content">
-      <div class="action-row">
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-          <span class="badge">Monthly Report</span>
-          <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
-          <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
-          <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
+      <div class="page-surface">
+        <div class="action-row">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <span class="badge">Monthly Report</span>
+            <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
+            <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
+            <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
+          </div>
         </div>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
-        </div>
-      </div>
 
-      <div class="data-table-wrap" style="max-height: 600px;">
-        <table class="monthly-table" id="monthly-summary-table">
-          <thead id="monthly-thead"></thead>
-          <tbody id="monthly-tbody"></tbody>
-        </table>
+        <div class="data-table-wrap" style="max-height: 640px;">
+          <table class="monthly-table" id="monthly-summary-table">
+            <thead id="monthly-thead"></thead>
+            <tbody id="monthly-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- 6. SHARE VIEW -->
     <section id="share-tab" class="tab-content report-tab-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Share View</span>
-          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej | Live Google Sheet View</span>
+      <div class="page-surface">
+        <div class="action-row">
+          <div>
+            <span class="badge">Share View</span>
+            <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej | Live Google Sheet View</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <label style="font-weight: 700; font-size: 13px;">Month:</label>
+            <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
+            <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
+            <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
+            <button type="button" class="btn btn-save" id="btn-share-download-date">Download Date Report</button>
+            <button type="button" class="btn btn-export" id="btn-share-download-all">Download Month Report</button>
+          </div>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <label style="font-weight: 700; font-size: 13px;">Month:</label>
-          <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
-          <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
-          <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
-          <button type="button" class="btn btn-save" id="btn-share-download-date">Download Date Report</button>
-          <button type="button" class="btn btn-export" id="btn-share-download-all">Download Month Report</button>
-        </div>
-      </div>
 
-      <div class="share-kpi-grid">
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date Output</div>
-          <div class="share-kpi-val" id="share-kpi-output">0</div>
+        <div class="share-kpi-grid">
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date Output</div>
+            <div class="share-kpi-val" id="share-kpi-output">0</div>
+          </div>
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date WH</div>
+            <div class="share-kpi-val" id="share-kpi-wh">0</div>
+          </div>
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date SAH</div>
+            <div class="share-kpi-val" id="share-kpi-sah">0.000</div>
+          </div>
+          <div class="share-kpi-card">
+            <div class="share-kpi-label">Selected Date Incentive</div>
+            <div class="share-kpi-val" id="share-kpi-inc">0.00</div>
+          </div>
         </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date WH</div>
-          <div class="share-kpi-val" id="share-kpi-wh">0</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date SAH</div>
-          <div class="share-kpi-val" id="share-kpi-sah">0.000</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date Incentive</div>
-          <div class="share-kpi-val" id="share-kpi-inc">0.00</div>
-        </div>
-      </div>
 
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>SL</th>
-              <th>Month</th>
-              <th>ID No.</th>
-              <th class="col-name">Name</th>
-              <th class="col-line">Line</th>
-              <th>Jobtype</th>
-              <th>Total SAH</th>
-              <th>Total WH</th>
-              <th>Month Eff.%</th>
-              <th>Month Incentive</th>
-            </tr>
-          </thead>
-          <tbody id="share-table-body"></tbody>
-        </table>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>Month</th>
+                <th>ID No.</th>
+                <th class="col-name">Name</th>
+                <th class="col-line">Line</th>
+                <th>Jobtype</th>
+                <th>Total SAH</th>
+                <th>Total WH</th>
+                <th>Month Eff.%</th>
+                <th>Month Incentive</th>
+              </tr>
+            </thead>
+            <tbody id="share-table-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>
@@ -1540,7 +1568,6 @@
       document.getElementById("entry-amount").value = incentive.toFixed(2);
     }
 
-    /* ================= ENTRY FILE ANALYTICS WIDGETS ================= */
     function renderEntryAnalytics() {
       const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
       const dateRows = rowData.filter((r) => normalizeDateISO(r.date) === selectedDateISO);
