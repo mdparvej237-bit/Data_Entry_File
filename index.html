@@ -809,7 +809,6 @@
           <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
           <input type="date" id="row-filter-date" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
           <button id="btn-download-date-csv" class="btn btn-save" type="button">Download Selected Date</button>
-          <button id="btn-show-all-rows" class="btn btn-secondary" type="button">Show All Dates</button>
           <button id="btn-export-csv-2" class="btn btn-export" type="button">Download All (CSV)</button>
         </div>
       </div>
@@ -1037,9 +1036,9 @@
     let activeExpandedStyle = null;
     let accessMode = null;
 
-    const todayISO = "2026-11-28";
+    const todayISO = "2026-11-29";
     document.getElementById("entry-date").value = todayISO;
-    document.getElementById("row-filter-date").value = todayISO;
+    document.getElementById("row-filter-date").value = "";
     document.getElementById("share-date-picker").value = todayISO;
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
@@ -1317,8 +1316,6 @@
       const extraSah = clockHour > 0 ? Math.max(0, sah - targetSah70) : 0;
       const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
 
-      // Hourly target = (60 / smv * 70%)
-      // Total target = (60 / smv * 70%) * Clock hour
       const tgtPerHour70 = smv > 0 ? Number(((60 / smv) * 0.70).toFixed(2)) : 0;
       const totalTarget70 = (smv > 0 && clockHour > 0) ? Number((tgtPerHour70 * clockHour).toFixed(2)) : 0;
       const extraPcs = Math.max(0, Number((production - totalTarget70).toFixed(2)));
@@ -1419,6 +1416,7 @@
       }
     }
 
+    // Keep saved SMV safe; merge/update without wiping local SMV entries
     async function loadFromGoogleSheet() {
       if (!SHEET_WEBAPP_URL) return;
       try {
@@ -1428,7 +1426,22 @@
 
         let changed = false;
         if (Array.isArray(data.admin) && data.admin.length > 0) {
-          adminData = data.admin.map((d) => ({ ...d, smv: parseFloat(d.smv) || 0 }));
+          const mergedAdmin = [...adminData];
+          data.admin.forEach((d) => {
+            const st = String(d.style || "").trim();
+            const pr = String(d.process || "").trim();
+            const val = parseFloat(d.smv);
+            if (!st || !pr || isNaN(val)) return;
+            const existingIdx = mergedAdmin.findIndex(
+              (m) => String(m.style).trim() === st && String(m.process).trim() === pr
+            );
+            if (existingIdx >= 0) {
+              mergedAdmin[existingIdx].smv = val;
+            } else {
+              mergedAdmin.push({ style: st, process: pr, smv: val });
+            }
+          });
+          adminData = mergedAdmin;
           changed = true;
         }
         if (Array.isArray(data.operators) && data.operators.length > 0) {
@@ -1769,11 +1782,6 @@
 
     document.getElementById("row-filter-date").addEventListener("change", (e) => {
       renderRowTable(e.target.value);
-    });
-
-    document.getElementById("btn-show-all-rows").addEventListener("click", () => {
-      document.getElementById("row-filter-date").value = "";
-      renderRowTable("");
     });
 
     function exportCsv(onlyDate = "") {
