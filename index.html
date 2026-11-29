@@ -6,7 +6,7 @@
   <title>JL Fashion's Limited - Production Data Entry & Incentive System</title>
   <style>
     :root {
-      --bg: #eef2f7;
+      --bg: #e9eff5;
       --card: #f8fafc;
       --ink: #0f172a;
       --muted: #334155;
@@ -15,7 +15,7 @@
       --primary-hover: #115e59;
       --accent: #1e3a5f;
       --danger: #991b1b;
-      --outer-frame: #edf2f7;
+      --outer-frame: #eef3f8;
       --inner-border: #1e3a5f;
       --cell-blue: #93c5fd;
       --cell-amber: #fcd34d;
@@ -140,7 +140,7 @@
 
     .tab-content {
       display: none;
-      padding: 8px 12px 14px;
+      padding: 10px 12px 16px;
       width: 100%;
     }
 
@@ -148,15 +148,17 @@
       display: block;
     }
 
-    /* ================= ENTRY FILE ANIMATED BRAND BANNER + 3-COL LAYOUT ================= */
+    /* ================= ENTRY FILE ANIMATED BRAND HEADER (ABOVE ALL) ================= */
     .entry-brand-banner {
-      margin-bottom: 10px;
-      padding: 9px 18px;
+      position: relative;
+      z-index: 5;
+      margin-bottom: 8px;
+      padding: 8px 16px;
       border-radius: 10px;
       background: linear-gradient(120deg, #0f2942, #0f766e, #1d4ed8, #0f2942);
       background-size: 300% 300%;
       animation: jlBannerFlow 6s ease infinite;
-      box-shadow: 0 6px 18px rgba(15, 41, 66, 0.22);
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.2);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -171,7 +173,7 @@
     }
 
     .entry-animated-title {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.6px;
       background: linear-gradient(90deg, #ffffff, #fef08a, #67e8f9, #ffffff);
@@ -187,7 +189,7 @@
     }
 
     .entry-banner-tag {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #ecfeff;
       background: rgba(255, 255, 255, 0.14);
@@ -196,12 +198,15 @@
       border-radius: 999px;
     }
 
+    /* ================= ENTRY FILE 3-COLUMN LAYOUT ================= */
     .entry-layout-wrapper {
       display: grid;
       grid-template-columns: 245px minmax(680px, 1fr) 255px;
       gap: 12px;
-      align-items: start;
+      align-items: stretch;
       width: 100%;
+      position: relative;
+      z-index: 1;
     }
 
     @media (max-width: 1200px) {
@@ -214,6 +219,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      height: 100%;
     }
 
     .analytics-card {
@@ -224,6 +230,7 @@
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
+      flex: 1;
     }
 
     .analytics-card.half-card {
@@ -286,7 +293,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 410px;
+      flex: 1;
       overflow-y: auto;
     }
 
@@ -333,6 +340,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      flex: 1;
       justify-content: flex-start;
     }
 
@@ -410,10 +418,11 @@
       color: #1e3a8a;
     }
 
-    /* ================= ENTRY FILE SHEET (SHIFTED UP BY 2.5CM) ================= */
+    /* ================= CENTER ENTRY SHEET ================= */
     .outer-sheet {
       width: 100%;
-      margin: -2.5cm auto 0;
+      height: 100%;
+      margin: 0 auto;
       background-color: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
@@ -422,14 +431,6 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    @media (max-width: 1200px) {
-      .outer-sheet {
-        margin-top: 0;
-      }
     }
 
     .inner-frame {
@@ -1070,7 +1071,7 @@
           </div>
         </div>
 
-        <!-- CENTER: ENTRY SHEET (SHIFTED UP BY 2.5CM) -->
+        <!-- CENTER: ENTRY SHEET -->
         <div class="outer-sheet">
           <div class="inner-frame">
             <div class="main-title">Linkers Individual Incentive</div>
