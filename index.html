@@ -1032,6 +1032,7 @@
     let rowData = loadPersistentState(STORAGE_KEYS.row, []);
     let adminData = loadPersistentState(STORAGE_KEYS.admin, INITIAL_SAMPLE_ADMIN);
     let opData = loadPersistentState(STORAGE_KEYS.op, INITIAL_SAMPLE_OP);
+    let sheetOperations = [];
     let currentScheme = "Scheeme 1";
     let activeExpandedStyle = null;
     let accessMode = null;
@@ -1262,7 +1263,8 @@
       const cleanStyle = String(styleVal).trim();
       const prevSelected = preserveSelection ? opSelect.value : "";
       const matches = adminData.filter((d) => String(d.style).trim() === cleanStyle);
-      const uniqueProcs = [...new Set(matches.map((m) => String(m.process).trim()).filter(Boolean))];
+      const styleProcs = matches.map((m) => String(m.process).trim()).filter(Boolean);
+      const uniqueProcs = [...new Set(styleProcs.length > 0 ? styleProcs : sheetOperations)];
 
       opSelect.innerHTML = `<option value="">-- Select Process --</option>` +
         uniqueProcs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
@@ -1337,13 +1339,19 @@
         return;
       }
 
+      const operation = opSelect.value.trim();
+      if (!operation) {
+        flashStatus("Select an Operation first", true);
+        opSelect.focus();
+        return;
+      }
+
       const dateVal = document.getElementById("entry-date").value.trim();
       const name = document.getElementById("entry-name").value.trim();
       const dep = document.getElementById("entry-dep").value.trim();
       const jobtype = document.getElementById("entry-jobtype").value.trim();
       const line = document.getElementById("entry-line").value.trim();
       const style = styleInput.value.trim();
-      const operation = opSelect.value.trim();
 
       const adminExact = getAdminSmvExact(style, operation);
       const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
@@ -1416,7 +1424,44 @@
       }
     }
 
-    // Keep saved SMV safe; merge/update without wiping local SMV entries
+    function normalizeSheetRow(rawObj) {
+      const dateRaw = rawObj.date !== undefined ? rawObj.date : "";
+      const idRaw = rawObj.id !== undefined ? rawObj.id : (rawObj.idno !== undefined ? rawObj.idno : "");
+      const nameRaw = rawObj.name !== undefined ? rawObj.name : "";
+      const depRaw = rawObj.dep !== undefined ? rawObj.dep : "";
+      const jobtypeRaw = rawObj.jobtype !== undefined ? rawObj.jobtype : "";
+      const lineRaw = rawObj.line !== undefined ? rawObj.line : "";
+      const styleRaw = rawObj.style !== undefined ? rawObj.style : "";
+      const operationRaw = rawObj.operation !== undefined ? rawObj.operation : "";
+      const smvRaw = rawObj.smv !== undefined ? rawObj.smv : 0;
+      const outputRaw = rawObj.output !== undefined ? rawObj.output : 0;
+      const whRaw = rawObj.wh !== undefined ? rawObj.wh : 0;
+      const tgtRaw = rawObj.tgt !== undefined ? rawObj.tgt : 0;
+      const extraRaw = rawObj.extra !== undefined ? rawObj.extra : 0;
+      const sahRaw = rawObj.sah !== undefined ? rawObj.sah : 0;
+      const effRaw = rawObj.eff !== undefined ? rawObj.eff : "0.0%";
+      const incRaw = rawObj.incentive !== undefined ? rawObj.incentive : 0;
+
+      return {
+        date: normalizeDateISO(dateRaw),
+        id: String(idRaw || "").trim(),
+        name: String(nameRaw || "").trim(),
+        dep: String(depRaw || "").trim(),
+        jobtype: String(jobtypeRaw || "").trim(),
+        line: String(lineRaw || "").trim(),
+        style: String(styleRaw || "").trim(),
+        operation: String(operationRaw || "").trim(),
+        smv: parseFloat(smvRaw) || 0,
+        output: parseFloat(outputRaw) || 0,
+        wh: parseFloat(whRaw) || 0,
+        tgt: parseFloat(tgtRaw) || 0,
+        extra: parseFloat(extraRaw) || 0,
+        sah: parseFloat(sahRaw) || 0,
+        eff: String(effRaw || "0.0%").trim(),
+        incentive: parseFloat(incRaw) || 0
+      };
+    }
+
     async function loadFromGoogleSheet() {
       if (!SHEET_WEBAPP_URL) return;
       try {
@@ -1425,6 +1470,9 @@
         if (!data || typeof data !== "object") return;
 
         let changed = false;
+        if (Array.isArray(data.operations)) {
+          sheetOperations = data.operations.map((op) => String(op || "").trim()).filter(Boolean);
+        }
         if (Array.isArray(data.admin) && data.admin.length > 0) {
           const mergedAdmin = [...adminData];
           data.admin.forEach((d) => {
@@ -1449,13 +1497,19 @@
           changed = true;
         }
         if (Array.isArray(data.rows) && data.rows.length > 0) {
-          rowData = data.rows;
-          changed = true;
+          const parsedRows = data.rows.map(normalizeSheetRow).filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
+          if (parsedRows.length > 0) {
+            rowData = parsedRows;
+            if (sheetOperations.length === 0) {
+              sheetOperations = [...new Set(parsedRows.map((r) => r.operation).filter(Boolean))];
+            }
+            changed = true;
+          }
         }
         if (changed) {
           saveState();
-          if (accessMode) syncLiveUI();
         }
+        if (accessMode) syncLiveUI();
       } catch (err) {}
     }
 
@@ -2148,11 +2202,40 @@
 
     function normalizeDateISO(dStr) {
       const s = String(dStr || "").trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const parts = s.split("/");
-      if (parts.length === 3) {
-        return `${parts[2]}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}`;
+      if (!s) return "";
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+      const slashParts = s.split("/");
+      if (slashParts.length === 3) {
+        const p0 = parseInt(slashParts[0], 10);
+        const p1 = parseInt(slashParts[1], 10);
+        const year = slashParts[2].slice(0, 4);
+        if (p0 > 12) {
+          return `${year}-${String(p1).padStart(2, "0")}-${String(p0).padStart(2, "0")}`;
+        }
+        return `${year}-${String(p0).padStart(2, "0")}-${String(p1).padStart(2, "0")}`;
       }
+
+      const monthMap = {
+        jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+        jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+      };
+      const dashParts = s.split("-");
+      if (dashParts.length === 3 && monthMap[dashParts[1].toLowerCase()]) {
+        const day = String(parseInt(dashParts[0], 10)).padStart(2, "0");
+        const mon = monthMap[dashParts[1].toLowerCase()];
+        const yr = dashParts[2].length === 2 ? "20" + dashParts[2] : dashParts[2];
+        return `${yr}-${mon}-${day}`;
+      }
+
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        const yr = parsed.getFullYear();
+        const mo = String(parsed.getMonth() + 1).padStart(2, "0");
+        const da = String(parsed.getDate()).padStart(2, "0");
+        return `${yr}-${mo}-${da}`;
+      }
+
       return s;
     }
 
@@ -2192,9 +2275,7 @@
 
     function syncLiveUI() {
       refreshStyleDatalist();
-      if (styleInput.value.trim()) {
-        populateOperationsForStyle(styleInput.value, true);
-      }
+      populateOperationsForStyle(styleInput.value, true);
       updateTopEnteredWH();
       renderAdminStyleGroups();
       renderOperatorTable();
