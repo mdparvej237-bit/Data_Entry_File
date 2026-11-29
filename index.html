@@ -32,9 +32,10 @@
 
     body {
       margin: 0;
-      padding: 4px;
+      padding: 0;
       background: var(--bg);
       color: var(--ink);
+      width: 100%;
     }
 
     .pin-gate-screen {
@@ -60,13 +61,15 @@
     }
 
     .app-shell {
-      max-width: 1480px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: none;
+      margin: 0;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
       overflow: hidden;
+      min-height: 100vh;
     }
 
     .top-header {
@@ -141,22 +144,24 @@
 
     .tab-content {
       display: none;
-      padding: 8px;
+      padding: 8px 10px;
+      width: 100%;
     }
 
     .tab-content.active {
       display: block;
     }
 
-    /* ================= ENTRY FILE + ANALYTICS SIDEBARS ================= */
+    /* ================= ENTRY FILE + FULL-WIDTH ANALYTICS SIDEBARS ================= */
     .entry-layout-wrapper {
       display: grid;
-      grid-template-columns: 245px 1fr 265px;
+      grid-template-columns: minmax(260px, 1fr) minmax(680px, 2.2fr) minmax(280px, 1fr);
       gap: 10px;
       align-items: stretch;
+      width: 100%;
     }
 
-    @media (max-width: 1260px) {
+    @media (max-width: 1200px) {
       .entry-layout-wrapper {
         grid-template-columns: 1fr;
       }
@@ -166,14 +171,22 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      height: 100%;
     }
 
     .analytics-card {
-      background: #f1f5f9;
+      background: #e8eff5;
       border: 2px solid #1e3a5f;
       border-radius: 6px;
-      padding: 9px 10px;
+      padding: 10px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .analytics-card.half-card {
+      flex: 1;
     }
 
     .analytics-card-title {
@@ -192,7 +205,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 455px;
+      flex: 1;
       overflow-y: auto;
     }
 
@@ -200,22 +213,29 @@
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
-      padding: 6px 8px;
+      padding: 7px 9px;
     }
 
     .proc-bar-top {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #0f172a;
       margin-bottom: 4px;
       gap: 6px;
     }
 
+    .proc-bar-sub {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
     .proc-bar-track {
       width: 100%;
-      height: 11px;
+      height: 12px;
       background: #e2e8f0;
       border-radius: 3px;
       overflow: hidden;
@@ -232,13 +252,15 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      flex: 1;
+      justify-content: flex-start;
     }
 
     .op-rank-row {
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -311,6 +333,7 @@
     /* ================= ENTRY FILE SHEET ================= */
     .outer-sheet {
       width: 100%;
+      height: 100%;
       margin: 0 auto;
       background-color: var(--outer-frame);
       border-right: 4px solid #0f766e;
@@ -318,6 +341,9 @@
       padding: 10px 14px 14px 14px;
       position: relative;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .outer-sheet::before {
@@ -805,7 +831,7 @@
       <div class="entry-layout-wrapper">
         <!-- LEFT SIDEBAR: Process-Wise Production Graph -->
         <div class="side-analytics-col">
-          <div class="analytics-card" style="flex: 1;">
+          <div class="analytics-card">
             <div class="analytics-card-title">
               <span>Process Production Graph</span>
               <span style="font-size: 11px; color: #0f766e;" id="graph-date-badge">Today</span>
@@ -974,7 +1000,7 @@
 
         <!-- RIGHT SIDEBAR: Top 5 Highest Efficiency & Incentive + Top 5 Lowest Efficiency -->
         <div class="side-analytics-col">
-          <div class="analytics-card">
+          <div class="analytics-card half-card">
             <div class="analytics-card-title">
               <span>Top 5 Highest Eff. &amp; Inc.</span>
             </div>
@@ -983,7 +1009,7 @@
             </div>
           </div>
 
-          <div class="analytics-card" style="flex: 1;">
+          <div class="analytics-card half-card">
             <div class="analytics-card-title">
               <span>Top 5 Lowest Efficiency</span>
             </div>
@@ -1234,6 +1260,14 @@
         return parseFloat(match.smv);
       }
       return null;
+    }
+
+    function resolveOperatorName(idVal, rowName) {
+      const cleanId = String(idVal || "").trim();
+      const master = opData.find((o) => String(o.id).trim() === cleanId);
+      if (master && String(master.name || "").trim()) return String(master.name).trim();
+      if (rowName && String(rowName).trim()) return String(rowName).trim();
+      return cleanId ? `ID ${cleanId}` : "Unknown";
     }
 
     window.handlePinAccess = function () {
@@ -1509,24 +1543,25 @@
     /* ================= ENTRY FILE ANALYTICS WIDGETS ================= */
     function renderEntryAnalytics() {
       const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
-      const targetRows = rowData.filter((r) => normalizeDateISO(r.date) === selectedDateISO);
-      const displayRows = targetRows.length > 0 ? targetRows : rowData;
+      const dateRows = rowData.filter((r) => normalizeDateISO(r.date) === selectedDateISO);
+      const displayRows = dateRows.length > 0 ? dateRows : rowData;
 
       const badgeEl = document.getElementById("graph-date-badge");
       if (badgeEl) {
-        badgeEl.textContent = targetRows.length > 0 ? selectedDateISO : "All Data";
+        badgeEl.textContent = dateRows.length > 0 ? selectedDateISO : "All Data";
       }
 
-      // 1. Process-Wise Production Graph
       const graphBox = document.getElementById("process-production-graph");
       if (graphBox) {
         if (displayRows.length === 0) {
           graphBox.innerHTML = `<div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>`;
         } else {
           const procTotals = new Map();
+          let grandOut = 0;
           displayRows.forEach((r) => {
             const opName = String(r.operation || "Other").trim();
             const qty = parseFloat(r.output) || 0;
+            grandOut += qty;
             procTotals.set(opName, (procTotals.get(opName) || 0) + qty);
           });
 
@@ -1534,13 +1569,15 @@
           const maxQty = Math.max(...sortedProcs.map((p) => p[1]), 1);
 
           graphBox.innerHTML = sortedProcs.map(([procName, totalQty]) => {
-            const widthPct = Math.max(4, Math.min(100, (totalQty / maxQty) * 100));
+            const widthPct = Math.max(5, Math.min(100, (totalQty / maxQty) * 100));
+            const sharePct = grandOut > 0 ? ((totalQty / grandOut) * 100).toFixed(1) : "0.0";
             return `
               <div class="proc-bar-item">
                 <div class="proc-bar-top">
                   <span>${escapeHtml(procName)}</span>
                   <span style="color:#0f766e;">${totalQty} pcs</span>
                 </div>
+                <div class="proc-bar-sub">Share: ${sharePct}% of ${grandOut} pcs</div>
                 <div class="proc-bar-track">
                   <div class="proc-bar-fill" style="width: ${widthPct.toFixed(1)}%;"></div>
                 </div>
@@ -1550,7 +1587,6 @@
         }
       }
 
-      // Aggregate Operator Efficiency & Incentive
       const opSummaryMap = new Map();
       displayRows.forEach((r) => {
         const id = String(r.id || "").trim();
@@ -1562,17 +1598,16 @@
         const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
 
         if (!opSummaryMap.has(id)) {
-          const master = opData.find((o) => String(o.id).trim() === id) || {};
           opSummaryMap.set(id, {
             id,
-            name: r.name || master.name || "Unknown",
+            name: resolveOperatorName(id, r.name),
             sah: 0,
             wh: 0,
             inc: 0
           });
         }
         const rec = opSummaryMap.get(id);
-        if ((!rec.name || rec.name === "Unknown") && r.name) rec.name = r.name;
+        rec.name = resolveOperatorName(id, rec.name || r.name);
         rec.sah += sah;
         rec.wh += wh;
         rec.inc += inc;
@@ -1585,7 +1620,6 @@
           effPct: (o.sah / o.wh) * 100
         }));
 
-      // 2. Top 5 Highest Efficiency & Incentive
       const highListEl = document.getElementById("top5-high-list");
       if (highListEl) {
         const top5High = [...opStats]
@@ -1611,7 +1645,6 @@
             `).join("");
       }
 
-      // 3. Top 5 Lowest Efficiency Operators (Name, ID, Efficiency)
       const lowListEl = document.getElementById("top5-low-list");
       if (lowListEl) {
         const top5Low = [...opStats]
@@ -2148,7 +2181,7 @@
             <td><strong>${r.serial}</strong></td>
             <td>${escapeHtml(r.date)}</td>
             <td>${escapeHtml(r.id)}</td>
-            <td>${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(resolveOperatorName(r.id, r.name))}</td>
             <td>${escapeHtml(r.dep)}</td>
             <td>${escapeHtml(r.jobtype)}</td>
             <td>${escapeHtml(r.line)}</td>
@@ -2199,7 +2232,7 @@
         const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
 
         const vals = [
-          r.serial, r.date, r.id, r.name, r.dep, r.jobtype, r.line, r.style,
+          r.serial, r.date, r.id, resolveOperatorName(r.id, r.name), r.dep, r.jobtype, r.line, r.style,
           r.operation, smvExact, out, wh, r.tgt,
           Math.max(0, Number(r.extra) || 0), sah.toFixed(3), effStr,
           inc.toFixed(2)
@@ -2267,14 +2300,14 @@
           const master = opData.find((o) => String(o.id).trim() === id) || {};
           opMap.set(id, {
             id,
-            name: r.name || master.name || "",
+            name: resolveOperatorName(id, r.name),
             line: r.line || master.line || "",
             jobtype: r.jobtype || master.jobtype || "",
             daily: {}
           });
         }
         const entry = opMap.get(id);
-        if (!entry.name && r.name) entry.name = r.name;
+        entry.name = resolveOperatorName(id, entry.name || r.name);
         if (!entry.line && r.line) entry.line = r.line;
         if (!entry.jobtype && r.jobtype) entry.jobtype = r.jobtype;
 
