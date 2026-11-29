@@ -60,7 +60,7 @@
     }
 
     .app-shell {
-      max-width: 1420px;
+      max-width: 1480px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -148,14 +148,174 @@
       display: block;
     }
 
-    /* ================= ENTRY FILE ================= */
+    /* ================= ENTRY FILE + ANALYTICS SIDEBARS ================= */
+    .entry-layout-wrapper {
+      display: grid;
+      grid-template-columns: 245px 1fr 265px;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1260px) {
+      .entry-layout-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .side-analytics-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .analytics-card {
+      background: #f1f5f9;
+      border: 2px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 9px 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .analytics-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1.5px solid #8da2b5;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .proc-graph-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 455px;
+      overflow-y: auto;
+    }
+
+    .proc-bar-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+
+    .proc-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .proc-bar-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .proc-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #1e3a5f);
+      border-radius: 3px;
+      transition: width 0.25s ease;
+    }
+
+    .op-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .op-rank-row {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .op-rank-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .op-rank-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: #1e3a5f;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .op-rank-badge.low-badge {
+      background: #991b1b;
+    }
+
+    .op-rank-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .op-rank-id {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .op-rank-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .op-eff-high {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    .op-eff-low {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+
+    .op-inc-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+
+    /* ================= ENTRY FILE SHEET ================= */
     .outer-sheet {
-      max-width: 1020px;
+      width: 100%;
       margin: 0 auto;
       background-color: var(--outer-frame);
       border-right: 4px solid #0f766e;
       border-bottom: 4px solid #0f766e;
-      padding: 10px 18px 16px 18px;
+      padding: 10px 14px 14px 14px;
       position: relative;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
     }
@@ -172,13 +332,13 @@
 
     .inner-frame {
       border: 2.5px solid var(--inner-border);
-      padding: 10px 16px 14px 16px;
+      padding: 10px 14px 14px 14px;
       background-color: var(--outer-frame);
     }
 
     .main-title {
       font-family: "Times New Roman", Times, serif;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: bold;
       text-align: center;
       color: #0f172a;
@@ -306,7 +466,7 @@
     .status-box {
       background-color: var(--status-warn-bg);
       color: var(--status-warn-txt);
-      font-size: 23px;
+      font-size: 22px;
       font-weight: bold;
       line-height: 1.35;
       text-align: center;
@@ -634,7 +794,7 @@
     </div>
 
     <section id="entry-file" class="tab-content full-only-content">
-      <div class="action-row" style="max-width: 1020px; margin: 0 auto 6px;">
+      <div class="action-row" style="margin: 0 auto 6px;">
         <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</span>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button id="btn-export-csv" class="btn btn-export" type="button">Export All Row file (CSV)</button>
@@ -642,160 +802,198 @@
         </div>
       </div>
 
-      <div class="outer-sheet">
-        <div class="inner-frame">
-          <div class="main-title">Linkers Individual Incentive</div>
-
-          <div class="controls-row">
-            <div class="btn-group">
-              <button id="btn-save" class="excel-btn" type="button">Save</button>
-              <button id="btn-check" class="excel-btn" type="button">Check</button>
+      <div class="entry-layout-wrapper">
+        <!-- LEFT SIDEBAR: Process-Wise Production Graph -->
+        <div class="side-analytics-col">
+          <div class="analytics-card" style="flex: 1;">
+            <div class="analytics-card-title">
+              <span>Process Production Graph</span>
+              <span style="font-size: 11px; color: #0f766e;" id="graph-date-badge">Today</span>
             </div>
-            <div class="scheme-links">
-              <span id="link-scheme-2" class="scheme-link" onclick="setScheme('Scheeme 2')">Scheeme 2</span>
-              <span id="link-scheme-1" class="scheme-link active-scheme" onclick="setScheme('Scheeme 1')">Scheeme 1</span>
+            <div class="proc-graph-list" id="process-production-graph">
+              <div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER: ORIGINAL ENTRY SHEET -->
+        <div class="outer-sheet">
+          <div class="inner-frame">
+            <div class="main-title">Linkers Individual Incentive</div>
+
+            <div class="controls-row">
+              <div class="btn-group">
+                <button id="btn-save" class="excel-btn" type="button">Save</button>
+                <button id="btn-check" class="excel-btn" type="button">Check</button>
+              </div>
+              <div class="scheme-links">
+                <span id="link-scheme-2" class="scheme-link" onclick="setScheme('Scheeme 2')">Scheeme 2</span>
+                <span id="link-scheme-1" class="scheme-link active-scheme" onclick="setScheme('Scheeme 1')">Scheeme 1</span>
+              </div>
+            </div>
+
+            <div class="form-box">
+              <div class="sub-header">
+                <span>JL Fashion's Limited</span>
+                <span>Industrial Engeneering</span>
+              </div>
+
+              <table class="incentive-grid" id="entry-grid">
+                <colgroup>
+                  <col style="width: 17%;">
+                  <col style="width: 18%;">
+                  <col style="width: 13%;">
+                  <col style="width: 12%;">
+                  <col style="width: 18%;">
+                  <col style="width: 22%;">
+                </colgroup>
+                <tbody>
+                  <tr>
+                    <td class="bg-blue">Date</td>
+                    <td class="bg-blue">
+                      <input id="entry-date" class="cell-input nav-field" data-row="0" data-col="0" type="date" />
+                    </td>
+                    <td class="bg-amber">Line</td>
+                    <td class="bg-amber">WH</td>
+                    <td class="bg-amber">Job Type</td>
+                    <td class="bg-amber">
+                      <input id="entry-jobtype" class="cell-input nav-field" data-row="0" data-col="1" type="text" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="bg-blue">Style</td>
+                    <td class="bg-blue">
+                      <input id="entry-style" class="cell-input nav-field" data-row="1" data-col="0" list="style-datalist" type="text" />
+                    </td>
+                    <td class="bg-amber">
+                      <input id="entry-line" class="cell-input nav-field" data-row="1" data-col="1" type="text" />
+                    </td>
+                    <td class="bg-amber">
+                      <input id="entry-wh-top" class="cell-input nav-field" data-row="1" data-col="2" type="number" step="any" value="0" readonly title="Total WH entered on selected date" />
+                    </td>
+                    <td class="bg-amber">Dep</td>
+                    <td class="bg-amber">
+                      <input id="entry-dep" class="cell-input nav-field" data-row="1" data-col="3" type="text" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="bg-blue">ID</td>
+                    <td class="bg-blue">
+                      <input id="entry-id" class="cell-input nav-field" data-row="2" data-col="0" type="text" autofocus />
+                    </td>
+                    <td class="bg-amber">Name</td>
+                    <td class="bg-amber" colspan="2">
+                      <input id="entry-name" class="cell-input nav-field" data-row="2" data-col="1" type="text" />
+                    </td>
+                    <td class="bg-amber">SAH</td>
+                  </tr>
+
+                  <tr>
+                    <td class="bg-blue">Operation</td>
+                    <td class="bg-blue" colspan="4">
+                      <select id="entry-operation" class="cell-select nav-field" data-row="3" data-col="0">
+                        <option value="">-- Select Process --</option>
+                      </select>
+                    </td>
+                    <td class="bg-amber">
+                      <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="SAH = Production * SMV / 60" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="bg-blue">Output</td>
+                    <td class="bg-blue">
+                      <input id="entry-output" class="cell-input nav-field" data-row="4" data-col="0" type="number" step="any" />
+                    </td>
+                    <td class="bg-amber">Smv</td>
+                    <td class="bg-amber">
+                      <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="any" value="0" />
+                    </td>
+                    <td class="bg-amber">Extra Pcs</td>
+                    <td class="bg-amber">
+                      <input id="entry-extra" class="cell-input nav-field" data-row="4" data-col="2" type="number" step="any" value="0" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="bg-blue">Clock Hour</td>
+                    <td class="bg-blue">
+                      <input id="entry-clock" class="cell-input nav-field" data-row="5" data-col="0" type="number" step="any" placeholder="Enter Clock Hour" />
+                    </td>
+                    <td class="bg-amber">TGT/Hour</td>
+                    <td class="bg-amber">
+                      <input id="entry-tgt-hr" class="cell-input nav-field" data-row="5" data-col="1" type="number" step="any" value="0" />
+                    </td>
+                    <td class="bg-amber">Eff.%</td>
+                    <td class="bg-amber">
+                      <input id="entry-eff" class="cell-input nav-field" data-row="5" data-col="2" type="text" value="0.0%" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="bg-blue">WH</td>
+                    <td class="bg-blue">
+                      <input id="entry-wh" class="cell-input nav-field" data-row="6" data-col="0" type="text" readonly placeholder="" title="Balance WH (Clock Hour - Top WH)" />
+                    </td>
+                    <td class="bg-amber">Total TGT</td>
+                    <td class="bg-amber">
+                      <input id="entry-total-tgt" class="cell-input nav-field" data-row="6" data-col="1" type="number" step="any" value="0" />
+                    </td>
+                    <td class="bg-amber">Amount</td>
+                    <td class="bg-amber">
+                      <input id="entry-amount" class="cell-input nav-field" data-row="6" data-col="2" type="number" step="any" value="0.00" />
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td colspan="2" rowspan="4" id="id-status-box" class="status-box">
+                      Please Check This ID<br>Properly
+                    </td>
+                    <td class="bg-blue" colspan="3">No. of Style</td>
+                    <td class="bg-blue" id="sum-styles">0</td>
+                  </tr>
+                  <tr>
+                    <td class="bg-blue" colspan="3">No. of Today Entered Data</td>
+                    <td class="bg-blue" id="sum-count">0</td>
+                  </tr>
+                  <tr>
+                    <td class="bg-blue" colspan="3">Today Total Entered Data</td>
+                    <td class="bg-blue" id="sum-output">0</td>
+                  </tr>
+                  <tr>
+                    <td class="bg-blue" colspan="3">Total Amount</td>
+                    <td class="bg-blue" id="sum-amount">0.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: Top 5 Highest Efficiency & Incentive + Top 5 Lowest Efficiency -->
+        <div class="side-analytics-col">
+          <div class="analytics-card">
+            <div class="analytics-card-title">
+              <span>Top 5 Highest Eff. &amp; Inc.</span>
+            </div>
+            <div class="op-rank-list" id="top5-high-list">
+              <div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>
             </div>
           </div>
 
-          <div class="form-box">
-            <div class="sub-header">
-              <span>JL Fashion's Limited</span>
-              <span>Industrial Engeneering</span>
+          <div class="analytics-card" style="flex: 1;">
+            <div class="analytics-card-title">
+              <span>Top 5 Lowest Efficiency</span>
             </div>
-
-            <table class="incentive-grid" id="entry-grid">
-              <colgroup>
-                <col style="width: 17%;">
-                <col style="width: 18%;">
-                <col style="width: 13%;">
-                <col style="width: 12%;">
-                <col style="width: 18%;">
-                <col style="width: 22%;">
-              </colgroup>
-              <tbody>
-                <tr>
-                  <td class="bg-blue">Date</td>
-                  <td class="bg-blue">
-                    <input id="entry-date" class="cell-input nav-field" data-row="0" data-col="0" type="date" />
-                  </td>
-                  <td class="bg-amber">Line</td>
-                  <td class="bg-amber">WH</td>
-                  <td class="bg-amber">Job Type</td>
-                  <td class="bg-amber">
-                    <input id="entry-jobtype" class="cell-input nav-field" data-row="0" data-col="1" type="text" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Style</td>
-                  <td class="bg-blue">
-                    <input id="entry-style" class="cell-input nav-field" data-row="1" data-col="0" list="style-datalist" type="text" />
-                  </td>
-                  <td class="bg-amber">
-                    <input id="entry-line" class="cell-input nav-field" data-row="1" data-col="1" type="text" />
-                  </td>
-                  <td class="bg-amber">
-                    <input id="entry-wh-top" class="cell-input nav-field" data-row="1" data-col="2" type="number" step="any" value="0" readonly title="Total WH entered on selected date" />
-                  </td>
-                  <td class="bg-amber">Dep</td>
-                  <td class="bg-amber">
-                    <input id="entry-dep" class="cell-input nav-field" data-row="1" data-col="3" type="text" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">ID</td>
-                  <td class="bg-blue">
-                    <input id="entry-id" class="cell-input nav-field" data-row="2" data-col="0" type="text" autofocus />
-                  </td>
-                  <td class="bg-amber">Name</td>
-                  <td class="bg-amber" colspan="2">
-                    <input id="entry-name" class="cell-input nav-field" data-row="2" data-col="1" type="text" />
-                  </td>
-                  <td class="bg-amber">SAH</td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Operation</td>
-                  <td class="bg-blue" colspan="4">
-                    <select id="entry-operation" class="cell-select nav-field" data-row="3" data-col="0">
-                      <option value="">-- Select Process --</option>
-                    </select>
-                  </td>
-                  <td class="bg-amber">
-                    <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="SAH = Production * SMV / 60" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Output</td>
-                  <td class="bg-blue">
-                    <input id="entry-output" class="cell-input nav-field" data-row="4" data-col="0" type="number" step="any" />
-                  </td>
-                  <td class="bg-amber">Smv</td>
-                  <td class="bg-amber">
-                    <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="any" value="0" />
-                  </td>
-                  <td class="bg-amber">Extra Pcs</td>
-                  <td class="bg-amber">
-                    <input id="entry-extra" class="cell-input nav-field" data-row="4" data-col="2" type="number" step="any" value="0" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Clock Hour</td>
-                  <td class="bg-blue">
-                    <input id="entry-clock" class="cell-input nav-field" data-row="5" data-col="0" type="number" step="any" placeholder="Enter Clock Hour" />
-                  </td>
-                  <td class="bg-amber">TGT/Hour</td>
-                  <td class="bg-amber">
-                    <input id="entry-tgt-hr" class="cell-input nav-field" data-row="5" data-col="1" type="number" step="any" value="0" />
-                  </td>
-                  <td class="bg-amber">Eff.%</td>
-                  <td class="bg-amber">
-                    <input id="entry-eff" class="cell-input nav-field" data-row="5" data-col="2" type="text" value="0.0%" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">WH</td>
-                  <td class="bg-blue">
-                    <input id="entry-wh" class="cell-input nav-field" data-row="6" data-col="0" type="text" readonly placeholder="" title="Balance WH (Clock Hour - Top WH)" />
-                  </td>
-                  <td class="bg-amber">Total TGT</td>
-                  <td class="bg-amber">
-                    <input id="entry-total-tgt" class="cell-input nav-field" data-row="6" data-col="1" type="number" step="any" value="0" />
-                  </td>
-                  <td class="bg-amber">Amount</td>
-                  <td class="bg-amber">
-                    <input id="entry-amount" class="cell-input nav-field" data-row="6" data-col="2" type="number" step="any" value="0.00" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td colspan="2" rowspan="4" id="id-status-box" class="status-box">
-                    Please Check This ID<br>Properly
-                  </td>
-                  <td class="bg-blue" colspan="3">No. of Style</td>
-                  <td class="bg-blue" id="sum-styles">0</td>
-                </tr>
-                <tr>
-                  <td class="bg-blue" colspan="3">No. of Today Entered Data</td>
-                  <td class="bg-blue" id="sum-count">0</td>
-                </tr>
-                <tr>
-                  <td class="bg-blue" colspan="3">Today Total Entered Data</td>
-                  <td class="bg-blue" id="sum-output">0</td>
-                </tr>
-                <tr>
-                  <td class="bg-blue" colspan="3">Total Amount</td>
-                  <td class="bg-blue" id="sum-amount">0.00</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="op-rank-list" id="top5-low-list">
+              <div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>
+            </div>
           </div>
         </div>
       </div>
+
       <datalist id="style-datalist"></datalist>
     </section>
 
@@ -1220,6 +1418,7 @@
     document.getElementById("entry-date").addEventListener("change", () => {
       updateTopEnteredWH();
       recalculateEntry();
+      renderEntryAnalytics();
     });
 
     document.getElementById("entry-clock").addEventListener("input", () => {
@@ -1305,6 +1504,137 @@
       document.getElementById("entry-sah").value = sah;
       document.getElementById("entry-eff").value = effPct;
       document.getElementById("entry-amount").value = incentive.toFixed(2);
+    }
+
+    /* ================= ENTRY FILE ANALYTICS WIDGETS ================= */
+    function renderEntryAnalytics() {
+      const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
+      const targetRows = rowData.filter((r) => normalizeDateISO(r.date) === selectedDateISO);
+      const displayRows = targetRows.length > 0 ? targetRows : rowData;
+
+      const badgeEl = document.getElementById("graph-date-badge");
+      if (badgeEl) {
+        badgeEl.textContent = targetRows.length > 0 ? selectedDateISO : "All Data";
+      }
+
+      // 1. Process-Wise Production Graph
+      const graphBox = document.getElementById("process-production-graph");
+      if (graphBox) {
+        if (displayRows.length === 0) {
+          graphBox.innerHTML = `<div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>`;
+        } else {
+          const procTotals = new Map();
+          displayRows.forEach((r) => {
+            const opName = String(r.operation || "Other").trim();
+            const qty = parseFloat(r.output) || 0;
+            procTotals.set(opName, (procTotals.get(opName) || 0) + qty);
+          });
+
+          const sortedProcs = Array.from(procTotals.entries()).sort((a, b) => b[1] - a[1]);
+          const maxQty = Math.max(...sortedProcs.map((p) => p[1]), 1);
+
+          graphBox.innerHTML = sortedProcs.map(([procName, totalQty]) => {
+            const widthPct = Math.max(4, Math.min(100, (totalQty / maxQty) * 100));
+            return `
+              <div class="proc-bar-item">
+                <div class="proc-bar-top">
+                  <span>${escapeHtml(procName)}</span>
+                  <span style="color:#0f766e;">${totalQty} pcs</span>
+                </div>
+                <div class="proc-bar-track">
+                  <div class="proc-bar-fill" style="width: ${widthPct.toFixed(1)}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // Aggregate Operator Efficiency & Incentive
+      const opSummaryMap = new Map();
+      displayRows.forEach((r) => {
+        const id = String(r.id || "").trim();
+        if (!id) return;
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const wh = parseFloat(r.wh) || 0;
+        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
+        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
+
+        if (!opSummaryMap.has(id)) {
+          const master = opData.find((o) => String(o.id).trim() === id) || {};
+          opSummaryMap.set(id, {
+            id,
+            name: r.name || master.name || "Unknown",
+            sah: 0,
+            wh: 0,
+            inc: 0
+          });
+        }
+        const rec = opSummaryMap.get(id);
+        if ((!rec.name || rec.name === "Unknown") && r.name) rec.name = r.name;
+        rec.sah += sah;
+        rec.wh += wh;
+        rec.inc += inc;
+      });
+
+      const opStats = Array.from(opSummaryMap.values())
+        .filter((o) => o.wh > 0)
+        .map((o) => ({
+          ...o,
+          effPct: (o.sah / o.wh) * 100
+        }));
+
+      // 2. Top 5 Highest Efficiency & Incentive
+      const highListEl = document.getElementById("top5-high-list");
+      if (highListEl) {
+        const top5High = [...opStats]
+          .sort((a, b) => b.effPct - a.effPct || b.inc - a.inc)
+          .slice(0, 5);
+
+        highListEl.innerHTML = top5High.length === 0
+          ? `<div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>`
+          : top5High.map((op, idx) => `
+              <div class="op-rank-row">
+                <div class="op-rank-left">
+                  <div class="op-rank-badge">${idx + 1}</div>
+                  <div style="min-width:0;">
+                    <div class="op-rank-name">${escapeHtml(op.name)}</div>
+                    <div class="op-rank-id">ID: ${escapeHtml(op.id)}</div>
+                  </div>
+                </div>
+                <div class="op-rank-right">
+                  <div class="op-eff-high">${op.effPct.toFixed(1)}%</div>
+                  <div class="op-inc-val">Inc: ${op.inc.toFixed(2)}</div>
+                </div>
+              </div>
+            `).join("");
+      }
+
+      // 3. Top 5 Lowest Efficiency Operators (Name, ID, Efficiency)
+      const lowListEl = document.getElementById("top5-low-list");
+      if (lowListEl) {
+        const top5Low = [...opStats]
+          .sort((a, b) => a.effPct - b.effPct)
+          .slice(0, 5);
+
+        lowListEl.innerHTML = top5Low.length === 0
+          ? `<div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>`
+          : top5Low.map((op, idx) => `
+              <div class="op-rank-row">
+                <div class="op-rank-left">
+                  <div class="op-rank-badge low-badge">${idx + 1}</div>
+                  <div style="min-width:0;">
+                    <div class="op-rank-name">${escapeHtml(op.name)}</div>
+                    <div class="op-rank-id">ID: ${escapeHtml(op.id)}</div>
+                  </div>
+                </div>
+                <div class="op-rank-right">
+                  <div class="op-eff-low">${op.effPct.toFixed(1)}%</div>
+                </div>
+              </div>
+            `).join("");
+      }
     }
 
     async function postToGoogleSheet(payload) {
@@ -2291,6 +2621,7 @@
       renderMonthlyReport();
       renderShareView();
       updateSummary();
+      renderEntryAnalytics();
     }
   </script>
 </body>
