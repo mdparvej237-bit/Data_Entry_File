@@ -140,7 +140,7 @@
 
     .tab-content {
       display: none;
-      padding: 10px 12px 16px;
+      padding: 8px 12px 14px;
       width: 100%;
     }
 
@@ -148,17 +148,17 @@
       display: block;
     }
 
-    /* ================= ENTRY FILE ANIMATED BRAND HEADER (ABOVE ALL) ================= */
+    /* ================= ENTRY FILE ANIMATED BRAND HEADER ================= */
     .entry-brand-banner {
       position: relative;
       z-index: 5;
-      margin-bottom: 8px;
-      padding: 8px 16px;
-      border-radius: 10px;
+      margin-bottom: 7px;
+      padding: 7px 16px;
+      border-radius: 9px;
       background: linear-gradient(120deg, #0f2942, #0f766e, #1d4ed8, #0f2942);
       background-size: 300% 300%;
       animation: jlBannerFlow 6s ease infinite;
-      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.2);
+      box-shadow: 0 3px 12px rgba(15, 41, 66, 0.18);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -173,9 +173,9 @@
     }
 
     .entry-animated-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       background: linear-gradient(90deg, #ffffff, #fef08a, #67e8f9, #ffffff);
       background-size: 220% auto;
       -webkit-background-clip: text;
@@ -194,15 +194,15 @@
       color: #ecfeff;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 3px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
     }
 
-    /* ================= ENTRY FILE 3-COLUMN LAYOUT ================= */
+    /* ================= ENTRY FILE TIGHTLY FITTED 3-COLUMN LAYOUT ================= */
     .entry-layout-wrapper {
       display: grid;
-      grid-template-columns: 245px minmax(680px, 1fr) 255px;
-      gap: 12px;
+      grid-template-columns: 235px minmax(660px, 1fr) 250px;
+      gap: 10px;
       align-items: stretch;
       width: 100%;
       position: relative;
@@ -218,32 +218,34 @@
     .side-analytics-col {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       height: 100%;
     }
 
     .analytics-card {
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 11px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border-radius: 9px;
+      padding: 9px 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
       flex: 1;
+      height: 100%;
     }
 
     .analytics-card.half-card {
       flex: 1;
+      height: auto;
     }
 
     .analytics-card-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #0f172a;
       border-bottom: 1.5px solid #e2e8f0;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -253,7 +255,7 @@
     .graph-style-search-wrap {
       display: flex;
       gap: 4px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .graph-style-search-input {
@@ -274,7 +276,7 @@
     }
 
     .graph-style-clear-btn {
-      padding: 4px 8px;
+      padding: 4px 7px;
       border: 1px solid #94a3b8;
       border-radius: 5px;
       background: #e2e8f0;
@@ -292,7 +294,7 @@
     .proc-graph-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       flex: 1;
       overflow-y: auto;
     }
@@ -300,8 +302,8 @@
     .proc-bar-item {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 7px 8px;
+      border-radius: 6px;
+      padding: 6px 8px;
     }
 
     .proc-bar-top {
@@ -310,12 +312,12 @@
       font-size: 12px;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
       gap: 4px;
     }
 
     .proc-bar-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #475569;
       font-weight: 600;
       margin-bottom: 4px;
@@ -323,7 +325,7 @@
 
     .proc-bar-track {
       width: 100%;
-      height: 11px;
+      height: 10px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -339,7 +341,7 @@
     .op-rank-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       flex: 1;
       justify-content: flex-start;
     }
@@ -347,12 +349,12 @@
     .op-rank-row {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 5px 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .op-rank-left {
@@ -363,12 +365,12 @@
     }
 
     .op-rank-badge {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 5px;
       background: #1e3a8a;
       color: #ffffff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -425,35 +427,39 @@
       margin: 0 auto;
       background-color: #ffffff;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 16px 16px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border-radius: 9px;
+      padding: 10px 14px 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .inner-frame {
+      border: 2px solid var(--inner-border);
+      border-radius: 7px;
+      padding: 9px 12px 12px;
+      background-color: var(--outer-frame);
+      flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
-    .inner-frame {
-      border: 2px solid var(--inner-border);
-      border-radius: 8px;
-      padding: 10px 14px 14px;
-      background-color: var(--outer-frame);
-    }
-
     .main-title {
       font-family: "Times New Roman", Times, serif;
-      font-size: 29px;
+      font-size: 27px;
       font-weight: bold;
       text-align: center;
       color: #0f172a;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .controls-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       padding: 0 2px;
       flex-wrap: wrap;
       gap: 8px;
@@ -466,12 +472,12 @@
     }
 
     .excel-btn {
-      width: 96px;
-      height: 29px;
+      width: 92px;
+      height: 28px;
       background-color: #ffffff;
       border: 1px solid #64748b;
       border-radius: 5px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #0f172a;
       cursor: pointer;
@@ -488,9 +494,9 @@
 
     .scheme-links {
       display: flex;
-      gap: 24px;
-      padding-right: 6px;
-      font-size: 13.5px;
+      gap: 20px;
+      padding-right: 4px;
+      font-size: 13px;
     }
 
     .scheme-link {
@@ -521,7 +527,7 @@
       display: flex;
       justify-content: space-between;
       padding: 4px 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: bold;
       font-style: italic;
       color: #0f172a;
@@ -533,13 +539,13 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: bold;
     }
 
     table.incentive-grid td {
       border: 1px solid #64748b;
-      height: 36px;
+      height: 35px;
       text-align: center;
       vertical-align: middle;
       padding: 2px 6px;
@@ -561,7 +567,7 @@
       border: none;
       background: transparent;
       text-align: center;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: bold;
       color: #0f172a;
       outline: none;
@@ -576,7 +582,7 @@
     .status-box {
       background-color: var(--status-warn-bg);
       color: var(--status-warn-txt);
-      font-size: 21px;
+      font-size: 20px;
       font-weight: bold;
       line-height: 1.35;
       text-align: center;
@@ -588,17 +594,17 @@
     .status-box.valid-id {
       background-color: var(--status-ok-bg);
       color: var(--status-ok-txt);
-      font-size: 19px;
+      font-size: 18.5px;
     }
 
     /* ================= DATE-WISE EFFICIENCY GRAPH SECTION ================= */
     .date-eff-graph-card {
-      margin-top: 12px;
+      margin-top: 10px;
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border-radius: 9px;
+      padding: 10px 14px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
       width: 100%;
     }
 
@@ -609,12 +615,12 @@
       flex-wrap: wrap;
       gap: 8px;
       border-bottom: 1.5px solid #e2e8f0;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
     }
 
     .date-eff-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: #0f172a;
     }
@@ -622,18 +628,18 @@
     .date-eff-chart-wrap {
       width: 100%;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 2px;
     }
 
     .date-eff-bars {
       display: flex;
       align-items: flex-end;
       gap: 10px;
-      min-height: 165px;
-      padding: 12px 8px 6px;
+      min-height: 150px;
+      padding: 10px 8px 6px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      border-radius: 7px;
     }
 
     .date-eff-col {
@@ -653,7 +659,7 @@
 
     .date-eff-track {
       width: 28px;
-      height: 110px;
+      height: 100px;
       background: #e2e8f0;
       border-radius: 5px 5px 0 0;
       display: flex;
@@ -723,7 +729,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .status-note {
@@ -1034,7 +1040,7 @@
         <div class="entry-banner-tag">Production Data Entry &amp; Incentive System</div>
       </div>
 
-      <div class="action-row" style="margin: 0 auto 8px;">
+      <div class="action-row" style="margin: 0 auto 7px;">
         <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</span>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button id="btn-export-csv" class="btn btn-export" type="button">Export All Row file (CSV)</button>
@@ -1257,7 +1263,7 @@
         </div>
         <div class="date-eff-chart-wrap">
           <div class="date-eff-bars" id="date-wise-efficiency-bars">
-            <div class="status-note" style="width:100%; text-align:center; padding: 24px 8px;">No date-wise efficiency data yet</div>
+            <div class="status-note" style="width:100%; text-align:center; padding: 20px 8px;">No date-wise efficiency data yet</div>
           </div>
         </div>
       </div>
@@ -1958,7 +1964,7 @@
       if (!barsContainer) return;
 
       if (!rowData.length) {
-        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 24px 8px;">No date-wise efficiency data yet</div>`;
+        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 20px 8px;">No date-wise efficiency data yet</div>`;
         if (summaryEl) summaryEl.textContent = "Formula: Total SAH / Total WH × 100";
         return;
       }
@@ -1988,7 +1994,7 @@
         }));
 
       if (!sortedDates.length) {
-        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 24px 8px;">No date-wise efficiency data yet</div>`;
+        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 20px 8px;">No date-wise efficiency data yet</div>`;
         return;
       }
 
