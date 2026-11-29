@@ -1,2297 +1,840 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JL Fashion's Limited - Production Data Entry & Incentive System</title>
-  <style>
-    :root {
-      --bg: #dce5ec;
-      --card: #f8fafc;
-      --ink: #0f172a;
-      --muted: #334155;
-      --border: #8da2b5;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --accent: #1e3a5f;
-      --danger: #991b1b;
-      --outer-frame: #d8e3ec;
-      --inner-border: #1e3a5f;
-      --cell-blue: #bae6fd;
-      --cell-amber: #fde68a;
-      --status-warn-bg: #7c2d12;
-      --status-warn-txt: #fef08a;
-      --status-ok-bg: #115e59;
-      --status-ok-txt: #ffffff;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: Calibri, "Segoe UI", Tahoma, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 4px;
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    .pin-gate-screen {
-      max-width: 460px;
-      margin: 65px auto;
-      padding: 26px 24px;
-      background: #f8fafc;
-      border: 2.5px solid #1e3a5f;
-      border-radius: 8px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-      text-align: center;
-    }
-
-    .pin-gate-screen input {
-      width: 200px;
-      padding: 10px;
-      font-size: 19px;
-      text-align: center;
-      letter-spacing: 5px;
-      border: 1.5px solid #8da2b5;
-      border-radius: 6px;
-      margin: 12px 0;
-    }
-
-    .app-shell {
-      max-width: 1420px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-      overflow: hidden;
-    }
-
-    .top-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      background: #13293d;
-      color: #ffffff;
-    }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: #bae6fd;
-    }
-
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .shortcut-pill {
-      background: #1e3a5f;
-      border: 1px solid #2b4c7e;
-      color: #f0f9ff;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-
-    .shortcut-pill strong {
-      color: #67e8f9;
-    }
-
-    .tab-bar {
-      display: flex;
-      flex-wrap: wrap;
-      background: #e2e8f0;
-      border-bottom: 2px solid var(--border);
-      padding: 6px 10px 0;
-      gap: 5px;
-    }
-
-    .tab-btn {
-      padding: 7px 14px;
-      border: 1px solid var(--border);
-      border-bottom: none;
-      border-radius: 6px 6px 0 0;
-      background: #cbd5e1;
-      color: #1e293b;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: #f8fafc;
-      color: var(--primary);
-      position: relative;
-      top: 2px;
-      padding-bottom: 9px;
-    }
-
-    .tab-content {
-      display: none;
-      padding: 8px;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    /* ================= ENTRY FILE ================= */
-    .outer-sheet {
-      max-width: 1020px;
-      margin: 0 auto;
-      background-color: var(--outer-frame);
-      border-right: 4px solid #0f766e;
-      border-bottom: 4px solid #0f766e;
-      padding: 10px 18px 16px 18px;
-      position: relative;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-    }
-
-    .outer-sheet::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 64px;
-      height: 10px;
-      background: #f8fafc;
-    }
-
-    .inner-frame {
-      border: 2.5px solid var(--inner-border);
-      padding: 10px 16px 14px 16px;
-      background-color: var(--outer-frame);
-    }
-
-    .main-title {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 32px;
-      font-weight: bold;
-      text-align: center;
-      color: #0f172a;
-      margin-bottom: 8px;
-    }
-
-    .controls-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 4px;
-      padding: 0 2px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .excel-btn {
-      width: 96px;
-      height: 28px;
-      background-color: #f8fafc;
-      border-top: 1px solid #ffffff;
-      border-left: 1px solid #ffffff;
-      border-right: 2px solid #475569;
-      border-bottom: 2px solid #475569;
-      font-size: 14px;
-      font-weight: 700;
-      color: #0f172a;
-      cursor: pointer;
-    }
-
-    .excel-btn:active {
-      border-top: 2px solid #475569;
-      border-left: 2px solid #475569;
-      border-right: 1px solid #ffffff;
-      border-bottom: 1px solid #ffffff;
-      transform: translate(1px, 1px);
-    }
-
-    .scheme-links {
-      display: flex;
-      gap: 36px;
-      padding-right: 10px;
-      font-size: 14px;
-    }
-
-    .scheme-link {
-      color: #0f766e;
-      text-decoration: underline;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .scheme-link.active-scheme {
-      font-weight: 700;
-      color: #115e59;
-      background: rgba(255, 255, 255, 0.75);
-      padding: 1px 6px;
-    }
-
-    .form-box {
-      border: 2px solid var(--inner-border);
-      background-color: var(--outer-frame);
-    }
-
-    .sub-header {
-      display: flex;
-      justify-content: space-between;
-      padding: 3px 8px;
-      font-size: 14px;
-      font-weight: bold;
-      font-style: italic;
-      color: #0f172a;
-      border-bottom: 1px solid #64748b;
-      background-color: var(--outer-frame);
-    }
-
-    table.incentive-grid {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 16px;
-      font-weight: bold;
-    }
-
-    table.incentive-grid td {
-      border: 1px solid #64748b;
-      height: 36px;
-      text-align: center;
-      vertical-align: middle;
-      padding: 2px 6px;
-      color: #0f172a;
-    }
-
-    .bg-blue {
-      background-color: var(--cell-blue);
-    }
-
-    .bg-amber {
-      background-color: var(--cell-amber);
-    }
-
-    .cell-input,
-    .cell-select {
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: transparent;
-      text-align: center;
-      font-size: 16px;
-      font-weight: bold;
-      color: #0f172a;
-      outline: none;
-    }
-
-    .cell-input:focus,
-    .cell-select:focus {
-      background-color: #ffffff;
-      box-shadow: inset 0 0 0 2px #0f766e;
-    }
-
-    .status-box {
-      background-color: var(--status-warn-bg);
-      color: var(--status-warn-txt);
-      font-size: 23px;
-      font-weight: bold;
-      line-height: 1.35;
-      text-align: center;
-      vertical-align: middle;
-      padding: 10px;
-      user-select: none;
-    }
-
-    .status-box.valid-id {
-      background-color: var(--status-ok-bg);
-      color: var(--status-ok-txt);
-      font-size: 19px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 5px;
-      padding: 7px 13px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .btn-save {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-save:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-export {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #0f172a;
-      border: 1px solid #94a3b8;
-    }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: var(--danger);
-      padding: 4px 10px;
-      font-size: 12px;
-      border: 1px solid #fca5a5;
-    }
-
-    .btn-sm {
-      padding: 4px 10px;
-      font-size: 12px;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .status-note {
-      font-size: 12.5px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .data-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-top: 8px;
-      max-height: 580px;
-    }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    table.data-table th,
-    table.data-table td {
-      border: 1px solid #cbd5e1;
-      padding: 6px 8px;
-      font-size: 13px;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    table.data-table th {
-      background: #1e3a5f;
-      color: #ffffff;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-
-    table.data-table tr:nth-child(even) td {
-      background: #f8fafc;
-    }
-
-    .inline-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-      align-items: center;
-    }
-
-    .inline-form input,
-    .inline-form select {
-      padding: 7px 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 5px;
-      font-size: 13px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #ccfbf1;
-      color: #115e59;
-    }
-
-    .admin-builder-box {
-      background: #f1f5f9;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .process-row-item {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      align-items: center;
-    }
-
-    .process-row-item input {
-      padding: 7px 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 5px;
-      font-size: 13px;
-    }
-
-    .style-group-card {
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      margin-bottom: 8px;
-      overflow: hidden;
-    }
-
-    .style-group-header {
-      background: #e2e8f0;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .style-group-header:hover {
-      background: #cbd5e1;
-    }
-
-    .style-group-body {
-      display: none;
-      padding: 10px;
-      background: #ffffff;
-    }
-
-    .style-group-body.open {
-      display: block;
-    }
-
-    .paste-box {
-      width: 100%;
-      min-height: 90px;
-      padding: 8px;
-      border: 1.5px dashed #0f766e;
-      border-radius: 6px;
-      background: #f0fdfa;
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-
-    table.monthly-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11.5px;
-    }
-
-    table.monthly-table th,
-    table.monthly-table td {
-      border: 1px solid #94a3b8;
-      padding: 5px 8px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    table.monthly-table thead th {
-      background: #1e3a5f;
-      color: #ffffff;
-      position: sticky;
-      top: 0;
-      z-index: 3;
-    }
-
-    table.monthly-table thead tr:nth-child(2) th {
-      top: 27px;
-      background: #0f766e;
-    }
-
-    .col-id {
-      min-width: 78px;
-      width: 78px;
-    }
-
-    .col-name {
-      min-width: 165px;
-      width: 165px;
-      padding-left: 10px !important;
-      padding-right: 10px !important;
-    }
-
-    .col-line {
-      min-width: 90px;
-      width: 90px;
-      padding-left: 10px !important;
-      padding-right: 10px !important;
-    }
-
-    .sticky-col-1 {
-      position: sticky;
-      left: 0;
-      background: #f1f5f9 !important;
-      z-index: 2;
-      font-weight: 700;
-    }
-
-    .sticky-col-2 {
-      position: sticky;
-      left: 78px;
-      background: #f1f5f9 !important;
-      z-index: 2;
-      font-weight: 700;
-      border-right: 2px solid #64748b !important;
-    }
-
-    .share-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .share-kpi-card {
-      background: #f1f5f9;
-      border: 1.5px solid #1e3a5f;
-      border-radius: 6px;
-      padding: 10px 12px;
-      text-align: center;
-    }
-
-    .share-kpi-label {
-      font-size: 12px;
-      color: #334155;
-      font-weight: 700;
-    }
-
-    .share-kpi-val {
-      font-size: 20px;
-      color: #0f172a;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JL Fashion's Limited — Production Data Entry & Incentive System</title>
+<style>
+  :root {
+    --navy: #0f2537;
+    --navy-light: #1b3b55;
+    --bg: #d9e2ec;
+    --card: #f0f4f8;
+    --blue-cell: #bce3fa;
+    --yellow-cell: #fce883;
+    --alert-brown: #8a2c0f;
+    --alert-green: #15803d;
+    --border: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg); color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* PIN Overlay */
+  #pinOverlay {
+    position: fixed; inset: 0; background: rgba(15, 37, 55, 0.94);
+    display: flex; align-items: center; justify-content: center; z-index: 9999;
+  }
+  .pin-box {
+    background: #fff; padding: 28px 32px; border-radius: 10px; width: 340px;
+    text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .pin-box h2 { color: var(--navy); margin-bottom: 6px; font-size: 20px; }
+  .pin-box p { font-size: 13px; color: #475569; margin-bottom: 16px; }
+  .pin-box input {
+    width: 100%; padding: 10px; font-size: 20px; text-align: center; letter-spacing: 6px;
+    border: 2px solid #94a3b8; border-radius: 6px; margin-bottom: 12px;
+  }
+  .pin-box button {
+    width: 100%; padding: 10px; background: var(--navy); color: #fff;
+    border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 15px;
+  }
+  .pin-err { color: #dc2626; font-size: 12px; margin-top: 8px; min-height: 16px; }
+
+  /* Top Header */
+  header {
+    background: var(--navy); color: #fff; padding: 8px 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: #cbd5e1; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .shortcut-pill {
+    background: var(--navy-light); border: 1px solid #335c7d; padding: 4px 10px;
+    border-radius: 4px; font-size: 11px; color: #e2e8f0;
+  }
+  .shortcut-pill b { color: #38bdf8; }
+  .lock-btn {
+    background: #f8fafc; color: var(--navy); border: none; padding: 5px 10px;
+    border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    background: #e2e8f0; padding: 6px 16px 0; border-bottom: 1px solid #94a3b8;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 6px 14px; border: 1px solid #94a3b8; border-bottom: none;
+    background: #cbd5e1; color: #1e293b; font-size: 12px; font-weight: 700;
+    border-radius: 5px 5px 0 0; cursor: pointer;
+  }
+  .tab-btn.active { background: #fff; color: #0284c7; border-top: 2px solid #0284c7; }
+  .status-strip {
+    background: #f1f5f9; padding: 5px 16px; border-bottom: 1px solid #cbd5e1;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 6px;
+  }
+  .top-actions button {
+    padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 4px; cursor: pointer; border: 1px solid #64748b;
+  }
+  .btn-export { background: var(--navy); color: #fff; }
+  .btn-sample { background: #fff; color: #0f172a; }
+
+  /* Main Container */
+  .page { display: none; padding: 10px 14px; flex: 1; }
+  .page.active { display: block; }
+
+  /* 3-Column Dashboard Grid (Matches Reference Image) */
+  .dashboard-3col {
+    display: grid;
+    grid-template-columns: 260px 1fr 270px;
+    gap: 12px;
+    align-items: stretch;
+  }
+  @media (max-width: 1150px) {
+    .dashboard-3col { grid-template-columns: 1fr; }
+  }
+
+  .side-col { display: flex; flex-direction: column; gap: 12px; }
+  .widget-card {
+    background: #edf2f7; border: 1.5px solid #64748b; border-radius: 4px;
+    padding: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .widget-title {
+    font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 8px;
+    border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;
+  }
+
+  /* Gauge & Charts */
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; }
+  .gauge-svg { width: 170px; height: 95px; }
+  .mini-line-svg { width: 100%; height: 65px; margin-top: 6px; background: #fff; border: 1px solid #cbd5e1; border-radius: 3px; }
+  .bar-chart-svg { width: 100%; height: 155px; background: #fff; border: 1px solid #cbd5e1; border-radius: 3px; padding: 4px; }
+
+  /* Center Sheet (Exact Original Styling) */
+  .center-sheet-wrap {
+    background: #dbe4ee; border: 2px solid #1e3a5f; padding: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .sheet-main-title {
+    text-align: center; font-family: Georgia, serif; font-size: 24px; font-weight: 700;
+    color: #0f172a; margin-bottom: 8px;
+  }
+  .sheet-top-controls {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+  }
+  .sheet-btns { display: flex; gap: 8px; }
+  .sheet-btn {
+    background: linear-gradient(#ffffff, #e2e8f0); border: 1px solid #475569;
+    padding: 4px 22px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .sheet-btn:active { transform: translateY(1px); }
+  .scheme-links { display: flex; gap: 16px; font-size: 12px; font-weight: 700; }
+  .scheme-links span { color: #0369a1; text-decoration: underline; cursor: pointer; }
+  .scheme-links span.active-scheme { color: #0f172a; background: #bae6fd; padding: 1px 6px; border-radius: 3px; }
+
+  .sheet-subbar {
+    display: flex; justify-content: space-between; font-style: italic; font-weight: 700;
+    font-size: 12px; padding: 3px 6px; background: #e2e8f0; border: 1px solid var(--border); border-bottom: none;
+  }
+
+  table.entry-grid {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+  }
+  table.entry-grid td {
+    border: 1px solid var(--border); height: 31px; padding: 2px 6px;
+    font-size: 12.5px; font-weight: 700; text-align: center; vertical-align: middle;
+  }
+  .bg-blue { background: var(--blue-cell); }
+  .bg-yellow { background: var(--yellow-cell); }
+  .entry-grid input, .entry-grid select {
+    width: 100%; height: 100%; border: none; background: transparent;
+    text-align: center; font-size: 12.5px; font-weight: 700; color: #0f172a; outline: none;
+  }
+  .entry-grid input:focus, .entry-grid select:focus {
+    background: #ffffff; box-shadow: inset 0 0 0 2px #0284c7;
+  }
+  .id-alert-box {
+    background: var(--alert-brown); color: #fff; font-size: 16px !important;
+    line-height: 1.35; transition: background 0.25s;
+  }
+  .id-alert-box.verified { background: var(--alert-green); }
+
+  /* Right Column Widgets */
+  .leader-list { display: flex; flex-direction: column; gap: 6px; }
+  .leader-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px;
+  }
+  .leader-left { display: flex; align-items: center; gap: 7px; }
+  .rank-badge {
+    width: 18px; height: 18px; background: #e2e8f0; border-radius: 3px;
+    font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-circle {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff;
+    font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .leader-name { font-size: 12px; font-weight: 700; color: #0f172a; }
+  .leader-sub { font-size: 10px; color: #64748b; }
+  .leader-val { font-size: 12px; font-weight: 700; color: #0f172a; }
+
+  .alert-feed {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 4px;
+    padding: 6px; max-height: 210px; overflow-y: auto; font-size: 11px;
+  }
+  .alert-row {
+    padding: 4px 5px; border-bottom: 1px solid #f1f5f9; color: #1e293b;
+  }
+  .alert-row:last-child { border-bottom: none; }
+
+  /* Secondary Tabs Tables */
+  .data-card { background: #fff; padding: 14px; border-radius: 6px; border: 1px solid #94a3b8; overflow-x: auto; }
+  table.list-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  table.list-table th, table.list-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
+  table.list-table th { background: var(--navy); color: #fff; }
+  .form-inline { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .form-inline input { padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 12px; }
+  .form-inline button { padding: 6px 14px; background: var(--navy); color: #fff; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; }
+
+  footer {
+    text-align: center; font-size: 11px; color: #334155; padding: 6px;
+    background: #cbd5e1; border-top: 1px solid #94a3b8;
+  }
+</style>
 </head>
 <body>
-  <div id="access-pin-gate" class="pin-gate-screen">
-    <h2 style="margin: 0 0 8px; color: #1e3a5f;">JL Fashion's Limited</h2>
-    <p class="status-note">Enter PIN to continue</p>
-    <input type="password" id="gate-pin-input" maxlength="8" placeholder="••••" autofocus onkeyup="if(event.key==='Enter') handlePinAccess()" />
-    <br />
-    <button type="button" class="btn btn-save" onclick="handlePinAccess()">Enter PIN</button>
-    <p id="gate-pin-error" style="color: #b91c1c; font-size: 12.5px; margin-top: 8px; display: none;">
-      Incorrect PIN.
-    </p>
-  </div>
 
-  <div id="main-app-shell" class="app-shell" style="display: none;">
-    <div class="top-header">
-      <div>
-        <div class="brand-title">JL Fashion's Limited — Production Data Entry &amp; Incentive System</div>
-        <div class="brand-sub" id="mode-subtitle">Created by Parvej</div>
-      </div>
-      <div class="header-right">
-        <div class="shortcut-pill" id="full-mode-shortcuts">
-          Save: <strong>Ctrl + Q</strong> &nbsp;|&nbsp; Next Box Down: <strong>Enter</strong>
+<!-- PIN Lock Screen -->
+<div id="pinOverlay">
+  <div class="pin-box">
+    <h2>JL Fashion's Limited</h2>
+    <p>Enter PIN (1234 = Full Control | 5678 = View Reports)</p>
+    <input type="password" id="pinInput" maxlength="4" placeholder="••••" autofocus>
+    <button onclick="unlockApp()">Unlock System</button>
+    <div class="pin-err" id="pinErr"></div>
+  </div>
+</div>
+
+<!-- Top Bar -->
+<header>
+  <div>
+    <div class="brand-title">JL Fashion's Limited — Production Data Entry & Incentive System</div>
+    <div class="brand-sub" id="modeLabel">Created by Parvej | Full Control Mode (Live Google Sheet)</div>
+  </div>
+  <div class="header-right">
+    <div class="shortcut-pill">Save: <b>Ctrl + Q</b> | Next Box Down: <b>Enter</b></div>
+    <button class="lock-btn" onclick="lockApp()">Lock / Switch PIN</button>
+  </div>
+</header>
+
+<!-- Navigation Tabs -->
+<div class="nav-bar">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('entryPage', this)">Entry File</button>
+    <button class="tab-btn" onclick="switchTab('rowPage', this)">Row file</button>
+    <button class="tab-btn admin-only" onclick="switchTab('adminPage', this)">Admin</button>
+    <button class="tab-btn admin-only" onclick="switchTab('operatorPage', this)">Operator Info</button>
+    <button class="tab-btn" onclick="switchTab('monthlyPage', this)">Monthly Report</button>
+    <button class="tab-btn" onclick="switchTab('sharePage', this)">Share View</button>
+  </div>
+</div>
+
+<div class="status-strip">
+  <div id="syncStatus">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</div>
+  <div class="top-actions">
+    <button class="btn-export" onclick="exportCSV()">Export All Row file (CSV)</button>
+    <button class="btn-sample admin-only" onclick="loadSampleData()">Load Sample Data</button>
+  </div>
+</div>
+
+<!-- PAGE 1: ENTRY FILE (3-COLUMN DASHBOARD) -->
+<div id="entryPage" class="page active">
+  <div class="dashboard-3col">
+
+    <!-- LEFT COLUMN: Efficiency Gauge & Bar Chart -->
+    <div class="side-col">
+      <div class="widget-card">
+        <div class="widget-title">Current Line Efficiency:</div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 200 110">
+            <path d="M 20 95 A 80 80 0 0 1 180 95" fill="none" stroke="#cbd5e1" stroke-width="18" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 20 95 A 80 80 0 0 1 155 40" fill="none" stroke="#4ade80" stroke-width="18" stroke-linecap="round"/>
+            <text id="gaugeText" x="100" y="82" text-anchor="middle" font-size="24" font-weight="bold" fill="#0f172a">0.0%</text>
+          </svg>
+          <div style="font-size:11px; color:#475569; margin-top:2px;">Live Line Efficiency Trend</div>
+          <svg class="mini-line-svg" viewBox="0 0 220 60">
+            <polyline id="trendPolyline" fill="none" stroke="#1e3a8a" stroke-width="2" points="10,45 45,38 80,42 115,28 150,32 185,18 210,15"/>
+          </svg>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="lockAppToGate()">Lock / Switch PIN</button>
+      </div>
+
+      <div class="widget-card" style="flex:1;">
+        <div class="widget-title">Daily Output by Linker Type</div>
+        <svg class="bar-chart-svg" viewBox="0 0 230 160" id="barChartSvg">
+          <line x1="35" y1="10" x2="35" y2="130" stroke="#94a3b8" stroke-width="1"/>
+          <line x1="35" y1="130" x2="220" y2="130" stroke="#94a3b8" stroke-width="1"/>
+          <text x="30" y="130" text-anchor="end" font-size="8" fill="#475569">0</text>
+          <text x="30" y="90" text-anchor="end" font-size="8" fill="#475569">250</text>
+          <text x="30" y="50" text-anchor="end" font-size="8" fill="#475569">500</text>
+          <text x="30" y="16" text-anchor="end" font-size="8" fill="#475569">750</text>
+
+          <rect id="bar1" x="48" y="80" width="26" height="50" fill="#1e40af"/>
+          <rect id="bar2" x="92" y="40" width="26" height="90" fill="#1d4ed8"/>
+          <rect id="bar3" x="136" y="75" width="26" height="55" fill="#2563eb"/>
+          <rect id="bar4" x="180" y="100" width="26" height="30" fill="#3b82f6"/>
+
+          <text x="61" y="143" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">Neck</text>
+          <text x="105" y="143" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">Interlock</text>
+          <text x="149" y="143" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">Side</text>
+          <text x="193" y="143" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">Piping</text>
+        </svg>
       </div>
     </div>
 
-    <div class="tab-bar" role="tablist" id="main-tab-bar">
-      <button class="tab-btn full-only-tab" data-tab="entry-file">Entry File</button>
-      <button class="tab-btn full-only-tab" data-tab="row-file">Row file</button>
-      <button class="tab-btn full-only-tab" data-tab="admin-tab">Admin</button>
-      <button class="tab-btn full-only-tab" data-tab="operator-tab">Operator Info</button>
-      <button class="tab-btn report-tab" data-tab="monthly-tab">Monthly Report</button>
-      <button class="tab-btn report-tab" data-tab="share-tab">Share View</button>
-    </div>
+    <!-- CENTER COLUMN: Exact Linkers Individual Incentive Sheet -->
+    <div class="center-sheet-wrap">
+      <div class="sheet-main-title">Linkers Individual Incentive</div>
 
-    <section id="entry-file" class="tab-content full-only-content">
-      <div class="action-row" style="max-width: 1020px; margin: 0 auto 6px;">
-        <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</span>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button id="btn-export-csv" class="btn btn-export" type="button">Export All Row file (CSV)</button>
-          <button id="btn-load-sample" class="btn btn-secondary" type="button">Load Sample Data</button>
+      <div class="sheet-top-controls">
+        <div class="sheet-btns">
+          <button class="sheet-btn admin-only" onclick="saveEntry()">Save</button>
+          <button class="sheet-btn" onclick="checkID()">Check</button>
+        </div>
+        <div class="scheme-links">
+          <span id="sch2" onclick="setScheme(2)">Scheeme 2</span>
+          <span id="sch1" class="active-scheme" onclick="setScheme(1)">Scheeme 1</span>
         </div>
       </div>
 
-      <div class="outer-sheet">
-        <div class="inner-frame">
-          <div class="main-title">Linkers Individual Incentive</div>
-
-          <div class="controls-row">
-            <div class="btn-group">
-              <button id="btn-save" class="excel-btn" type="button">Save</button>
-              <button id="btn-check" class="excel-btn" type="button">Check</button>
-            </div>
-            <div class="scheme-links">
-              <span id="link-scheme-2" class="scheme-link" onclick="setScheme('Scheeme 2')">Scheeme 2</span>
-              <span id="link-scheme-1" class="scheme-link active-scheme" onclick="setScheme('Scheeme 1')">Scheeme 1</span>
-            </div>
-          </div>
-
-          <div class="form-box">
-            <div class="sub-header">
-              <span>JL Fashion's Limited</span>
-              <span>Industrial Engeneering</span>
-            </div>
-
-            <table class="incentive-grid" id="entry-grid">
-              <colgroup>
-                <col style="width: 17%;">
-                <col style="width: 18%;">
-                <col style="width: 13%;">
-                <col style="width: 12%;">
-                <col style="width: 18%;">
-                <col style="width: 22%;">
-              </colgroup>
-              <tbody>
-                <tr>
-                  <td class="bg-blue">Date</td>
-                  <td class="bg-blue">
-                    <input id="entry-date" class="cell-input nav-field" data-row="0" data-col="0" type="date" />
-                  </td>
-                  <td class="bg-amber">Line</td>
-                  <td class="bg-amber">WH</td>
-                  <td class="bg-amber">Job Type</td>
-                  <td class="bg-amber">
-                    <input id="entry-jobtype" class="cell-input nav-field" data-row="0" data-col="1" type="text" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Style</td>
-                  <td class="bg-blue">
-                    <input id="entry-style" class="cell-input nav-field" data-row="1" data-col="0" list="style-datalist" type="text" />
-                  </td>
-                  <td class="bg-amber">
-                    <input id="entry-line" class="cell-input nav-field" data-row="1" data-col="1" type="text" />
-                  </td>
-                  <td class="bg-amber">
-                    <input id="entry-wh-top" class="cell-input nav-field" data-row="1" data-col="2" type="number" step="any" value="0" readonly title="Total WH entered on selected date" />
-                  </td>
-                  <td class="bg-amber">Dep</td>
-                  <td class="bg-amber">
-                    <input id="entry-dep" class="cell-input nav-field" data-row="1" data-col="3" type="text" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">ID</td>
-                  <td class="bg-blue">
-                    <input id="entry-id" class="cell-input nav-field" data-row="2" data-col="0" type="text" autofocus />
-                  </td>
-                  <td class="bg-amber">Name</td>
-                  <td class="bg-amber" colspan="2">
-                    <input id="entry-name" class="cell-input nav-field" data-row="2" data-col="1" type="text" />
-                  </td>
-                  <td class="bg-amber">SAH</td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Operation</td>
-                  <td class="bg-blue" colspan="4">
-                    <select id="entry-operation" class="cell-select nav-field" data-row="3" data-col="0">
-                      <option value="">-- Select Process --</option>
-                    </select>
-                  </td>
-                  <td class="bg-amber">
-                    <input id="entry-sah" class="cell-input nav-field" data-row="3" data-col="1" type="number" step="0.001" value="0" title="SAH = Production * SMV / 60" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Output</td>
-                  <td class="bg-blue">
-                    <input id="entry-output" class="cell-input nav-field" data-row="4" data-col="0" type="number" step="any" />
-                  </td>
-                  <td class="bg-amber">Smv</td>
-                  <td class="bg-amber">
-                    <input id="entry-smv" class="cell-input nav-field" data-row="4" data-col="1" type="number" step="any" value="0" />
-                  </td>
-                  <td class="bg-amber">Extra Pcs</td>
-                  <td class="bg-amber">
-                    <input id="entry-extra" class="cell-input nav-field" data-row="4" data-col="2" type="number" step="any" value="0" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">Clock Hour</td>
-                  <td class="bg-blue">
-                    <input id="entry-clock" class="cell-input nav-field" data-row="5" data-col="0" type="number" step="any" placeholder="Enter Clock Hour" />
-                  </td>
-                  <td class="bg-amber">TGT/Hour</td>
-                  <td class="bg-amber">
-                    <input id="entry-tgt-hr" class="cell-input nav-field" data-row="5" data-col="1" type="number" step="any" value="0" />
-                  </td>
-                  <td class="bg-amber">Eff.%</td>
-                  <td class="bg-amber">
-                    <input id="entry-eff" class="cell-input nav-field" data-row="5" data-col="2" type="text" value="0.0%" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td class="bg-blue">WH</td>
-                  <td class="bg-blue">
-                    <input id="entry-wh" class="cell-input nav-field" data-row="6" data-col="0" type="text" readonly placeholder="" title="Balance WH (Clock Hour - Top WH)" />
-                  </td>
-                  <td class="bg-amber">Total TGT</td>
-                  <td class="bg-amber">
-                    <input id="entry-total-tgt" class="cell-input nav-field" data-row="6" data-col="1" type="number" step="any" value="0" />
-                  </td>
-                  <td class="bg-amber">Amount</td>
-                  <td class="bg-amber">
-                    <input id="entry-amount" class="cell-input nav-field" data-row="6" data-col="2" type="number" step="any" value="0.00" />
-                  </td>
-                </tr>
-
-                <tr>
-                  <td colspan="2" rowspan="4" id="id-status-box" class="status-box">
-                    Please Check This ID<br>Properly
-                  </td>
-                  <td class="bg-blue" colspan="3">No. of Style</td>
-                  <td class="bg-blue" id="sum-styles">0</td>
-                </tr>
-                <tr>
-                  <td class="bg-blue" colspan="3">No. of Today Entered Data</td>
-                  <td class="bg-blue" id="sum-count">0</td>
-                </tr>
-                <tr>
-                  <td class="bg-blue" colspan="3">Today Total Entered Data</td>
-                  <td class="bg-blue" id="sum-output">0</td>
-                </tr>
-                <tr>
-                  <td class="bg-blue" colspan="3">Total Amount</td>
-                  <td class="bg-blue" id="sum-amount">0.00</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <datalist id="style-datalist"></datalist>
-    </section>
-
-    <section id="row-file" class="tab-content full-only-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Row file</span>
-          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Google Sheet Live Sync | Exact SMV</span>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
-          <input type="date" id="row-filter-date" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
-          <button id="btn-download-date-csv" class="btn btn-save" type="button">Download Selected Date</button>
-          <button id="btn-export-csv-2" class="btn btn-export" type="button">Download All (CSV)</button>
-        </div>
+      <div class="sheet-subbar">
+        <span>JL Fashion's Limited</span>
+        <span>Industrial Engeneering</span>
       </div>
 
-      <div class="data-table-wrap">
-        <table class="data-table" id="row-table">
-          <thead>
-            <tr>
-              <th>Row</th>
-              <th>Date</th>
-              <th>ID No.</th>
-              <th>Name</th>
-              <th>Dep:</th>
-              <th>Job Type</th>
-              <th>Line</th>
-              <th>Style</th>
-              <th>Operation</th>
-              <th>SMV</th>
-              <th>Output</th>
-              <th>WH</th>
-              <th>TGT</th>
-              <th>Extra</th>
-              <th>SAH</th>
-              <th>Eff.%</th>
-              <th>Incentive</th>
-              <th>Delete</th>
-            </tr>
-          </thead>
-          <tbody id="row-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="admin-tab" class="tab-content full-only-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-          <span class="status-note" style="margin-left: 8px;">SMV is never rounded; syncs to Google Sheet in &lt; 1 second</span>
-        </div>
-      </div>
-
-      <div class="admin-builder-box">
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
-          <label style="font-weight: 700; font-size: 14px;">Style No:</label>
-          <input id="admin-bulk-style" type="text" placeholder="Enter Style (e.g. 1895)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 220px;" />
-          <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
-          <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
-        </div>
-
-        <div id="dynamic-process-rows">
-          <div class="process-row-item">
-            <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-            <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
-          </div>
-        </div>
-      </div>
-
-      <div class="action-row">
-        <input id="admin-search-style" type="text" placeholder="Search Style or Process to view/edit..." style="padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 5px; width: 320px;" />
-        <span class="status-note">Click any Style below to change Process name or SMV</span>
-      </div>
-
-      <div id="admin-style-groups"></div>
-    </section>
-
-    <section id="operator-tab" class="tab-content full-only-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Operator Info</span>
-          <span class="status-note" style="margin-left: 8px;">Copy columns from Excel (ID, Name, Dept, Line, JobType) and paste below</span>
-        </div>
-      </div>
-
-      <div class="admin-builder-box">
-        <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">
-          Bulk Paste from Excel (Columns order: <span style="color:#0f766e;">ID &nbsp;|&nbsp; Operator Name &nbsp;|&nbsp; Dept &nbsp;|&nbsp; Line &nbsp;|&nbsp; JobType</span>):
-        </div>
-        <textarea id="excel-paste-area" class="paste-box" placeholder="Select 5 columns in Excel (ID, Name, Dept, Line, JobType), press Ctrl+C, click here and press Ctrl+V..."></textarea>
-        <button type="button" id="btn-import-excel-paste" class="btn btn-save">Import Pasted Excel Data</button>
-      </div>
-
-      <form class="inline-form" id="op-add-form">
-        <input id="op-id" type="text" placeholder="ID No." required />
-        <input id="op-name" type="text" placeholder="Operator Name" required />
-        <input id="op-dep" type="text" placeholder="Dept" />
-        <input id="op-line" type="text" placeholder="Line" required />
-        <input id="op-jobtype" type="text" placeholder="JobType" required />
-        <button type="submit" class="btn btn-save">Add / Update Single Operator</button>
-      </form>
-
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>SL</th>
-              <th>ID No.</th>
-              <th>Operator Name</th>
-              <th>Dept</th>
-              <th>Line</th>
-              <th>JobType</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="op-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="monthly-tab" class="tab-content report-tab-content">
-      <div class="action-row">
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-          <span class="badge">Monthly Report</span>
-          <label style="font-weight: 700; font-size: 13px;">Select Month:</label>
-          <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
-          <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
-        </div>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
-        </div>
-      </div>
-
-      <div class="data-table-wrap" style="max-height: 600px;">
-        <table class="monthly-table" id="monthly-summary-table">
-          <thead id="monthly-thead"></thead>
-          <tbody id="monthly-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="share-tab" class="tab-content report-tab-content">
-      <div class="action-row">
-        <div>
-          <span class="badge">Share View</span>
-          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej | Live Google Sheet View</span>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <label style="font-weight: 700; font-size: 13px;">Month:</label>
-          <input type="month" id="share-month-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
-          <input type="date" id="share-date-picker" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
-          <input type="text" id="share-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 200px;" />
-          <button type="button" class="btn btn-save" id="btn-share-download-date">Download Date Report</button>
-          <button type="button" class="btn btn-export" id="btn-share-download-all">Download Month Report</button>
-        </div>
-      </div>
-
-      <div class="share-kpi-grid">
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date Output</div>
-          <div class="share-kpi-val" id="share-kpi-output">0</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date WH</div>
-          <div class="share-kpi-val" id="share-kpi-wh">0</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date SAH</div>
-          <div class="share-kpi-val" id="share-kpi-sah">0.000</div>
-        </div>
-        <div class="share-kpi-card">
-          <div class="share-kpi-label">Selected Date Incentive</div>
-          <div class="share-kpi-val" id="share-kpi-inc">0.00</div>
-        </div>
-      </div>
-
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>SL</th>
-              <th>Month</th>
-              <th>ID No.</th>
-              <th class="col-name">Name</th>
-              <th class="col-line">Line</th>
-              <th>Jobtype</th>
-              <th>Total SAH</th>
-              <th>Total WH</th>
-              <th>Month Eff.%</th>
-              <th>Month Incentive</th>
-            </tr>
-          </thead>
-          <tbody id="share-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwR8DvmMXlTE9ul8gxQgzrCSCzZg815afAzPmRrreRGhEIfNZ48TbFDOjvsVsXXi5c/exec";
-    const FULL_CONTROL_PIN = "1234";
-    const REPORT_ONLY_PIN = "5678";
-
-    const INITIAL_SAMPLE_ADMIN = [
-      { style: "1895", process: "Interlock", smv: 0.35 },
-      { style: "1895", process: "Linking", smv: 0.45 }
-    ];
-
-    const INITIAL_SAMPLE_OP = [
-      { id: "113991", name: "Parvej", dep: "Sewing", line: "A-00", jobtype: "Interlock" }
-    ];
-
-    let rowData = [];
-    let adminData = [];
-    let opData = [];
-    let sheetOperations = [];
-    let currentScheme = "Scheeme 1";
-    let activeExpandedStyle = null;
-    let accessMode = null;
-    let isSyncing = false;
-    let lastSheetSignature = "";
-
-    const todayISO = new Date().toISOString().slice(0, 10);
-    document.getElementById("entry-date").value = todayISO;
-    document.getElementById("row-filter-date").value = "";
-    document.getElementById("share-date-picker").value = todayISO;
-    document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
-    document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
-
-    function getAdminSmvExact(styleVal, processVal) {
-      const st = String(styleVal || "").trim();
-      const pr = String(processVal || "").trim();
-      const match = adminData.find(
-        (d) => String(d.style).trim() === st && String(d.process).trim() === pr
-      );
-      if (match && match.smv !== "" && !isNaN(parseFloat(match.smv))) {
-        return parseFloat(match.smv);
-      }
-      return null;
-    }
-
-    window.handlePinAccess = function () {
-      const entered = document.getElementById("gate-pin-input").value.trim();
-      const errEl = document.getElementById("gate-pin-error");
-
-      if (entered === FULL_CONTROL_PIN) {
-        accessMode = "full";
-        errEl.style.display = "none";
-        document.getElementById("gate-pin-input").value = "";
-        applyAccessModeLayout("entry-file");
-        loadFromGoogleSheet(true);
-      } else if (entered === REPORT_ONLY_PIN) {
-        accessMode = "report_only";
-        errEl.style.display = "none";
-        document.getElementById("gate-pin-input").value = "";
-        applyAccessModeLayout("share-tab");
-        loadFromGoogleSheet(true);
-      } else {
-        errEl.style.display = "block";
-      }
-    };
-
-    window.lockAppToGate = function () {
-      accessMode = null;
-      document.getElementById("main-app-shell").style.display = "none";
-      document.getElementById("access-pin-gate").style.display = "block";
-      document.getElementById("gate-pin-input").focus();
-    };
-
-    function applyAccessModeLayout(defaultTabId) {
-      document.getElementById("access-pin-gate").style.display = "none";
-      document.getElementById("main-app-shell").style.display = "block";
-
-      const isFull = accessMode === "full";
-      document.querySelectorAll(".full-only-tab").forEach((el) => {
-        el.style.display = isFull ? "" : "none";
-      });
-      document.getElementById("full-mode-shortcuts").style.display = isFull ? "" : "none";
-      document.getElementById("mode-subtitle").textContent = isFull
-        ? "Created by Parvej | Full Control Mode (Live Google Sheet)"
-        : "Created by Parvej | Monthly Report & Share View Only (Live Google Sheet)";
-
-      activateTab(defaultTabId);
-      syncLiveUI();
-    }
-
-    function activateTab(tabId) {
-      if (accessMode === "report_only" && tabId !== "monthly-tab" && tabId !== "share-tab") {
-        tabId = "share-tab";
-      }
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tabId);
-      });
-      document.querySelectorAll(".tab-content").forEach((c) => {
-        c.classList.toggle("active", c.id === tabId);
-      });
-
-      if (tabId === "monthly-tab") renderMonthlyReport();
-      if (tabId === "share-tab") renderShareView();
-    }
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activateTab(btn.dataset.tab);
-        loadFromGoogleSheet(false);
-      });
-    });
-
-    function setScheme(scheme) {
-      currentScheme = scheme;
-      document.getElementById("link-scheme-1").classList.toggle("active-scheme", scheme === "Scheeme 1");
-      document.getElementById("link-scheme-2").classList.toggle("active-scheme", scheme === "Scheeme 2");
-      recalculateEntry();
-      flashStatus(`Switched to ${scheme}`);
-    }
-
-    document.querySelectorAll(".nav-field").forEach((el) => {
-      el.addEventListener("keydown", (e) => {
-        const r = parseInt(el.dataset.row, 10);
-        const c = parseInt(el.dataset.col, 10);
-        let nextR = r;
-        let nextC = c;
-
-        if (e.key === "Enter") {
-          e.preventDefault();
-          nextR = r + 1;
-          let target = document.querySelector(`.nav-field[data-row="${nextR}"][data-col="${nextC}"]`) ||
-                       document.querySelector(`.nav-field[data-row="${nextR}"][data-col="0"]`);
-          if (target) {
-            target.focus();
-            if (target.select) target.select();
-          }
-          return;
-        }
-
-        if (el.tagName === "SELECT" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
-          return;
-        }
-
-        if (e.key === "ArrowUp") nextR = r - 1;
-        else if (e.key === "ArrowDown") nextR = r + 1;
-        else if (e.key === "ArrowLeft") nextC = c - 1;
-        else if (e.key === "ArrowRight") nextC = c + 1;
-        else return;
-
-        const target = document.querySelector(`.nav-field[data-row="${nextR}"][data-col="${nextC}"]`);
-        if (target) {
-          e.preventDefault();
-          target.focus();
-          if (target.select) target.select();
-        }
-      });
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (accessMode !== "full") return;
-      if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "q") {
-        e.preventDefault();
-        e.stopPropagation();
-        saveEntry();
-      }
-    }, true);
-
-    const idInput = document.getElementById("entry-id");
-    idInput.addEventListener("input", applyOperatorLookup);
-    idInput.addEventListener("change", applyOperatorLookup);
-    document.getElementById("btn-check").addEventListener("click", applyOperatorLookup);
-
-    function applyOperatorLookup() {
-      const idVal = idInput.value.trim();
-      const statusBox = document.getElementById("id-status-box");
-      if (!idVal) {
-        statusBox.className = "status-box";
-        statusBox.innerHTML = "Please Check This ID<br>Properly";
-        return;
-      }
-      const found = opData.find((item) => String(item.id).trim() === idVal);
-      if (found) {
-        document.getElementById("entry-name").value = found.name || "";
-        document.getElementById("entry-line").value = found.line || "";
-        document.getElementById("entry-dep").value = found.dep || "";
-        document.getElementById("entry-jobtype").value = found.jobtype || "";
-        statusBox.className = "status-box valid-id";
-        statusBox.innerHTML = `ID Verified: ${escapeHtml(found.id)}<br>${escapeHtml(found.name)}`;
-      } else {
-        document.getElementById("entry-name").value = "";
-        statusBox.className = "status-box";
-        statusBox.innerHTML = "Please Check This ID<br>Properly";
-      }
-    }
-
-    function updateTopEnteredWH() {
-      const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
-      const totalEnteredHours = rowData
-        .filter((r) => normalizeDateISO(r.date) === selectedDateISO)
-        .reduce((sum, r) => sum + (parseFloat(r.wh) || 0), 0);
-
-      document.getElementById("entry-wh-top").value = totalEnteredHours;
-      updateBalanceBottomWH();
-    }
-
-    function updateBalanceBottomWH() {
-      const topWH = parseFloat(document.getElementById("entry-wh-top").value) || 0;
-      const clockRaw = document.getElementById("entry-clock").value.trim();
-      const bottomWHEl = document.getElementById("entry-wh");
-
-      if (clockRaw === "") {
-        bottomWHEl.value = "";
-        return;
-      }
-
-      const clockHour = parseFloat(clockRaw) || 0;
-      if (clockHour > topWH) {
-        const diff = clockHour - topWH;
-        bottomWHEl.value = Number.isInteger(diff) ? diff : Number(diff.toFixed(2));
-      } else {
-        bottomWHEl.value = "";
-      }
-    }
-
-    document.getElementById("entry-date").addEventListener("change", () => {
-      updateTopEnteredWH();
-      recalculateEntry();
-    });
-
-    document.getElementById("entry-clock").addEventListener("input", () => {
-      updateBalanceBottomWH();
-      recalculateEntry();
-    });
-
-    const styleInput = document.getElementById("entry-style");
-    const opSelect = document.getElementById("entry-operation");
-
-    function refreshStyleDatalist() {
-      const dl = document.getElementById("style-datalist");
-      const uniqueStyles = [...new Set(adminData.map((d) => String(d.style).trim()).filter(Boolean))];
-      dl.innerHTML = uniqueStyles.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
-    }
-
-    function populateOperationsForStyle(styleVal, preserveSelection = true) {
-      const cleanStyle = String(styleVal).trim();
-      const prevSelected = preserveSelection ? opSelect.value : "";
-      const matches = adminData.filter((d) => String(d.style).trim() === cleanStyle);
-      const styleProcs = matches.map((m) => String(m.process).trim()).filter(Boolean);
-      const uniqueProcs = [...new Set(styleProcs.length > 0 ? styleProcs : sheetOperations)];
-
-      opSelect.innerHTML = `<option value="">-- Select Process --</option>` +
-        uniqueProcs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
-
-      if (prevSelected && uniqueProcs.includes(prevSelected)) {
-        opSelect.value = prevSelected;
-        applySmvFromAdmin();
-      } else if (uniqueProcs.length === 1) {
-        opSelect.value = uniqueProcs[0];
-        applySmvFromAdmin();
-      } else {
-        document.getElementById("entry-smv").value = 0;
-      }
-      recalculateEntry();
-    }
-
-    function applySmvFromAdmin() {
-      const cleanStyle = styleInput.value.trim();
-      const cleanProc = opSelect.value.trim();
-      if (!cleanStyle || !cleanProc) return;
-      const exactSmv = getAdminSmvExact(cleanStyle, cleanProc);
-      if (exactSmv !== null) {
-        document.getElementById("entry-smv").value = exactSmv;
-      }
-      recalculateEntry();
-    }
-
-    styleInput.addEventListener("input", () => populateOperationsForStyle(styleInput.value, false));
-    styleInput.addEventListener("change", () => populateOperationsForStyle(styleInput.value, false));
-    opSelect.addEventListener("change", applySmvFromAdmin);
-
-    document.getElementById("entry-output").addEventListener("input", recalculateEntry);
-    document.getElementById("entry-smv").addEventListener("input", recalculateEntry);
-
-    function recalculateEntry() {
-      const production = parseFloat(document.getElementById("entry-output").value) || 0;
-      const adminExact = getAdminSmvExact(styleInput.value, opSelect.value);
-      const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
-      const smv = adminExact !== null ? adminExact : (isNaN(smvInputVal) ? 0 : smvInputVal);
-      if (adminExact !== null && String(document.getElementById("entry-smv").value) !== String(adminExact)) {
-        document.getElementById("entry-smv").value = adminExact;
-      }
-
-      const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
-
-      const sah = (production > 0 && smv > 0) ? Number(((production * smv) / 60).toFixed(4)) : 0;
-      const effDecimal = clockHour > 0 ? (sah / clockHour) : 0;
-      const effPct = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
-
-      const targetSah70 = clockHour * 0.70;
-      const extraSah = clockHour > 0 ? Math.max(0, sah - targetSah70) : 0;
-      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
-
-      const tgtPerHour70 = smv > 0 ? Number(((60 / smv) * 0.70).toFixed(2)) : 0;
-      const totalTarget70 = (smv > 0 && clockHour > 0) ? Number((tgtPerHour70 * clockHour).toFixed(2)) : 0;
-      const extraPcs = Math.max(0, Number((production - totalTarget70).toFixed(2)));
-
-      document.getElementById("entry-tgt-hr").value = tgtPerHour70;
-      document.getElementById("entry-total-tgt").value = totalTarget70;
-      document.getElementById("entry-extra").value = extraPcs;
-      document.getElementById("entry-sah").value = sah;
-      document.getElementById("entry-eff").value = effPct;
-      document.getElementById("entry-amount").value = incentive.toFixed(2);
-    }
-
-    async function postToGoogleSheet(payload) {
-      if (!SHEET_WEBAPP_URL) return;
-      try {
-        await fetch(SHEET_WEBAPP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {}
-    }
-
-    async function saveEntry() {
-      recalculateEntry();
-      const id = idInput.value.trim();
-      if (!id) {
-        flashStatus("ID is empty — nothing saved", true);
-        idInput.focus();
-        return;
-      }
-
-      const operation = opSelect.value.trim();
-      if (!operation) {
-        flashStatus("Select an Operation first", true);
-        opSelect.focus();
-        return;
-      }
-
-      const dateVal = document.getElementById("entry-date").value.trim();
-      const name = document.getElementById("entry-name").value.trim();
-      const dep = document.getElementById("entry-dep").value.trim();
-      const jobtype = document.getElementById("entry-jobtype").value.trim();
-      const line = document.getElementById("entry-line").value.trim();
-      const style = styleInput.value.trim();
-
-      const adminExact = getAdminSmvExact(style, operation);
-      const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
-      const smv = adminExact !== null ? adminExact : (isNaN(smvInputVal) ? 0 : smvInputVal);
-
-      const output = parseFloat(document.getElementById("entry-output").value) || 0;
-      const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
-      const wh = clockHour;
-      const tgt = parseFloat(document.getElementById("entry-total-tgt").value) || 0;
-
-      const sah = (output > 0 && smv > 0) ? Number(((output * smv) / 60).toFixed(4)) : 0;
-      const effDecimal = clockHour > 0 ? (sah / clockHour) : 0;
-      const effText = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
-      const extraSah = clockHour > 0 ? Math.max(0, sah - (clockHour * 0.70)) : 0;
-      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
-      const extra = Math.max(0, Number((output - tgt).toFixed(2)));
-
-      if (style && operation && !isNaN(smvInputVal) && smvInputVal > 0 && adminExact === null) {
-        const idx = adminData.findIndex(
-          (d) => String(d.style).trim() === style && String(d.process).trim() === operation
-        );
-        if (idx >= 0) {
-          adminData[idx].smv = smvInputVal;
-          postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-        }
-      }
-
-      const newRow = {
-        date: dateVal,
-        id,
-        name,
-        dep,
-        jobtype,
-        line,
-        style,
-        operation,
-        smv,
-        output,
-        wh,
-        tgt,
-        extra,
-        sah,
-        eff: effText,
-        incentive
-      };
-
-      rowData.push(newRow);
-      syncLiveUI();
-
-      idInput.value = "";
-      document.getElementById("entry-output").value = "";
-      document.getElementById("entry-clock").value = "";
-      document.getElementById("entry-wh").value = "";
-      document.getElementById("entry-extra").value = "0";
-      document.getElementById("entry-amount").value = "0.00";
-      document.getElementById("entry-sah").value = "0";
-      document.getElementById("entry-eff").value = "0.0%";
-      document.getElementById("id-status-box").className = "status-box";
-      document.getElementById("id-status-box").innerHTML = "Saved to Google Sheet!";
-      idInput.focus();
-      flashStatus(`Saved ID ${id} to Google Sheet — Incentive: ${incentive.toFixed(2)}`);
-
-      await postToGoogleSheet({ action: "saveRow", row: newRow });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    }
-
-    function normalizeSheetRow(rawObj) {
-      const dateRaw = rawObj.date !== undefined ? rawObj.date : "";
-      const idRaw = rawObj.id !== undefined ? rawObj.id : (rawObj.idno !== undefined ? rawObj.idno : "");
-      const nameRaw = rawObj.name !== undefined ? rawObj.name : "";
-      const depRaw = rawObj.dep !== undefined ? rawObj.dep : "";
-      const jobtypeRaw = rawObj.jobtype !== undefined ? rawObj.jobtype : "";
-      const lineRaw = rawObj.line !== undefined ? rawObj.line : "";
-      const styleRaw = rawObj.style !== undefined ? rawObj.style : "";
-      const operationRaw = rawObj.operation !== undefined ? rawObj.operation : "";
-      const smvRaw = rawObj.smv !== undefined ? rawObj.smv : 0;
-      const outputRaw = rawObj.output !== undefined ? rawObj.output : 0;
-      const whRaw = rawObj.wh !== undefined ? rawObj.wh : 0;
-      const tgtRaw = rawObj.tgt !== undefined ? rawObj.tgt : 0;
-      const extraRaw = rawObj.extra !== undefined ? rawObj.extra : 0;
-      const sahRaw = rawObj.sah !== undefined ? rawObj.sah : 0;
-      const effRaw = rawObj.eff !== undefined ? rawObj.eff : "0.0%";
-      const incRaw = rawObj.incentive !== undefined ? rawObj.incentive : 0;
-
-      return {
-        date: normalizeDateISO(dateRaw),
-        id: String(idRaw || "").trim(),
-        name: String(nameRaw || "").trim(),
-        dep: String(depRaw || "").trim(),
-        jobtype: String(jobtypeRaw || "").trim(),
-        line: String(lineRaw || "").trim(),
-        style: String(styleRaw || "").trim(),
-        operation: String(operationRaw || "").trim(),
-        smv: parseFloat(smvRaw) || 0,
-        output: parseFloat(outputRaw) || 0,
-        wh: parseFloat(whRaw) || 0,
-        tgt: parseFloat(tgtRaw) || 0,
-        extra: parseFloat(extraRaw) || 0,
-        sah: parseFloat(sahRaw) || 0,
-        eff: String(effRaw || "0.0%").trim(),
-        incentive: parseFloat(incRaw) || 0
-      };
-    }
-
-    async function loadFromGoogleSheet(forceRefresh = false) {
-      if (!SHEET_WEBAPP_URL || isSyncing) return;
-      isSyncing = true;
-      try {
-        const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now(), { cache: "no-store" });
-        const data = await res.json();
-        if (!data || typeof data !== "object") return;
-
-        const sig = JSON.stringify({
-          r: data.rows || [],
-          a: data.admin || [],
-          o: data.operators || []
-        });
-
-        if (!forceRefresh && sig === lastSheetSignature) {
-          return;
-        }
-        lastSheetSignature = sig;
-
-        if (Array.isArray(data.operations)) {
-          sheetOperations = data.operations.map((op) => String(op || "").trim()).filter(Boolean);
-        }
-
-        if (Array.isArray(data.admin)) {
-          adminData = data.admin
-            .map((d) => ({
-              style: String(d.style || "").trim(),
-              process: String(d.process || "").trim(),
-              smv: parseFloat(d.smv) || 0
-            }))
-            .filter((d) => d.style && d.process);
-        }
-
-        if (Array.isArray(data.operators)) {
-          opData = data.operators
-            .map((o) => ({
-              id: String(o.id || "").trim(),
-              name: String(o.name || "").trim(),
-              dep: String(o.dep || "").trim(),
-              line: String(o.line || "").trim(),
-              jobtype: String(o.jobtype || "").trim()
-            }))
-            .filter((o) => o.id);
-        }
-
-        if (Array.isArray(data.rows)) {
-          rowData = data.rows
-            .map(normalizeSheetRow)
-            .filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
-          if (sheetOperations.length === 0) {
-            sheetOperations = [...new Set(rowData.map((r) => r.operation).filter(Boolean))];
-          }
-        }
-
-        if (accessMode) syncLiveUI();
-      } catch (err) {
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    setInterval(() => {
-      if (accessMode) {
-        loadFromGoogleSheet(false);
-      }
-    }, 1000);
-
-    function flashStatus(msg, isWarn = false) {
-      const el = document.getElementById("save-indicator");
-      if (!el) return;
-      el.textContent = msg;
-      el.style.color = isWarn ? "#b91c1c" : "#0f766e";
-    }
-
-    document.getElementById("btn-save").addEventListener("click", saveEntry);
-
-    document.getElementById("btn-add-more-process").addEventListener("click", () => {
-      const container = document.getElementById("dynamic-process-rows");
-      const row = document.createElement("div");
-      row.className = "process-row-item";
-      row.innerHTML = `
-        <input type="text" class="dyn-proc-name" placeholder="Process Name" style="width: 280px;" />
-        <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact)" style="width: 170px;" />
-        <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
-      `;
-      container.appendChild(row);
-    });
-
-    document.getElementById("btn-save-admin-bulk").addEventListener("click", async () => {
-      const styleVal = document.getElementById("admin-bulk-style").value.trim();
-      if (!styleVal) {
-        alert("Please enter a Style number first.");
-        return;
-      }
-
-      const procInputs = document.querySelectorAll(".dyn-proc-name");
-      const smvInputs = document.querySelectorAll(".dyn-proc-smv");
-      let addedCount = 0;
-
-      procInputs.forEach((pInput, idx) => {
-        const procName = pInput.value.trim();
-        const smvExact = parseFloat(smvInputs[idx].value);
-        if (procName && !isNaN(smvExact) && smvExact > 0) {
-          const existingIdx = adminData.findIndex(
-            (d) => String(d.style).trim() === styleVal && String(d.process).trim() === procName
-          );
-          if (existingIdx >= 0) {
-            adminData[existingIdx].smv = smvExact;
-          } else {
-            adminData.push({ style: styleVal, process: procName, smv: smvExact });
-          }
-          addedCount++;
-        }
-      });
-
-      if (addedCount === 0) {
-        alert("Please enter at least one valid Process and SMV.");
-        return;
-      }
-
-      activeExpandedStyle = styleVal;
-      syncLiveUI();
-
-      document.getElementById("admin-bulk-style").value = "";
-      document.getElementById("dynamic-process-rows").innerHTML = `
-        <div class="process-row-item">
-          <input type="text" class="dyn-proc-name" placeholder="Process Name (e.g. Interlock)" style="width: 280px;" />
-          <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
-        </div>
-      `;
-      flashStatus(`Saved ${addedCount} process(es) for Style ${styleVal} to Google Sheet!`);
-      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    });
-
-    document.getElementById("admin-search-style").addEventListener("input", renderAdminStyleGroups);
-
-    function renderAdminStyleGroups() {
-      const container = document.getElementById("admin-style-groups");
-      const searchQuery = document.getElementById("admin-search-style").value.trim().toLowerCase();
-
-      const styleMap = new Map();
-      adminData.forEach((item, globalIdx) => {
-        const st = String(item.style).trim();
-        if (!st) return;
-        if (searchQuery && !st.toLowerCase().includes(searchQuery) && !String(item.process).toLowerCase().includes(searchQuery)) {
-          return;
-        }
-        if (!styleMap.has(st)) styleMap.set(st, []);
-        styleMap.get(st).push({ ...item, smv: parseFloat(item.smv) || 0, globalIdx });
-      });
-
-      if (styleMap.size === 0) {
-        container.innerHTML = `<p class="status-note">No matching style found.</p>`;
-        return;
-      }
-
-      let serial = 1;
-      let html = "";
-      styleMap.forEach((items, styleName) => {
-        const isOpen = activeExpandedStyle === styleName || searchQuery.length > 0;
-        html += `
-          <div class="style-group-card">
-            <div class="style-group-header" onclick="toggleStyleGroup('${escapeHtml(styleName)}')">
-              <span>${serial++}. Style: <strong>${escapeHtml(styleName)}</strong> (${items.length} Processes)</span>
-              <span>${isOpen ? "▲ Hide Processes" : "▼ Click to Change Process / SMV"}</span>
-            </div>
-            <div class="style-group-body ${isOpen ? "open" : ""}">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>SL</th>
-                    <th>Process Name (Editable)</th>
-                    <th>SMV (Exact, Editable)</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${items.map((p, idx) => `
-                    <tr>
-                      <td>${idx + 1}</td>
-                      <td>
-                        <input type="text" id="edit-proc-${p.globalIdx}" value="${escapeHtml(p.process)}" style="width: 240px; padding: 4px 8px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
-                      </td>
-                      <td>
-                        <input type="number" step="any" id="edit-smv-${p.globalIdx}" value="${p.smv}" style="width: 115px; padding: 4px; text-align: center; font-weight: 700; border: 1px solid #94a3b8; border-radius: 4px;" />
-                      </td>
-                      <td>
-                        <button type="button" class="btn btn-save btn-sm" onclick="updateAdminProcessAndSmv(${p.globalIdx})">Update</button>
-                        <button type="button" class="btn btn-danger" onclick="deleteAdmin(${p.globalIdx})">Delete</button>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-    }
-
-    window.toggleStyleGroup = function (styleName) {
-      activeExpandedStyle = activeExpandedStyle === styleName ? null : styleName;
-      renderAdminStyleGroups();
-    };
-
-    window.updateAdminProcessAndSmv = async function (globalIdx) {
-      const procEl = document.getElementById(`edit-proc-${globalIdx}`);
-      const smvEl = document.getElementById(`edit-smv-${globalIdx}`);
-      const newProc = procEl.value.trim();
-      const newSmv = parseFloat(smvEl.value);
-
-      if (!newProc) {
-        alert("Process name cannot be empty.");
-        return;
-      }
-      if (isNaN(newSmv) || newSmv <= 0) {
-        alert("Please enter a valid SMV.");
-        return;
-      }
-
-      const oldProc = adminData[globalIdx].process;
-      const st = adminData[globalIdx].style;
-      adminData[globalIdx].process = newProc;
-      adminData[globalIdx].smv = newSmv;
-
-      if (styleInput.value.trim() === String(st).trim()) {
-        populateOperationsForStyle(styleInput.value, false);
-        opSelect.value = newProc;
-        applySmvFromAdmin();
-      }
-
-      renderAdminStyleGroups();
-      refreshStyleDatalist();
-      flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv}) in Google Sheet!`);
-      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    };
-
-    window.deleteAdmin = async function (idx) {
-      adminData.splice(idx, 1);
-      syncLiveUI();
-      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    };
-
-    document.getElementById("btn-import-excel-paste").addEventListener("click", async () => {
-      const rawText = document.getElementById("excel-paste-area").value.trim();
-      if (!rawText) {
-        alert("Please paste data copied from Excel first.");
-        return;
-      }
-
-      const lines = rawText.split(/\r?\n/);
-      let importedCount = 0;
-
-      lines.forEach((lineStr) => {
-        if (!lineStr.trim()) return;
-        const cols = lineStr.includes("\t") ? lineStr.split("\t") : lineStr.split(",");
-        const id = (cols[0] || "").trim();
-        const name = (cols[1] || "").trim();
-        const dep = (cols[2] || "").trim();
-        const line = (cols[3] || "").trim();
-        const jobtype = (cols[4] || "").trim();
-
-        if (!id || id.toLowerCase() === "id" || id.toLowerCase() === "id no.") return;
-
-        const existingIdx = opData.findIndex((o) => String(o.id).trim() === id);
-        if (existingIdx >= 0) {
-          opData[existingIdx] = { id, name, dep, line, jobtype };
-        } else {
-          opData.push({ id, name, dep, line, jobtype });
-        }
-        importedCount++;
-      });
-
-      if (importedCount > 0) {
-        renderOperatorTable();
-        document.getElementById("excel-paste-area").value = "";
-        alert(`${importedCount} operators imported & synced to Google Sheet!`);
-        await postToGoogleSheet({ action: "syncOperators", operators: opData });
-        setTimeout(() => loadFromGoogleSheet(true), 700);
-      } else {
-        alert("No valid rows found. Make sure columns are: ID, Name, Dept, Line, JobType.");
-      }
-    });
-
-    document.getElementById("op-add-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("op-id").value.trim();
-      const name = document.getElementById("op-name").value.trim();
-      const dep = document.getElementById("op-dep").value.trim();
-      const line = document.getElementById("op-line").value.trim();
-      const jobtype = document.getElementById("op-jobtype").value.trim();
-      if (!id || !name) return;
-
-      const existingIdx = opData.findIndex((o) => String(o.id).trim() === id);
-      if (existingIdx >= 0) {
-        opData[existingIdx] = { id, name, dep, line, jobtype };
-      } else {
-        opData.push({ id, name, dep, line, jobtype });
-      }
-
-      renderOperatorTable();
-      e.target.reset();
-      await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    });
-
-    function renderOperatorTable() {
-      const tbody = document.getElementById("op-table-body");
-      tbody.innerHTML = opData.map((o, i) => `
+      <table class="entry-grid">
+        <colgroup>
+          <col style="width: 14%;">
+          <col style="width: 22%;">
+          <col style="width: 13%;">
+          <col style="width: 12%;">
+          <col style="width: 18%;">
+          <col style="width: 21%;">
+        </colgroup>
         <tr>
-          <td>${i + 1}</td>
-          <td>${escapeHtml(o.id)}</td>
-          <td>${escapeHtml(o.name)}</td>
-          <td>${escapeHtml(o.dep || "")}</td>
-          <td>${escapeHtml(o.line)}</td>
-          <td>${escapeHtml(o.jobtype)}</td>
-          <td><button type="button" class="btn btn-danger" onclick="deleteOp(${i})">Delete</button></td>
+          <td class="bg-blue">Date</td>
+          <td class="bg-blue"><input type="date" id="fDate" class="nav-field"></td>
+          <td class="bg-yellow">Line</td>
+          <td class="bg-yellow">WH</td>
+          <td class="bg-yellow">Job Type</td>
+          <td class="bg-yellow" id="dispJobType"></td>
         </tr>
-      `).join("");
-    }
-
-    window.deleteOp = async function (idx) {
-      opData.splice(idx, 1);
-      renderOperatorTable();
-      await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    };
-
-    window.deleteRowEntry = async function (globalRowIdx) {
-      const target = rowData[globalRowIdx];
-      if (!target) return;
-      if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
-        return;
-      }
-      rowData.splice(globalRowIdx, 1);
-      syncLiveUI();
-      flashStatus(`Deleted entry for ID ${target.id} from Google Sheet`);
-      await postToGoogleSheet({ action: "replaceRows", rows: rowData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    };
-
-    function getRowExactSmv(r) {
-      const fromAdmin = getAdminSmvExact(r.style, r.operation);
-      if (fromAdmin !== null) return fromAdmin;
-      const val = parseFloat(r.smv);
-      return isNaN(val) ? 0 : val;
-    }
-
-    function renderRowTable(filterDate = "") {
-      const tbody = document.getElementById("row-table-body");
-      const listWithSerial = rowData.map((r, idx) => ({ ...r, serial: idx + 1, globalIdx: idx }));
-      const filtered = filterDate
-        ? listWithSerial.filter((r) => normalizeDateISO(r.date) === filterDate)
-        : listWithSerial;
-
-      tbody.innerHTML = filtered.map((r) => {
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        const wh = parseFloat(r.wh) || 0;
-        const sah = (out > 0 && smvExact > 0) ? Number(((out * smvExact) / 60).toFixed(4)) : 0;
-        const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
-        const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
-
-        return `
-          <tr>
-            <td><strong>${r.serial}</strong></td>
-            <td>${escapeHtml(r.date)}</td>
-            <td>${escapeHtml(r.id)}</td>
-            <td>${escapeHtml(r.name)}</td>
-            <td>${escapeHtml(r.dep)}</td>
-            <td>${escapeHtml(r.jobtype)}</td>
-            <td>${escapeHtml(r.line)}</td>
-            <td>${escapeHtml(r.style)}</td>
-            <td>${escapeHtml(r.operation)}</td>
-            <td>${smvExact}</td>
-            <td>${out}</td>
-            <td>${wh}</td>
-            <td>${r.tgt}</td>
-            <td>${Math.max(0, Number(r.extra) || 0)}</td>
-            <td>${sah.toFixed(3)}</td>
-            <td>${effStr}</td>
-            <td><strong>${inc.toFixed(2)}</strong></td>
-            <td>
-              <button type="button" class="btn btn-danger" onclick="deleteRowEntry(${r.globalIdx})">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("row-filter-date").addEventListener("change", (e) => {
-      renderRowTable(e.target.value);
-    });
-
-    function exportCsv(onlyDate = "") {
-      const headers = [
-        "SL", "Date", "ID No.", "Name", "Dep:", "Job Type", "Line", "Style",
-        "Operation", "SMV", "Output", "WH", "TGT", "Extra", "SAH", "Eff.%", "Incentive"
-      ];
-      const listWithSerial = rowData.map((r, idx) => ({ ...r, serial: idx + 1 }));
-      const targetRows = onlyDate
-        ? listWithSerial.filter((r) => normalizeDateISO(r.date) === onlyDate)
-        : listWithSerial;
-
-      if (targetRows.length === 0) {
-        alert("No data found for the selected date.");
-        return;
-      }
-
-      const lines = [headers.join(",")];
-      targetRows.forEach((r) => {
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        const wh = parseFloat(r.wh) || 0;
-        const sah = (out > 0 && smvExact > 0) ? Number(((out * smvExact) / 60).toFixed(4)) : 0;
-        const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
-        const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
-
-        const vals = [
-          r.serial, r.date, r.id, r.name, r.dep, r.jobtype, r.line, r.style,
-          r.operation, smvExact, out, wh, r.tgt,
-          Math.max(0, Number(r.extra) || 0), sah.toFixed(3), effStr,
-          inc.toFixed(2)
-        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
-        lines.push(vals.join(","));
-      });
-
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = onlyDate ? `JL_Fashions_Row_${onlyDate}.csv` : "JL_Fashions_Row_File_All.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("btn-download-date-csv").addEventListener("click", () => {
-      const selectedDate = document.getElementById("row-filter-date").value;
-      if (!selectedDate) {
-        alert("Please select a date first.");
-        return;
-      }
-      exportCsv(selectedDate);
-    });
-
-    document.getElementById("btn-export-csv").addEventListener("click", () => exportCsv(""));
-    document.getElementById("btn-export-csv-2").addEventListener("click", () => exportCsv(""));
-
-    document.getElementById("report-month-picker").addEventListener("change", renderMonthlyReport);
-    document.getElementById("report-search-input").addEventListener("input", renderMonthlyReport);
-
-    function getDaysInMonth(yearMonth) {
-      const [y, m] = yearMonth.split("-").map(Number);
-      const lastDay = new Date(y, m, 0).getDate();
-      const dates = [];
-      for (let d = 1; d <= lastDay; d++) {
-        const dd = String(d).padStart(2, "0");
-        const mm = String(m).padStart(2, "0");
-        dates.push(`${y}-${mm}-${dd}`);
-      }
-      return dates;
-    }
-
-    function computeDateMetrics(rec) {
-      if (!rec) return null;
-      const totalSah = rec.sah;
-      const totalWh = rec.wh;
-      const eff = totalWh > 0 ? ((totalSah / totalWh) * 100).toFixed(1) + "%" : "0.0%";
-      const inc = totalWh > 0 ? Number((Math.max(0, totalSah - (totalWh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
-      return { totalSah, totalWh, eff, inc };
-    }
-
-    function buildMonthlyMatrix(selectedYM, searchQuery) {
-      const ym = selectedYM || todayISO.slice(0, 7);
-      const searchQ = (searchQuery || "").trim().toLowerCase();
-      const days = getDaysInMonth(ym);
-
-      const monthRows = rowData.filter((r) => normalizeDateISO(r.date).startsWith(ym));
-
-      const opMap = new Map();
-      monthRows.forEach((r) => {
-        const id = String(r.id).trim();
-        if (!id) return;
-        if (!opMap.has(id)) {
-          const master = opData.find((o) => String(o.id).trim() === id) || {};
-          opMap.set(id, {
-            id,
-            name: r.name || master.name || "",
-            line: r.line || master.line || "",
-            jobtype: r.jobtype || master.jobtype || "",
-            daily: {}
-          });
-        }
-        const entry = opMap.get(id);
-        if (!entry.name && r.name) entry.name = r.name;
-        if (!entry.line && r.line) entry.line = r.line;
-        if (!entry.jobtype && r.jobtype) entry.jobtype = r.jobtype;
-
-        const dKey = normalizeDateISO(r.date);
-        if (!entry.daily[dKey]) {
-          entry.daily[dKey] = { sah: 0, wh: 0 };
-        }
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        const rowSah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-        const rowWh = parseFloat(r.wh) || 0;
-
-        entry.daily[dKey].sah += rowSah;
-        entry.daily[dKey].wh += rowWh;
-      });
-
-      let operators = Array.from(opMap.values());
-      if (searchQ) {
-        operators = operators.filter(
-          (o) =>
-            o.id.toLowerCase().includes(searchQ) ||
-            o.name.toLowerCase().includes(searchQ) ||
-            o.line.toLowerCase().includes(searchQ) ||
-            o.jobtype.toLowerCase().includes(searchQ)
-        );
-      }
-
-      return { ym, days, operators };
-    }
-
-    function renderMonthlyReport() {
-      const ym = document.getElementById("report-month-picker").value;
-      const searchQ = document.getElementById("report-search-input").value;
-      const { days, operators } = buildMonthlyMatrix(ym, searchQ);
-      const thead = document.getElementById("monthly-thead");
-      const tbody = document.getElementById("monthly-tbody");
-
-      let h1 = `
         <tr>
-          <th rowspan="2" class="sticky-col-1 col-id" style="color:#0f172a;">ID</th>
-          <th rowspan="2" class="sticky-col-2 col-name" style="color:#0f172a;">Name</th>
-          <th rowspan="2" class="col-line">Line</th>
-          <th rowspan="2">Jobtype</th>
-      `;
-      days.forEach((d) => {
-        h1 += `<th colspan="2">${d.slice(8, 10)}/${d.slice(5, 7)}</th>`;
-      });
-      h1 += `<th colspan="2" style="background:#7c2d12;">Month Total</th></tr>`;
+          <td class="bg-blue">Style</td>
+          <td class="bg-blue"><input type="text" id="fStyle" class="nav-field" placeholder="Style"></td>
+          <td class="bg-yellow" id="dispLine"></td>
+          <td class="bg-yellow" id="dispOpWH">0</td>
+          <td class="bg-yellow">Dep</td>
+          <td class="bg-yellow" id="dispDep"></td>
+        </tr>
+        <tr>
+          <td class="bg-blue">ID</td>
+          <td class="bg-blue"><input type="text" id="fID" class="nav-field" placeholder="Operator ID" oninput="lookupOperator()"></td>
+          <td class="bg-yellow">Name</td>
+          <td class="bg-yellow" colspan="2" id="dispName"></td>
+          <td class="bg-yellow">SAH</td>
+        </tr>
+        <tr>
+          <td class="bg-blue">Operation</td>
+          <td class="bg-blue" colspan="4">
+            <select id="fOperation" class="nav-field" onchange="lookupSMV()">
+              <option value="">-- Select Process --</option>
+            </select>
+          </td>
+          <td class="bg-yellow" id="dispSAH">0</td>
+        </tr>
+        <tr>
+          <td class="bg-blue">Output</td>
+          <td class="bg-blue"><input type="number" id="fOutput" class="nav-field" placeholder="Pcs" oninput="calculateLive()"></td>
+          <td class="bg-yellow">Smv</td>
+          <td class="bg-yellow" id="dispSMV">0</td>
+          <td class="bg-yellow">Extra Pcs</td>
+          <td class="bg-yellow" id="dispExtraPcs">0</td>
+        </tr>
+        <tr>
+          <td class="bg-blue">Clock Hour</td>
+          <td class="bg-blue"><input type="number" step="0.01" id="fClockHour" class="nav-field" placeholder="Enter Clock Hour" oninput="calculateLive()"></td>
+          <td class="bg-yellow">TGT/Hour</td>
+          <td class="bg-yellow" id="dispTgtHr">0</td>
+          <td class="bg-yellow">Eff.%</td>
+          <td class="bg-yellow" id="dispEff">0.0%</td>
+        </tr>
+        <tr>
+          <td class="bg-blue">WH</td>
+          <td class="bg-blue"><input type="number" step="0.01" id="fWH" class="nav-field" placeholder="WH" oninput="calculateLive()"></td>
+          <td class="bg-yellow">Total TGT</td>
+          <td class="bg-yellow" id="dispTotTgt">0</td>
+          <td class="bg-yellow">Amount</td>
+          <td class="bg-yellow" id="dispAmount">0.00</td>
+        </tr>
+        <tr>
+          <td colspan="2" rowspan="4" id="idAlertBox" class="id-alert-box">
+            Please Check This ID<br>Properly
+          </td>
+          <td class="bg-blue" colspan="3">No. of Style</td>
+          <td class="bg-blue" id="sumStyle">0</td>
+        </tr>
+        <tr>
+          <td class="bg-blue" colspan="3">No. of Today Entered Data</td>
+          <td class="bg-blue" id="sumEntries">0</td>
+        </tr>
+        <tr>
+          <td class="bg-blue" colspan="3">Today Total Entered Data</td>
+          <td class="bg-blue" id="sumOutput">0</td>
+        </tr>
+        <tr>
+          <td class="bg-blue" colspan="3">Total Amount</td>
+          <td class="bg-blue" id="sumAmount">0.00</td>
+        </tr>
+      </table>
+    </div>
 
-      let h2 = `<tr>`;
-      days.forEach(() => {
-        h2 += `<th>Inc.</th><th>Eff.%</th>`;
-      });
-      h2 += `<th style="background:#9a3412;">Total Inc.</th><th style="background:#9a3412;">Avg Eff.%</th></tr>`;
-      thead.innerHTML = h1 + h2;
+    <!-- RIGHT COLUMN: Top 5 Linkers Today & Recent System Alerts -->
+    <div class="side-col">
+      <div class="widget-card">
+        <div class="widget-title">Top 5 Linkers Today</div>
+        <div class="leader-list" id="top5List">
+          <div class="leader-item"><span class="leader-sub">No entries today yet</span></div>
+        </div>
+      </div>
 
-      if (operators.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${4 + days.length * 2 + 2}" style="padding: 16px; font-weight: 700;">No entries found for this month.</td></tr>`;
-        return;
-      }
+      <div class="widget-card" style="flex:1;">
+        <div class="widget-title">Recent System Alerts</div>
+        <div class="alert-feed" id="systemAlerts">
+          <div class="alert-row">System Ready — Connected to Google Sheet</div>
+        </div>
+      </div>
+    </div>
 
-      tbody.innerHTML = operators.map((op) => {
-        let monthTotalInc = 0;
-        let monthTotalSah = 0;
-        let monthTotalWh = 0;
+  </div>
+</div>
 
-        let cells = `
-          <td class="sticky-col-1 col-id">${escapeHtml(op.id)}</td>
-          <td class="sticky-col-2 col-name">${escapeHtml(op.name)}</td>
-          <td class="col-line">${escapeHtml(op.line)}</td>
-          <td>${escapeHtml(op.jobtype)}</td>
-        `;
+<!-- PAGE 2: ROW FILE -->
+<div id="rowPage" class="page">
+  <div class="data-card">
+    <h3>Live Google Sheet — RowFile Database</h3>
+    <table class="list-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Style</th><th>ID</th><th>Name</th><th>Line</th>
+          <th>Operation</th><th>SMV</th><th>Output</th><th>Clock Hr</th>
+          <th>SAH</th><th>Eff %</th><th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="rowTableBody"></tbody>
+    </table>
+  </div>
+</div>
 
-        days.forEach((d) => {
-          const metrics = computeDateMetrics(op.daily[d]);
-          if (metrics) {
-            monthTotalInc += metrics.inc;
-            monthTotalSah += metrics.totalSah;
-            monthTotalWh += metrics.totalWh;
-            cells += `<td style="background:#f0fdf4; font-weight:700;">${metrics.inc.toFixed(2)}</td><td>${metrics.eff}</td>`;
-          } else {
-            cells += `<td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td>`;
-          }
-        });
+<!-- PAGE 3: ADMIN (SMV & PROCESS) -->
+<div id="adminPage" class="page">
+  <div class="data-card">
+    <h3>Admin Configuration — Process & Exact SMV</h3>
+    <div class="form-inline">
+      <input type="text" id="newProcName" placeholder="Operation / Process Name">
+      <input type="number" step="any" id="newProcSmv" placeholder="Exact SMV (e.g. 3.36)">
+      <button onclick="addProcess()">Add / Update Process</button>
+    </div>
+    <table class="list-table">
+      <thead><tr><th>Operation / Process</th><th>Exact SMV</th><th>Target/Hr (70%)</th></tr></thead>
+      <tbody id="adminTableBody"></tbody>
+    </table>
+  </div>
+</div>
 
-        const avgEff = monthTotalWh > 0 ? ((monthTotalSah / monthTotalWh) * 100).toFixed(1) + "%" : "0.0%";
-        cells += `
-          <td style="background:#fef3c7; font-weight:700;">${monthTotalInc.toFixed(2)}</td>
-          <td style="background:#fef3c7; font-weight:700;">${avgEff}</td>
-        `;
-        return `<tr>${cells}</tr>`;
-      }).join("");
+<!-- PAGE 4: OPERATOR INFO -->
+<div id="operatorPage" class="page">
+  <div class="data-card">
+    <h3>Operator Master List</h3>
+    <div class="form-inline">
+      <input type="text" id="opId" placeholder="Operator ID">
+      <input type="text" id="opName" placeholder="Operator Name">
+      <input type="text" id="opLine" placeholder="Line (e.g. A-29)">
+      <input type="text" id="opJob" placeholder="Job Type (Linking)">
+      <input type="text" id="opDep" placeholder="Department">
+      <button onclick="addOperator()">Save Operator</button>
+    </div>
+    <table class="list-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Line</th><th>Job Type</th><th>Department</th></tr></thead>
+      <tbody id="opTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PAGE 5: MONTHLY REPORT -->
+<div id="monthlyPage" class="page">
+  <div class="data-card">
+    <h3>Operator-Wise Incentive Summary</h3>
+    <table class="list-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Line</th><th>Total Output</th><th>Total Clock Hr</th><th>Total SAH</th><th>Avg Eff %</th><th>Total Incentive (BDT)</th></tr></thead>
+      <tbody id="monthlyTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PAGE 6: SHARE VIEW -->
+<div id="sharePage" class="page">
+  <div class="data-card">
+    <h3>Multi-Device Live Sync Info</h3>
+    <p style="margin-top:8px; font-size:13px;"><b>Web App Sync URL:</b> Connected to JL Fashion's Limited Live Google Sheet.</p>
+    <p style="margin-top:6px; font-size:13px;"><b>Full Control PIN:</b> 1234 | <b>View-Only Report PIN:</b> 5678</p>
+  </div>
+</div>
+
+<footer>© 2026 JL Fashion's Limited | Industrial Engineering Department</footer>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwR8DvmMXlTE9ul8gxQgzrCSCzZg815afAzPmRrreRGhEIfNZ48TbFDOjvsVsXXi5c/exec";
+
+let userRole = "admin";
+let activeScheme = 1;
+let rowData = [];
+let processes = [
+  { name: "Interlock", smv: 4.2 },
+  { name: "Sep. Neck Atach With F/R", smv: 3.36 },
+  { name: "Side Linking", smv: 2.85 },
+  { name: "Piping Attach", smv: 1.95 }
+];
+let operators = [
+  { id: "113991", name: "Md. Parvej", line: "A-29", job: "Linking", dep: "Linking" }
+];
+
+// Initialize Date to Today
+document.getElementById("fDate").valueAsDate = new Date();
+
+// PIN Handling
+function unlockApp() {
+  const pin = document.getElementById("pinInput").value.trim();
+  if (pin === "1234") {
+    userRole = "admin";
+    document.getElementById("pinOverlay").style.display = "none";
+    document.getElementById("modeLabel").innerText = "Created by Parvej | Full Control Mode (Live Google Sheet)";
+    document.querySelectorAll(".admin-only").forEach(el => el.style.display = "");
+    document.getElementById("fStyle").focus();
+  } else if (pin === "5678") {
+    userRole = "viewer";
+    document.getElementById("pinOverlay").style.display = "none";
+    document.getElementById("modeLabel").innerText = "Created by Parvej | Report View Only Mode";
+    document.querySelectorAll(".admin-only").forEach(el => el.style.display = "none");
+  } else {
+    document.getElementById("pinErr").innerText = "Invalid PIN! Use 1234 or 5678.";
+  }
+}
+
+document.getElementById("pinInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") unlockApp();
+});
+
+function lockApp() {
+  document.getElementById("pinInput").value = "";
+  document.getElementById("pinErr").innerText = "";
+  document.getElementById("pinOverlay").style.display = "flex";
+  document.getElementById("pinInput").focus();
+}
+
+// Tab Navigation
+function switchTab(pageId, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+  btn.classList.add("active");
+}
+
+function setScheme(num) {
+  activeScheme = num;
+  document.getElementById("sch1").classList.toggle("active-scheme", num === 1);
+  document.getElementById("sch2").classList.toggle("active-scheme", num === 2);
+  calculateLive();
+}
+
+// Keyboard Shortcuts (Enter = Next Box Down, Ctrl+Q = Save)
+const navOrder = ["fDate", "fStyle", "fID", "fOperation", "fOutput", "fClockHour", "fWH"];
+navOrder.forEach((id, idx) => {
+  const el = document.getElementById(id);
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (id === "fID") lookupOperator();
+      const next = navOrder[idx + 1];
+      if (next) document.getElementById(next).focus();
+      else saveEntry();
     }
+  });
+});
 
-    document.getElementById("btn-download-monthly-csv").addEventListener("click", () => {
-      const ym = document.getElementById("report-month-picker").value;
-      const searchQ = document.getElementById("report-search-input").value;
-      const { days, operators } = buildMonthlyMatrix(ym, searchQ);
-      if (operators.length === 0) {
-        alert("No data to download for this month.");
-        return;
-      }
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "q") {
+    e.preventDefault();
+    if (userRole === "admin") saveEntry();
+  }
+});
 
-      const row1 = ["ID", "Name", "Line", "Jobtype"];
-      const row2 = ["", "", "", ""];
-      days.forEach((d) => {
-        row1.push(d, "");
-        row2.push("Inc. Amount", "Eff.%");
-      });
-      row1.push("Total Month Incentive", "Average Efficiency");
-      row2.push("Total Inc.", "Avg Eff.%");
+// Operator Lookup
+function lookupOperator() {
+  const idVal = document.getElementById("fID").value.trim();
+  const op = operators.find(o => o.id === idVal);
+  const alertBox = document.getElementById("idAlertBox");
+  if (op) {
+    document.getElementById("dispName").innerText = op.name;
+    document.getElementById("dispLine").innerText = op.line;
+    document.getElementById("dispJobType").innerText = op.job;
+    document.getElementById("dispDep").innerText = op.dep;
+    alertBox.innerHTML = `ID Verified: ${op.id}<br>${op.name}`;
+    alertBox.classList.add("verified");
+  } else {
+    document.getElementById("dispName").innerText = "";
+    document.getElementById("dispLine").innerText = "";
+    document.getElementById("dispJobType").innerText = "";
+    document.getElementById("dispDep").innerText = "";
+    alertBox.innerHTML = "Please Check This ID<br>Properly";
+    alertBox.classList.remove("verified");
+  }
+}
 
-      const csvLines = [
-        `"JL Fashion's Limited - Monthly Incentive & Efficiency Summary (${ym}) - Created by Parvej"`,
-        row1.map((v) => `"${v}"`).join(","),
-        row2.map((v) => `"${v}"`).join(",")
-      ];
+function checkID() {
+  lookupOperator();
+  addAlert("Checked ID: " + (document.getElementById("fID").value || "Empty"));
+}
 
-      operators.forEach((op) => {
-        let monthTotalInc = 0;
-        let monthTotalSah = 0;
-        let monthTotalWh = 0;
-        const lineArr = [op.id, op.name, op.line, op.jobtype];
+// Exact SMV & Live Formulas (No Rounding on SMV)
+function lookupSMV() {
+  const procName = document.getElementById("fOperation").value;
+  const proc = processes.find(p => p.name === procName);
+  document.getElementById("dispSMV").innerText = proc ? proc.smv : "0";
+  calculateLive();
+}
 
-        days.forEach((d) => {
-          const metrics = computeDateMetrics(op.daily[d]);
-          if (metrics) {
-            monthTotalInc += metrics.inc;
-            monthTotalSah += metrics.totalSah;
-            monthTotalWh += metrics.totalWh;
-            lineArr.push(metrics.inc.toFixed(2), metrics.eff);
-          } else {
-            lineArr.push("0.00", "0.0%");
-          }
-        });
+function calculateLive() {
+  const smv = parseFloat(document.getElementById("dispSMV").innerText) || 0;
+  const output = parseFloat(document.getElementById("fOutput").value) || 0;
+  const clockHr = parseFloat(document.getElementById("fClockHour").value) || 0;
+  const wh = parseFloat(document.getElementById("fWH").value) || 0;
 
-        const avgEff = monthTotalWh > 0 ? ((monthTotalSah / monthTotalWh) * 100).toFixed(1) + "%" : "0.0%";
-        lineArr.push(monthTotalInc.toFixed(2), avgEff);
-        csvLines.push(lineArr.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
-      });
+  document.getElementById("dispOpWH").innerText = wh;
 
-      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `JL_Fashions_Monthly_Summary_${ym}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+  // Exact Formulas
+  const tgtHr = smv > 0 ? (60 / smv) * 0.70 : 0;
+  const totTgt = tgtHr * clockHr;
+  const sah = (output * smv) / 60;
+  const eff = clockHr > 0 ? (sah / clockHr) * 100 : 0;
+  const extraPcs = Math.max(0, output - totTgt);
+  const incentive = Math.max(0, sah - (clockHr * 0.70)) * 60 * 0.80;
+
+  document.getElementById("dispTgtHr").innerText = tgtHr.toFixed(2);
+  document.getElementById("dispTotTgt").innerText = totTgt.toFixed(1);
+  document.getElementById("dispSAH").innerText = sah.toFixed(3);
+  document.getElementById("dispExtraPcs").innerText = Math.round(extraPcs);
+  document.getElementById("dispEff").innerText = eff.toFixed(1) + "%";
+  document.getElementById("dispAmount").innerText = incentive.toFixed(2);
+
+  // Update Left Gauge
+  document.getElementById("gaugeText").innerText = eff.toFixed(1) + "%";
+}
+
+// Save Entry + Live Google Sheet Sync
+async function saveEntry() {
+  if (userRole !== "admin") return alert("View-Only Mode! Unlock with 1234 to save.");
+  const date = document.getElementById("fDate").value;
+  const style = document.getElementById("fStyle").value.trim();
+  const id = document.getElementById("fID").value.trim();
+  const name = document.getElementById("dispName").innerText.trim() || "Unknown";
+  const line = document.getElementById("dispLine").innerText.trim() || "-";
+  const operation = document.getElementById("fOperation").value;
+  const smv = parseFloat(document.getElementById("dispSMV").innerText) || 0;
+  const output = parseFloat(document.getElementById("fOutput").value) || 0;
+  const clockHr = parseFloat(document.getElementById("fClockHour").value) || 0;
+  const wh = parseFloat(document.getElementById("fWH").value) || 0;
+  const sah = parseFloat(document.getElementById("dispSAH").innerText) || 0;
+  const eff = parseFloat(document.getElementById("dispEff").innerText) || 0;
+  const amount = parseFloat(document.getElementById("dispAmount").innerText) || 0;
+
+  if (!id || !operation || output <= 0 || clockHr <= 0) {
+    alert("Please enter valid ID, Operation, Output, and Clock Hour!");
+    return;
+  }
+
+  const record = { date, style, id, name, line, operation, smv, output, clockHr, wh, sah, eff, amount };
+  rowData.unshift(record);
+  renderAll();
+  addAlert(`Saved: ID ${id} (${name}) — Out: ${output}, Amt: ${amount.toFixed(2)}`);
+
+  // Clear Entry Inputs for next rapid entry
+  document.getElementById("fID").value = "";
+  document.getElementById("fOutput").value = "";
+  document.getElementById("fClockHour").value = "";
+  lookupOperator();
+  calculateLive();
+  document.getElementById("fID").focus();
+
+  // Sync to Google Sheet
+  document.getElementById("syncStatus").innerText = "Syncing to Google Sheet...";
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "addRow", data: record })
     });
+    document.getElementById("syncStatus").innerText = "Synced to Live Google Sheet ✔ (" + new Date().toLocaleTimeString() + ")";
+  } catch (err) {
+    document.getElementById("syncStatus").innerText = "Saved Locally (Offline Sync Pending)";
+  }
+}
 
-    document.getElementById("share-month-picker").addEventListener("change", renderShareView);
-    document.getElementById("share-date-picker").addEventListener("change", renderShareView);
-    document.getElementById("share-search-input").addEventListener("input", renderShareView);
+function addAlert(msg) {
+  const feed = document.getElementById("systemAlerts");
+  const div = document.createElement("div");
+  div.className = "alert-row";
+  div.innerText = `${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} - ${msg}`;
+  feed.prepend(div);
+}
 
-    function renderShareView() {
-      const sMonth = document.getElementById("share-month-picker").value || todayISO.slice(0, 7);
-      const sDate = document.getElementById("share-date-picker").value;
-      const q = document.getElementById("share-search-input").value.trim().toLowerCase();
+// Render Tables, Summary & Side Widgets
+function renderAll() {
+  // Dropdown
+  const sel = document.getElementById("fOperation");
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">-- Select Process --</option>` +
+    processes.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+  sel.value = cur;
 
-      const dateRows = rowData.filter((r) => !sDate || normalizeDateISO(r.date) === sDate);
-      const totOut = dateRows.reduce((s, r) => s + (parseFloat(r.output) || 0), 0);
-      const totWh = dateRows.reduce((s, r) => s + (parseFloat(r.wh) || 0), 0);
-      const totSah = dateRows.reduce((s, r) => {
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        return s + ((out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0));
-      }, 0);
-      const totInc = dateRows.reduce((s, r) => {
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        const wh = parseFloat(r.wh) || 0;
-        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
-        return s + inc;
-      }, 0);
+  // Admin Table
+  document.getElementById("adminTableBody").innerHTML = processes.map(p =>
+    `<tr><td>${p.name}</td><td>${p.smv}</td><td>${((60/p.smv)*0.7).toFixed(2)}</td></tr>`
+  ).join("");
 
-      document.getElementById("share-kpi-output").textContent = totOut;
-      document.getElementById("share-kpi-wh").textContent = totWh;
-      document.getElementById("share-kpi-sah").textContent = totSah.toFixed(3);
-      document.getElementById("share-kpi-inc").textContent = totInc.toFixed(2);
+  // Operator Table
+  document.getElementById("opTableBody").innerHTML = operators.map(o =>
+    `<tr><td>${o.id}</td><td>${o.name}</td><td>${o.line}</td><td>${o.job}</td><td>${o.dep}</td></tr>`
+  ).join("");
 
-      const { operators } = buildMonthlyMatrix(sMonth, q);
-      const tbody = document.getElementById("share-table-body");
+  // RowFile Table
+  document.getElementById("rowTableBody").innerHTML = rowData.map(r =>
+    `<tr><td>${r.date}</td><td>${r.style}</td><td>${r.id}</td><td>${r.name}</td><td>${r.line}</td>
+     <td>${r.operation}</td><td>${r.smv}</td><td>${r.output}</td><td>${r.clockHr}</td>
+     <td>${r.sah.toFixed(3)}</td><td>${r.eff.toFixed(1)}%</td><td>${r.amount.toFixed(2)}</td></tr>`
+  ).join("");
 
-      tbody.innerHTML = operators.map((op, idx) => {
-        let monthSah = 0;
-        let monthWh = 0;
-        let monthInc = 0;
+  // Today Summary
+  const today = document.getElementById("fDate").value;
+  const todayRows = rowData.filter(r => r.date === today);
+  const styles = new Set(todayRows.map(r => r.style).filter(Boolean));
+  const totOut = todayRows.reduce((s, r) => s + r.output, 0);
+  const totAmt = todayRows.reduce((s, r) => s + r.amount, 0);
 
-        Object.keys(op.daily).forEach((dKey) => {
-          const m = computeDateMetrics(op.daily[dKey]);
-          if (m) {
-            monthSah += m.totalSah;
-            monthWh += m.totalWh;
-            monthInc += m.inc;
-          }
-        });
+  document.getElementById("sumStyle").innerText = styles.size;
+  document.getElementById("sumEntries").innerText = todayRows.length;
+  document.getElementById("sumOutput").innerText = totOut;
+  document.getElementById("sumAmount").innerText = totAmt.toFixed(2);
 
-        const monthEff = monthWh > 0 ? ((monthSah / monthWh) * 100).toFixed(1) + "%" : "0.0%";
+  // Top 5 Linkers Leaderboard & Monthly Report
+  const grouped = {};
+  rowData.forEach(r => {
+    if (!grouped[r.id]) grouped[r.id] = { id: r.id, name: r.name, line: r.line, out: 0, hr: 0, sah: 0, amt: 0 };
+    grouped[r.id].out += r.output;
+    grouped[r.id].hr += r.clockHr;
+    grouped[r.id].sah += r.sah;
+    grouped[r.id].amt += r.amount;
+  });
 
-        return `
-          <tr>
-            <td><strong>${idx + 1}</strong></td>
-            <td>${escapeHtml(sMonth)}</td>
-            <td>${escapeHtml(op.id)}</td>
-            <td class="col-name">${escapeHtml(op.name)}</td>
-            <td class="col-line">${escapeHtml(op.line)}</td>
-            <td>${escapeHtml(op.jobtype)}</td>
-            <td>${monthSah.toFixed(3)}</td>
-            <td>${monthWh}</td>
-            <td>${monthEff}</td>
-            <td><strong>${monthInc.toFixed(2)}</strong></td>
-          </tr>
-        `;
-      }).join("");
+  const sorted = Object.values(grouped).sort((a, b) => b.amt - a.amt);
+  const top5 = sorted.slice(0, 5);
+  document.getElementById("top5List").innerHTML = top5.length ? top5.map((op, i) => `
+    <div class="leader-item">
+      <div class="leader-left">
+        <div class="rank-badge">${i + 1}</div>
+        <div class="avatar-circle">${op.name.charAt(0)}</div>
+        <div>
+          <div class="leader-name">${op.name}</div>
+          <div class="leader-sub">Out: ${op.out} pcs</div>
+        </div>
+      </div>
+      <div class="leader-val">${op.amt.toFixed(2)}</div>
+    </div>
+  `).join("") : `<div class="leader-item"><span class="leader-sub">No entries recorded yet</span></div>`;
+
+  document.getElementById("monthlyTableBody").innerHTML = sorted.map(op => {
+    const avgEff = op.hr > 0 ? (op.sah / op.hr) * 100 : 0;
+    return `<tr><td>${op.id}</td><td>${op.name}</td><td>${op.line}</td><td>${op.out}</td>
+            <td>${op.hr.toFixed(2)}</td><td>${op.sah.toFixed(3)}</td><td>${avgEff.toFixed(1)}%</td><td>${op.amt.toFixed(2)}</td></tr>`;
+  }).join("");
+}
+
+function addProcess() {
+  const name = document.getElementById("newProcName").value.trim();
+  const smv = parseFloat(document.getElementById("newProcSmv").value);
+  if (!name || !smv) return;
+  const existing = processes.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing) existing.smv = smv;
+  else processes.push({ name, smv });
+  document.getElementById("newProcName").value = "";
+  document.getElementById("newProcSmv").value = "";
+  renderAll();
+}
+
+function addOperator() {
+  const id = document.getElementById("opId").value.trim();
+  const name = document.getElementById("opName").value.trim();
+  const line = document.getElementById("opLine").value.trim();
+  const job = document.getElementById("opJob").value.trim();
+  const dep = document.getElementById("opDep").value.trim();
+  if (!id || !name) return;
+  const idx = operators.findIndex(o => o.id === id);
+  if (idx > -1) operators[idx] = { id, name, line, job, dep };
+  else operators.push({ id, name, line, job, dep });
+  renderAll();
+}
+
+function exportCSV() {
+  let csv = "Date,Style,ID,Name,Line,Operation,SMV,Output,ClockHour,SAH,Eff%,Amount\n";
+  rowData.forEach(r => {
+    csv += `${r.date},${r.style},${r.id},"${r.name}",${r.line},"${r.operation}",${r.smv},${r.output},${r.clockHr},${r.sah.toFixed(3)},${r.eff.toFixed(1)}%,${r.amount.toFixed(2)}\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "JL_Fashions_RowFile.csv";
+  a.click();
+}
+
+function loadSampleData() {
+  const d = document.getElementById("fDate").value;
+  rowData.push(
+    { date: d, style: "117", id: "113991", name: "Md. Parvej", line: "A-29", operation: "Interlock", smv: 4.2, output: 180, clockHr: 8, wh: 8, sah: 12.6, eff: 157.5, amount: 336.00 },
+    { date: d, style: "117", id: "113992", name: "Rahima Khatun", line: "A-29", operation: "Sep. Neck Atach With F/R", smv: 3.36, output: 150, clockHr: 8, wh: 8, sah: 8.4, eff: 105.0, amount: 134.40 }
+  );
+  renderAll();
+  addAlert("Sample data loaded into dashboard");
+}
+
+// Fetch existing rows from Google Sheet on load
+async function fetchLiveSheet() {
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const json = await res.json();
+    if (json && Array.isArray(json.rows)) {
+      rowData = json.rows;
+      renderAll();
     }
+  } catch (e) {
+    // Keeps local ready state if CORS/offline
+  }
+}
 
-    document.getElementById("btn-share-download-date").addEventListener("click", () => {
-      const sDate = document.getElementById("share-date-picker").value;
-      if (!sDate) return alert("Please pick a date.");
-      exportCsv(sDate);
-    });
-
-    document.getElementById("btn-share-download-all").addEventListener("click", () => {
-      const sMonth = document.getElementById("share-month-picker").value || todayISO.slice(0, 7);
-      const q = document.getElementById("share-search-input").value;
-      const { operators } = buildMonthlyMatrix(sMonth, q);
-      if (operators.length === 0) return alert("No data found for this month.");
-
-      const headers = ["SL", "Month", "ID No.", "Name", "Line", "Jobtype", "Total SAH", "Total WH", "Month Eff.%", "Month Incentive"];
-      const lines = [headers.join(",")];
-
-      operators.forEach((op, idx) => {
-        let monthSah = 0;
-        let monthWh = 0;
-        let monthInc = 0;
-        Object.keys(op.daily).forEach((dKey) => {
-          const m = computeDateMetrics(op.daily[dKey]);
-          if (m) {
-            monthSah += m.totalSah;
-            monthWh += m.totalWh;
-            monthInc += m.inc;
-          }
-        });
-        const monthEff = monthWh > 0 ? ((monthSah / monthWh) * 100).toFixed(1) + "%" : "0.0%";
-        const vals = [
-          idx + 1, sMonth, op.id, op.name, op.line, op.jobtype,
-          monthSah.toFixed(3), monthWh, monthEff, monthInc.toFixed(2)
-        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
-        lines.push(vals.join(","));
-      });
-
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `JL_Fashions_Share_Month_${sMonth}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    function normalizeDateISO(dStr) {
-      const s = String(dStr || "").trim();
-      if (!s) return "";
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-      const slashParts = s.split("/");
-      if (slashParts.length === 3) {
-        const p0 = parseInt(slashParts[0], 10);
-        const p1 = parseInt(slashParts[1], 10);
-        const year = slashParts[2].slice(0, 4);
-        if (p0 > 12) {
-          return `${year}-${String(p1).padStart(2, "0")}-${String(p0).padStart(2, "0")}`;
-        }
-        return `${year}-${String(p0).padStart(2, "0")}-${String(p1).padStart(2, "0")}`;
-      }
-
-      const monthMap = {
-        jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
-        jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
-      };
-      const dashParts = s.split("-");
-      if (dashParts.length === 3 && monthMap[dashParts[1].toLowerCase()]) {
-        const day = String(parseInt(dashParts[0], 10)).padStart(2, "0");
-        const mon = monthMap[dashParts[1].toLowerCase()];
-        const yr = dashParts[2].length === 2 ? "20" + dashParts[2] : dashParts[2];
-        return `${yr}-${mon}-${day}`;
-      }
-
-      const parsed = new Date(s);
-      if (!isNaN(parsed.getTime())) {
-        const yr = parsed.getFullYear();
-        const mo = String(parsed.getMonth() + 1).padStart(2, "0");
-        const da = String(parsed.getDate()).padStart(2, "0");
-        return `${yr}-${mo}-${da}`;
-      }
-
-      return s;
-    }
-
-    document.getElementById("btn-load-sample").addEventListener("click", async () => {
-      adminData = JSON.parse(JSON.stringify(INITIAL_SAMPLE_ADMIN));
-      opData = JSON.parse(JSON.stringify(INITIAL_SAMPLE_OP));
-      syncLiveUI();
-      flashStatus("Loaded sample Admin & Operator Info to Google Sheet");
-      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
-    });
-
-    function updateSummary() {
-      const uniqueStyles = new Set(rowData.map((r) => String(r.style).trim()).filter(Boolean));
-      const totalOutput = rowData.reduce((sum, r) => sum + (parseFloat(r.output) || 0), 0);
-      const totalIncentive = rowData.reduce((sum, r) => {
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        const wh = parseFloat(r.wh) || 0;
-        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
-        return sum + inc;
-      }, 0);
-
-      document.getElementById("sum-styles").textContent = uniqueStyles.size;
-      document.getElementById("sum-count").textContent = rowData.length;
-      document.getElementById("sum-output").textContent = totalOutput;
-      document.getElementById("sum-amount").textContent = totalIncentive.toFixed(2);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function syncLiveUI() {
-      refreshStyleDatalist();
-      populateOperationsForStyle(styleInput.value, true);
-      updateTopEnteredWH();
-      renderAdminStyleGroups();
-      renderOperatorTable();
-      renderRowTable(document.getElementById("row-filter-date").value);
-      renderMonthlyReport();
-      renderShareView();
-      updateSummary();
-    }
-  </script>
+renderAll();
+fetchLiveSheet();
+</script>
 </body>
 </html>
