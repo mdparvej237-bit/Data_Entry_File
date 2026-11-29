@@ -635,7 +635,7 @@
 
     <section id="entry-file" class="tab-content full-only-content">
       <div class="action-row" style="max-width: 1020px; margin: 0 auto 6px;">
-        <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Exact SMV)</span>
+        <span class="status-note" id="save-indicator">Ready (Enter = Next Box Down | Ctrl + Q = Save | Live Google Sheet Sync)</span>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button id="btn-export-csv" class="btn btn-export" type="button">Export All Row file (CSV)</button>
           <button id="btn-load-sample" class="btn btn-secondary" type="button">Load Sample Data</button>
@@ -803,7 +803,7 @@
       <div class="action-row">
         <div>
           <span class="badge">Row file</span>
-          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Center Aligned | Exact SMV</span>
+          <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Google Sheet Live Sync | Exact SMV</span>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
           <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
@@ -846,7 +846,7 @@
       <div class="action-row">
         <div>
           <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-          <span class="status-note" style="margin-left: 8px;">SMV is never rounded; updates sync in &lt; 1 second</span>
+          <span class="status-note" style="margin-left: 8px;">SMV is never rounded; syncs to Google Sheet in &lt; 1 second</span>
         </div>
       </div>
 
@@ -942,7 +942,7 @@
       <div class="action-row">
         <div>
           <span class="badge">Share View</span>
-          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej | One Row Per ID per Month</span>
+          <span class="status-note" style="margin-left: 8px;">JL Fashion's Limited Created by Parvej | Live Google Sheet View</span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <label style="font-weight: 700; font-size: 13px;">Month:</label>
@@ -996,15 +996,9 @@
   </div>
 
   <script>
-    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzgcbR_SqEIidlGlTh3m0KvH2t2BjyjaPHhiRU6KN5Xh2R5BX-oOfJ-Id6zIzII2yUDRQ/exec";
+    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwR8DvmMXlTE9ul8gxQgzrCSCzZg815afAzPmRrreRGhEIfNZ48TbFDOjvsVsXXi5c/exec";
     const FULL_CONTROL_PIN = "1234";
     const REPORT_ONLY_PIN = "5678";
-
-    const STORAGE_KEYS = {
-      row: "jl_prod_row_persistent",
-      admin: "jl_prod_admin_persistent",
-      op: "jl_prod_op_persistent"
-    };
 
     const INITIAL_SAMPLE_ADMIN = [
       { style: "1895", process: "Interlock", smv: 0.35 },
@@ -1015,40 +1009,22 @@
       { id: "113991", name: "Parvej", dep: "Sewing", line: "A-00", jobtype: "Interlock" }
     ];
 
-    function loadPersistentState(key, initialFallback) {
-      const raw = localStorage.getItem(key);
-      if (raw !== null) {
-        try {
-          return JSON.parse(raw);
-        } catch (e) {
-          return [];
-        }
-      }
-      const seeded = JSON.parse(JSON.stringify(initialFallback));
-      localStorage.setItem(key, JSON.stringify(seeded));
-      return seeded;
-    }
-
-    let rowData = loadPersistentState(STORAGE_KEYS.row, []);
-    let adminData = loadPersistentState(STORAGE_KEYS.admin, INITIAL_SAMPLE_ADMIN);
-    let opData = loadPersistentState(STORAGE_KEYS.op, INITIAL_SAMPLE_OP);
+    let rowData = [];
+    let adminData = [];
+    let opData = [];
     let sheetOperations = [];
     let currentScheme = "Scheeme 1";
     let activeExpandedStyle = null;
     let accessMode = null;
+    let isSyncing = false;
+    let lastSheetSignature = "";
 
-    const todayISO = "2026-11-29";
+    const todayISO = new Date().toISOString().slice(0, 10);
     document.getElementById("entry-date").value = todayISO;
     document.getElementById("row-filter-date").value = "";
     document.getElementById("share-date-picker").value = todayISO;
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEYS.row, JSON.stringify(rowData));
-      localStorage.setItem(STORAGE_KEYS.admin, JSON.stringify(adminData));
-      localStorage.setItem(STORAGE_KEYS.op, JSON.stringify(opData));
-    }
 
     function getAdminSmvExact(styleVal, processVal) {
       const st = String(styleVal || "").trim();
@@ -1071,13 +1047,13 @@
         errEl.style.display = "none";
         document.getElementById("gate-pin-input").value = "";
         applyAccessModeLayout("entry-file");
-        loadFromGoogleSheet();
+        loadFromGoogleSheet(true);
       } else if (entered === REPORT_ONLY_PIN) {
         accessMode = "report_only";
         errEl.style.display = "none";
         document.getElementById("gate-pin-input").value = "";
         applyAccessModeLayout("share-tab");
-        loadFromGoogleSheet();
+        loadFromGoogleSheet(true);
       } else {
         errEl.style.display = "block";
       }
@@ -1100,8 +1076,8 @@
       });
       document.getElementById("full-mode-shortcuts").style.display = isFull ? "" : "none";
       document.getElementById("mode-subtitle").textContent = isFull
-        ? "Created by Parvej | Full Control Mode"
-        : "Created by Parvej | Monthly Report & Share View Only";
+        ? "Created by Parvej | Full Control Mode (Live Google Sheet)"
+        : "Created by Parvej | Monthly Report & Share View Only (Live Google Sheet)";
 
       activateTab(defaultTabId);
       syncLiveUI();
@@ -1125,6 +1101,7 @@
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         activateTab(btn.dataset.tab);
+        loadFromGoogleSheet(false);
       });
     });
 
@@ -1330,7 +1307,19 @@
       document.getElementById("entry-amount").value = incentive.toFixed(2);
     }
 
-    function saveEntry() {
+    async function postToGoogleSheet(payload) {
+      if (!SHEET_WEBAPP_URL) return;
+      try {
+        await fetch(SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
+    }
+
+    async function saveEntry() {
       recalculateEntry();
       const id = idInput.value.trim();
       if (!id) {
@@ -1375,6 +1364,7 @@
         );
         if (idx >= 0) {
           adminData[idx].smv = smvInputVal;
+          postToGoogleSheet({ action: "syncAdmin", admin: adminData });
         }
       }
 
@@ -1398,7 +1388,6 @@
       };
 
       rowData.push(newRow);
-      saveState();
       syncLiveUI();
 
       idInput.value = "";
@@ -1410,18 +1399,12 @@
       document.getElementById("entry-sah").value = "0";
       document.getElementById("entry-eff").value = "0.0%";
       document.getElementById("id-status-box").className = "status-box";
-      document.getElementById("id-status-box").innerHTML = "Saved! Enter Next ID";
+      document.getElementById("id-status-box").innerHTML = "Saved to Google Sheet!";
       idInput.focus();
-      flashStatus(`Saved ID ${id} (Row #${rowData.length}) — Incentive: ${incentive.toFixed(2)}`);
+      flashStatus(`Saved ID ${id} to Google Sheet — Incentive: ${incentive.toFixed(2)}`);
 
-      if (SHEET_WEBAPP_URL) {
-        fetch(SHEET_WEBAPP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "saveRow", row: newRow })
-        }).catch(() => {});
-      }
+      await postToGoogleSheet({ action: "saveRow", row: newRow });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     }
 
     function normalizeSheetRow(rawObj) {
@@ -1462,56 +1445,72 @@
       };
     }
 
-    async function loadFromGoogleSheet() {
-      if (!SHEET_WEBAPP_URL) return;
+    async function loadFromGoogleSheet(forceRefresh = false) {
+      if (!SHEET_WEBAPP_URL || isSyncing) return;
+      isSyncing = true;
       try {
-        const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
+        const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
         if (!data || typeof data !== "object") return;
 
-        let changed = false;
+        const sig = JSON.stringify({
+          r: data.rows || [],
+          a: data.admin || [],
+          o: data.operators || []
+        });
+
+        if (!forceRefresh && sig === lastSheetSignature) {
+          return;
+        }
+        lastSheetSignature = sig;
+
         if (Array.isArray(data.operations)) {
           sheetOperations = data.operations.map((op) => String(op || "").trim()).filter(Boolean);
         }
-        if (Array.isArray(data.admin) && data.admin.length > 0) {
-          const mergedAdmin = [...adminData];
-          data.admin.forEach((d) => {
-            const st = String(d.style || "").trim();
-            const pr = String(d.process || "").trim();
-            const val = parseFloat(d.smv);
-            if (!st || !pr || isNaN(val)) return;
-            const existingIdx = mergedAdmin.findIndex(
-              (m) => String(m.style).trim() === st && String(m.process).trim() === pr
-            );
-            if (existingIdx >= 0) {
-              mergedAdmin[existingIdx].smv = val;
-            } else {
-              mergedAdmin.push({ style: st, process: pr, smv: val });
-            }
-          });
-          adminData = mergedAdmin;
-          changed = true;
+
+        if (Array.isArray(data.admin)) {
+          adminData = data.admin
+            .map((d) => ({
+              style: String(d.style || "").trim(),
+              process: String(d.process || "").trim(),
+              smv: parseFloat(d.smv) || 0
+            }))
+            .filter((d) => d.style && d.process);
         }
-        if (Array.isArray(data.operators) && data.operators.length > 0) {
-          opData = data.operators;
-          changed = true;
+
+        if (Array.isArray(data.operators)) {
+          opData = data.operators
+            .map((o) => ({
+              id: String(o.id || "").trim(),
+              name: String(o.name || "").trim(),
+              dep: String(o.dep || "").trim(),
+              line: String(o.line || "").trim(),
+              jobtype: String(o.jobtype || "").trim()
+            }))
+            .filter((o) => o.id);
         }
-        if (Array.isArray(data.rows) && data.rows.length > 0) {
-          const parsedRows = data.rows.map(normalizeSheetRow).filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
-          if (parsedRows.length > 0) {
-            rowData = parsedRows;
-            if (sheetOperations.length === 0) {
-              sheetOperations = [...new Set(parsedRows.map((r) => r.operation).filter(Boolean))];
-            }
-            changed = true;
+
+        if (Array.isArray(data.rows)) {
+          rowData = data.rows
+            .map(normalizeSheetRow)
+            .filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
+          if (sheetOperations.length === 0) {
+            sheetOperations = [...new Set(rowData.map((r) => r.operation).filter(Boolean))];
           }
         }
-        if (changed) {
-          saveState();
-        }
+
         if (accessMode) syncLiveUI();
-      } catch (err) {}
+      } catch (err) {
+      } finally {
+        isSyncing = false;
+      }
     }
+
+    setInterval(() => {
+      if (accessMode) {
+        loadFromGoogleSheet(false);
+      }
+    }, 1000);
 
     function flashStatus(msg, isWarn = false) {
       const el = document.getElementById("save-indicator");
@@ -1534,7 +1533,7 @@
       container.appendChild(row);
     });
 
-    document.getElementById("btn-save-admin-bulk").addEventListener("click", () => {
+    document.getElementById("btn-save-admin-bulk").addEventListener("click", async () => {
       const styleVal = document.getElementById("admin-bulk-style").value.trim();
       if (!styleVal) {
         alert("Please enter a Style number first.");
@@ -1566,7 +1565,6 @@
         return;
       }
 
-      saveState();
       activeExpandedStyle = styleVal;
       syncLiveUI();
 
@@ -1577,7 +1575,9 @@
           <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
         </div>
       `;
-      flashStatus(`Saved ${addedCount} process(es) for Style ${styleVal} — Entry File updated in <1s!`);
+      flashStatus(`Saved ${addedCount} process(es) for Style ${styleVal} to Google Sheet!`);
+      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     });
 
     document.getElementById("admin-search-style").addEventListener("input", renderAdminStyleGroups);
@@ -1653,7 +1653,7 @@
       renderAdminStyleGroups();
     };
 
-    window.updateAdminProcessAndSmv = function (globalIdx) {
+    window.updateAdminProcessAndSmv = async function (globalIdx) {
       const procEl = document.getElementById(`edit-proc-${globalIdx}`);
       const smvEl = document.getElementById(`edit-smv-${globalIdx}`);
       const newProc = procEl.value.trim();
@@ -1672,7 +1672,6 @@
       const st = adminData[globalIdx].style;
       adminData[globalIdx].process = newProc;
       adminData[globalIdx].smv = newSmv;
-      saveState();
 
       if (styleInput.value.trim() === String(st).trim()) {
         populateOperationsForStyle(styleInput.value, false);
@@ -1682,16 +1681,19 @@
 
       renderAdminStyleGroups();
       refreshStyleDatalist();
-      flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv}) in <1s!`);
+      flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv}) in Google Sheet!`);
+      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     };
 
-    window.deleteAdmin = function (idx) {
+    window.deleteAdmin = async function (idx) {
       adminData.splice(idx, 1);
-      saveState();
       syncLiveUI();
+      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     };
 
-    document.getElementById("btn-import-excel-paste").addEventListener("click", () => {
+    document.getElementById("btn-import-excel-paste").addEventListener("click", async () => {
       const rawText = document.getElementById("excel-paste-area").value.trim();
       if (!rawText) {
         alert("Please paste data copied from Excel first.");
@@ -1722,16 +1724,17 @@
       });
 
       if (importedCount > 0) {
-        saveState();
         renderOperatorTable();
         document.getElementById("excel-paste-area").value = "";
-        alert(`${importedCount} operators imported successfully from Excel!`);
+        alert(`${importedCount} operators imported & synced to Google Sheet!`);
+        await postToGoogleSheet({ action: "syncOperators", operators: opData });
+        setTimeout(() => loadFromGoogleSheet(true), 700);
       } else {
         alert("No valid rows found. Make sure columns are: ID, Name, Dept, Line, JobType.");
       }
     });
 
-    document.getElementById("op-add-form").addEventListener("submit", (e) => {
+    document.getElementById("op-add-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("op-id").value.trim();
       const name = document.getElementById("op-name").value.trim();
@@ -1747,9 +1750,10 @@
         opData.push({ id, name, dep, line, jobtype });
       }
 
-      saveState();
       renderOperatorTable();
       e.target.reset();
+      await postToGoogleSheet({ action: "syncOperators", operators: opData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     });
 
     function renderOperatorTable() {
@@ -1767,22 +1771,24 @@
       `).join("");
     }
 
-    window.deleteOp = function (idx) {
+    window.deleteOp = async function (idx) {
       opData.splice(idx, 1);
-      saveState();
       renderOperatorTable();
+      await postToGoogleSheet({ action: "syncOperators", operators: opData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     };
 
-    window.deleteRowEntry = function (globalRowIdx) {
+    window.deleteRowEntry = async function (globalRowIdx) {
       const target = rowData[globalRowIdx];
       if (!target) return;
       if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
         return;
       }
       rowData.splice(globalRowIdx, 1);
-      saveState();
       syncLiveUI();
-      flashStatus(`Deleted entry for ID ${target.id}`);
+      flashStatus(`Deleted entry for ID ${target.id} from Google Sheet`);
+      await postToGoogleSheet({ action: "replaceRows", rows: rowData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     };
 
     function getRowExactSmv(r) {
@@ -1917,7 +1923,7 @@
     }
 
     function buildMonthlyMatrix(selectedYM, searchQuery) {
-      const ym = selectedYM || "2026-11";
+      const ym = selectedYM || todayISO.slice(0, 7);
       const searchQ = (searchQuery || "").trim().toLowerCase();
       const days = getDaysInMonth(ym);
 
@@ -2094,7 +2100,7 @@
     document.getElementById("share-search-input").addEventListener("input", renderShareView);
 
     function renderShareView() {
-      const sMonth = document.getElementById("share-month-picker").value || "2026-11";
+      const sMonth = document.getElementById("share-month-picker").value || todayISO.slice(0, 7);
       const sDate = document.getElementById("share-date-picker").value;
       const q = document.getElementById("share-search-input").value.trim().toLowerCase();
 
@@ -2163,7 +2169,7 @@
     });
 
     document.getElementById("btn-share-download-all").addEventListener("click", () => {
-      const sMonth = document.getElementById("share-month-picker").value || "2026-11";
+      const sMonth = document.getElementById("share-month-picker").value || todayISO.slice(0, 7);
       const q = document.getElementById("share-search-input").value;
       const { operators } = buildMonthlyMatrix(sMonth, q);
       if (operators.length === 0) return alert("No data found for this month.");
@@ -2239,12 +2245,14 @@
       return s;
     }
 
-    document.getElementById("btn-load-sample").addEventListener("click", () => {
+    document.getElementById("btn-load-sample").addEventListener("click", async () => {
       adminData = JSON.parse(JSON.stringify(INITIAL_SAMPLE_ADMIN));
       opData = JSON.parse(JSON.stringify(INITIAL_SAMPLE_OP));
-      saveState();
       syncLiveUI();
-      flashStatus("Loaded sample Admin & Operator Info data");
+      flashStatus("Loaded sample Admin & Operator Info to Google Sheet");
+      await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
+      await postToGoogleSheet({ action: "syncOperators", operators: opData });
+      setTimeout(() => loadFromGoogleSheet(true), 700);
     });
 
     function updateSummary() {
@@ -2284,8 +2292,6 @@
       renderShareView();
       updateSummary();
     }
-
-    loadFromGoogleSheet();
   </script>
 </body>
 </html>
