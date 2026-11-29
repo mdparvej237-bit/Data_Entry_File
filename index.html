@@ -200,7 +200,7 @@
       display: grid;
       grid-template-columns: 235px minmax(680px, 1fr) 255px;
       gap: 12px;
-      align-items: stretch;
+      align-items: start;
       width: 100%;
     }
 
@@ -214,7 +214,6 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      height: 100%;
     }
 
     .analytics-card {
@@ -225,7 +224,6 @@
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
-      flex: 1;
     }
 
     .analytics-card.half-card {
@@ -249,7 +247,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      flex: 1;
+      max-height: 430px;
       overflow-y: auto;
     }
 
@@ -296,7 +294,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      flex: 1;
       justify-content: flex-start;
     }
 
@@ -374,11 +371,10 @@
       color: #1e3a8a;
     }
 
-    /* ================= ENTRY FILE SHEET ================= */
+    /* ================= ENTRY FILE SHEET (SHIFTED UP BY 2.5CM) ================= */
     .outer-sheet {
       width: 100%;
-      height: 100%;
-      margin: 0 auto;
+      margin: -2.5cm auto 0;
       background-color: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
@@ -387,6 +383,14 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 1200px) {
+      .outer-sheet {
+        margin-top: 0;
+      }
     }
 
     .inner-frame {
@@ -545,6 +549,90 @@
       background-color: var(--status-ok-bg);
       color: var(--status-ok-txt);
       font-size: 19px;
+    }
+
+    /* ================= DATE-WISE EFFICIENCY GRAPH SECTION ================= */
+    .date-eff-graph-card {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      width: 100%;
+    }
+
+    .date-eff-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .date-eff-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .date-eff-chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .date-eff-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 165px;
+      padding: 12px 8px 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .date-eff-col {
+      flex: 1 1 56px;
+      min-width: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .date-eff-pct-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .date-eff-track {
+      width: 28px;
+      height: 110px;
+      background: #e2e8f0;
+      border-radius: 5px 5px 0 0;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .date-eff-bar {
+      width: 100%;
+      background: linear-gradient(180deg, #0d9488, #1e3a8a);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .date-eff-date-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
     }
 
     .btn {
@@ -928,7 +1016,7 @@
           </div>
         </div>
 
-        <!-- CENTER: ENTRY SHEET -->
+        <!-- CENTER: ENTRY SHEET (SHIFTED UP BY 2.5CM) -->
         <div class="outer-sheet">
           <div class="inner-frame">
             <div class="main-title">Linkers Individual Incentive</div>
@@ -1102,6 +1190,19 @@
             <div class="op-rank-list" id="top5-low-list">
               <div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: DATE-WISE EFFICIENCY GRAPH -->
+      <div class="date-eff-graph-card">
+        <div class="date-eff-header">
+          <div class="date-eff-title">Date-Wise Efficiency Graph (Efficiency % by Date)</div>
+          <span class="status-note" id="date-eff-summary">Formula: Total SAH / Total WH × 100</span>
+        </div>
+        <div class="date-eff-chart-wrap">
+          <div class="date-eff-bars" id="date-wise-efficiency-bars">
+            <div class="status-note" style="width:100%; text-align:center; padding: 24px 8px;">No date-wise efficiency data yet</div>
           </div>
         </div>
       </div>
@@ -1770,6 +1871,71 @@
               </div>
             `).join("");
       }
+
+      renderDateWiseEfficiencyGraph();
+    }
+
+    function renderDateWiseEfficiencyGraph() {
+      const barsContainer = document.getElementById("date-wise-efficiency-bars");
+      const summaryEl = document.getElementById("date-eff-summary");
+      if (!barsContainer) return;
+
+      if (!rowData.length) {
+        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 24px 8px;">No date-wise efficiency data yet</div>`;
+        if (summaryEl) summaryEl.textContent = "Formula: Total SAH / Total WH × 100";
+        return;
+      }
+
+      const dateMap = new Map();
+      rowData.forEach((r) => {
+        const dKey = normalizeDateISO(r.date);
+        if (!dKey) return;
+        const smvExact = getRowExactSmv(r);
+        const out = parseFloat(r.output) || 0;
+        const wh = parseFloat(r.wh) || 0;
+        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
+
+        if (!dateMap.has(dKey)) {
+          dateMap.set(dKey, { date: dKey, sah: 0, wh: 0 });
+        }
+        const cur = dateMap.get(dKey);
+        cur.sah += sah;
+        cur.wh += wh;
+      });
+
+      const sortedDates = Array.from(dateMap.values())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map((d) => ({
+          ...d,
+          eff: d.wh > 0 ? (d.sah / d.wh) * 100 : 0
+        }));
+
+      if (!sortedDates.length) {
+        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 24px 8px;">No date-wise efficiency data yet</div>`;
+        return;
+      }
+
+      const maxEff = Math.max(...sortedDates.map((d) => d.eff), 100);
+      if (summaryEl) {
+        const avgAll = sortedDates.reduce((s, d) => s + d.eff, 0) / sortedDates.length;
+        summaryEl.textContent = `${sortedDates.length} Date(s) | Avg Efficiency: ${avgAll.toFixed(1)}%`;
+      }
+
+      barsContainer.innerHTML = sortedDates.map((item) => {
+        const heightPct = Math.max(4, Math.min(100, (item.eff / maxEff) * 100));
+        const shortDate = item.date.length >= 10
+          ? `${item.date.slice(8, 10)}/${item.date.slice(5, 7)}`
+          : item.date;
+        return `
+          <div class="date-eff-col" title="${escapeHtml(item.date)}: ${item.eff.toFixed(1)}% (SAH ${item.sah.toFixed(2)} / WH ${item.wh})">
+            <div class="date-eff-pct-label">${item.eff.toFixed(1)}%</div>
+            <div class="date-eff-track">
+              <div class="date-eff-bar" style="height: ${heightPct.toFixed(1)}%;"></div>
+            </div>
+            <div class="date-eff-date-label">${escapeHtml(shortDate)}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     async function postToGoogleSheet(payload) {
