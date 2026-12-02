@@ -1323,14 +1323,15 @@
         <div class="action-row">
           <div>
             <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-            <span class="status-note" style="margin-left: 8px;">SMV is never rounded; syncs to Google Sheet in &lt; 1 second</span>
+            <span class="status-note" style="margin-left: 8px;">Existing Style Only | No Duplicate Process | Exact SMV</span>
           </div>
         </div>
 
         <div class="admin-builder-box">
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
             <label style="font-weight: 700; font-size: 14px;">Style No:</label>
-            <input id="admin-bulk-style" type="text" placeholder="Enter Style (e.g. 1895)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 220px;" />
+            <input id="admin-bulk-style" type="text" list="admin-existing-styles-list" placeholder="Select / Enter Existing Style" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 240px;" />
+            <datalist id="admin-existing-styles-list"></datalist>
             <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
             <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
           </div>
@@ -1507,6 +1508,7 @@
     let accessMode = null;
     let isSyncing = false;
     let lastSheetSignature = "";
+    let localMutationLockUntil = 0;
 
     const todayISO = new Date().toISOString().slice(0, 10);
     document.getElementById("entry-date").value = todayISO;
@@ -1515,11 +1517,41 @@
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
+    function markLocalMutation() {
+      localMutationLockUntil = Date.now() + 2500;
+    }
+
+    function deduplicateAdminList(list) {
+      const seen = new Set();
+      const out = [];
+      (list || []).forEach((d) => {
+        const st = String(d.style || "").trim();
+        const pr = String(d.process || "").trim();
+        const smvNum = parseFloat(d.smv);
+        if (!st || !pr || isNaN(smvNum) || smvNum <= 0) return;
+        const key = `${st.toLowerCase()}||${pr.toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push({ style: st, process: pr, smv: smvNum });
+        }
+      });
+      return out;
+    }
+
+    function hasExistingStyle(styleVal) {
+      const target = String(styleVal || "").trim().toLowerCase();
+      if (!target) return false;
+      const inAdmin = adminData.some((d) => String(d.style || "").trim().toLowerCase() === target);
+      const inRows = rowData.some((r) => String(r.style || "").trim().toLowerCase() === target);
+      return inAdmin || inRows;
+    }
+
     function getAdminSmvExact(styleVal, processVal) {
-      const st = String(styleVal || "").trim();
-      const pr = String(processVal || "").trim();
+      const st = String(styleVal || "").trim().toLowerCase();
+      const pr = String(processVal || "").trim().toLowerCase();
+      if (!st || !pr) return null;
       const match = adminData.find(
-        (d) => String(d.style).trim() === st && String(d.process).trim() === pr
+        (d) => String(d.style).trim().toLowerCase() === st && String(d.process).trim().toLowerCase() === pr
       );
       if (match && match.smv !== "" && !isNaN(parseFloat(match.smv))) {
         return parseFloat(match.smv);
@@ -1730,25 +1762,46 @@
 
     function refreshStyleDatalist() {
       const dl = document.getElementById("style-datalist");
-      const uniqueStyles = [...new Set(adminData.map((d) => String(d.style).trim()).filter(Boolean))];
-      dl.innerHTML = uniqueStyles.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
+      const admDl = document.getElementById("admin-existing-styles-list");
+      const allStyles = [
+        ...adminData.map((d) => String(d.style).trim()),
+        ...rowData.map((r) => String(r.style).trim())
+      ].filter(Boolean);
+      const uniqueStyles = [...new Set(allStyles)];
+      const opts = uniqueStyles.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
+      if (dl) dl.innerHTML = opts;
+      if (admDl) admDl.innerHTML = opts;
     }
 
     function populateOperationsForStyle(styleVal, preserveSelection = true) {
-      const cleanStyle = String(styleVal).trim();
+      const cleanStyle = String(styleVal).trim().toLowerCase();
       const prevSelected = preserveSelection ? opSelect.value : "";
-      const matches = adminData.filter((d) => String(d.style).trim() === cleanStyle);
-      const styleProcs = matches.map((m) => String(m.process).trim()).filter(Boolean);
-      const uniqueProcs = [...new Set(styleProcs.length > 0 ? styleProcs : sheetOperations)];
+
+      if (!cleanStyle) {
+        opSelect.innerHTML = `<option value="">-- Select Process --</option>`;
+        document.getElementById("entry-smv").value = 0;
+        recalculateEntry();
+        return;
+      }
+
+      const matches = adminData.filter((d) => String(d.style).trim().toLowerCase() === cleanStyle);
+      const styleProcs = [...new Set(matches.map((m) => String(m.process).trim()).filter(Boolean))];
+
+      if (styleProcs.length === 0) {
+        opSelect.innerHTML = `<option value="">-- Style Not Found (No Process) --</option>`;
+        document.getElementById("entry-smv").value = 0;
+        recalculateEntry();
+        return;
+      }
 
       opSelect.innerHTML = `<option value="">-- Select Process --</option>` +
-        uniqueProcs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+        styleProcs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
 
-      if (prevSelected && uniqueProcs.includes(prevSelected)) {
+      if (prevSelected && styleProcs.includes(prevSelected)) {
         opSelect.value = prevSelected;
         applySmvFromAdmin();
-      } else if (uniqueProcs.length === 1) {
-        opSelect.value = uniqueProcs[0];
+      } else if (styleProcs.length === 1) {
+        opSelect.value = styleProcs[0];
         applySmvFromAdmin();
       } else {
         document.getElementById("entry-smv").value = 0;
@@ -1759,10 +1812,16 @@
     function applySmvFromAdmin() {
       const cleanStyle = styleInput.value.trim();
       const cleanProc = opSelect.value.trim();
-      if (!cleanStyle || !cleanProc) return;
+      if (!cleanStyle || !cleanProc) {
+        document.getElementById("entry-smv").value = 0;
+        recalculateEntry();
+        return;
+      }
       const exactSmv = getAdminSmvExact(cleanStyle, cleanProc);
       if (exactSmv !== null) {
         document.getElementById("entry-smv").value = exactSmv;
+      } else {
+        document.getElementById("entry-smv").value = 0;
       }
       recalculateEntry();
     }
@@ -2042,6 +2101,13 @@
         return;
       }
 
+      const style = styleInput.value.trim();
+      if (!style) {
+        flashStatus("Style is empty — select an existing Style first", true);
+        styleInput.focus();
+        return;
+      }
+
       const operation = opSelect.value.trim();
       if (!operation) {
         flashStatus("Select an Operation first", true);
@@ -2049,16 +2115,18 @@
         return;
       }
 
+      const adminExact = getAdminSmvExact(style, operation);
+      if (adminExact === null) {
+        flashStatus(`Style "${style}" or Operation "${operation}" not found in Admin SMV`, true);
+        return;
+      }
+
       const dateVal = document.getElementById("entry-date").value.trim();
-      const name = document.getElementById("entry-name").value.trim();
+      const name = resolveOperatorName(id, document.getElementById("entry-name").value.trim());
       const dep = document.getElementById("entry-dep").value.trim();
       const jobtype = document.getElementById("entry-jobtype").value.trim();
       const line = document.getElementById("entry-line").value.trim();
-      const style = styleInput.value.trim();
-
-      const adminExact = getAdminSmvExact(style, operation);
-      const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
-      const smv = adminExact !== null ? adminExact : (isNaN(smvInputVal) ? 0 : smvInputVal);
+      const smv = adminExact;
 
       const output = parseFloat(document.getElementById("entry-output").value) || 0;
       const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
@@ -2071,16 +2139,6 @@
       const extraSah = clockHour > 0 ? Math.max(0, sah - (clockHour * 0.70)) : 0;
       const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
       const extra = Math.max(0, Number((output - tgt).toFixed(2)));
-
-      if (style && operation && !isNaN(smvInputVal) && smvInputVal > 0 && adminExact === null) {
-        const idx = adminData.findIndex(
-          (d) => String(d.style).trim() === style && String(d.process).trim() === operation
-        );
-        if (idx >= 0) {
-          adminData[idx].smv = smvInputVal;
-          postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-        }
-      }
 
       const newRow = {
         date: dateVal,
@@ -2101,6 +2159,7 @@
         incentive
       };
 
+      markLocalMutation();
       rowData.push(newRow);
       syncLiveUI();
 
@@ -2118,7 +2177,7 @@
       flashStatus(`Saved ID ${id} to Google Sheet — Incentive: ${incentive.toFixed(2)}`);
 
       await postToGoogleSheet({ action: "saveRow", row: newRow });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     }
 
     function normalizeSheetRow(rawObj) {
@@ -2161,6 +2220,7 @@
 
     async function loadFromGoogleSheet(forceRefresh = false) {
       if (!SHEET_WEBAPP_URL || isSyncing) return;
+      if (!forceRefresh && Date.now() < localMutationLockUntil) return;
       isSyncing = true;
       try {
         const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now(), { cache: "no-store" });
@@ -2183,17 +2243,14 @@
         }
 
         if (Array.isArray(data.admin)) {
-          adminData = data.admin
-            .map((d) => ({
-              style: String(d.style || "").trim(),
-              process: String(d.process || "").trim(),
-              smv: parseFloat(d.smv) || 0
-            }))
-            .filter((d) => d.style && d.process);
+          const parsedAdmin = deduplicateAdminList(data.admin);
+          if (parsedAdmin.length > 0 || adminData.length === 0) {
+            adminData = parsedAdmin;
+          }
         }
 
         if (Array.isArray(data.operators)) {
-          opData = data.operators
+          const parsedOps = data.operators
             .map((o) => ({
               id: String(o.id || "").trim(),
               name: String(o.name || "").trim(),
@@ -2202,6 +2259,9 @@
               jobtype: String(o.jobtype || "").trim()
             }))
             .filter((o) => o.id);
+          if (parsedOps.length > 0 || opData.length === 0) {
+            opData = parsedOps;
+          }
         }
 
         if (Array.isArray(data.rows)) {
@@ -2223,6 +2283,9 @@
     setInterval(() => {
       if (accessMode) {
         loadFromGoogleSheet(false);
+        // Also ensure instant 1s UI reflection for any typed ID or active style
+        if (idInput.value.trim()) applyOperatorLookup();
+        renderEntryAnalytics();
       }
     }, 1000);
 
@@ -2250,36 +2313,62 @@
     document.getElementById("btn-save-admin-bulk").addEventListener("click", async () => {
       const styleVal = document.getElementById("admin-bulk-style").value.trim();
       if (!styleVal) {
-        alert("Please enter a Style number first.");
+        alert("Please select or enter an existing Style number first.");
+        return;
+      }
+
+      if (!hasExistingStyle(styleVal)) {
+        alert(`Style "${styleVal}" does not match any existing style. New process cannot be added for a non-matching style.`);
         return;
       }
 
       const procInputs = document.querySelectorAll(".dyn-proc-name");
       const smvInputs = document.querySelectorAll(".dyn-proc-smv");
       let addedCount = 0;
+      let duplicateSkipped = 0;
+      const batchSeen = new Set();
 
       procInputs.forEach((pInput, idx) => {
         const procName = pInput.value.trim();
         const smvExact = parseFloat(smvInputs[idx].value);
         if (procName && !isNaN(smvExact) && smvExact > 0) {
+          const normKey = `${styleVal.toLowerCase()}||${procName.toLowerCase()}`;
+          if (batchSeen.has(normKey)) {
+            duplicateSkipped++;
+            return;
+          }
+          batchSeen.add(normKey);
+
           const existingIdx = adminData.findIndex(
-            (d) => String(d.style).trim() === styleVal && String(d.process).trim() === procName
+            (d) =>
+              String(d.style).trim().toLowerCase() === styleVal.toLowerCase() &&
+              String(d.process).trim().toLowerCase() === procName.toLowerCase()
           );
           if (existingIdx >= 0) {
-            adminData[existingIdx].smv = smvExact;
+            duplicateSkipped++;
           } else {
             adminData.push({ style: styleVal, process: procName, smv: smvExact });
+            addedCount++;
           }
-          addedCount++;
         }
       });
 
+      adminData = deduplicateAdminList(adminData);
+
       if (addedCount === 0) {
-        alert("Please enter at least one valid Process and SMV.");
+        alert(
+          duplicateSkipped > 0
+            ? "Duplicate process for this style is not allowed!"
+            : "Please enter at least one valid Process and SMV."
+        );
         return;
       }
 
+      markLocalMutation();
       activeExpandedStyle = styleVal;
+      if (styleInput.value.trim().toLowerCase() === styleVal.toLowerCase()) {
+        populateOperationsForStyle(styleInput.value, true);
+      }
       syncLiveUI();
 
       document.getElementById("admin-bulk-style").value = "";
@@ -2289,9 +2378,12 @@
           <input type="number" step="any" class="dyn-proc-smv" placeholder="SMV (Exact, e.g. 0.35)" style="width: 170px;" />
         </div>
       `;
-      flashStatus(`Saved ${addedCount} process(es) for Style ${styleVal} to Google Sheet!`);
+      flashStatus(
+        `Saved ${addedCount} unique process(es) for Style ${styleVal}` +
+        (duplicateSkipped > 0 ? ` (${duplicateSkipped} duplicate skipped)` : "")
+      );
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     });
 
     document.getElementById("admin-search-style").addEventListener("input", renderAdminStyleGroups);
@@ -2388,29 +2480,52 @@
         return;
       }
 
-      const oldProc = adminData[globalIdx].process;
-      const st = adminData[globalIdx].style;
+      const currentItem = adminData[globalIdx];
+      if (!currentItem) return;
+      const st = String(currentItem.style).trim();
+      const oldProc = String(currentItem.process).trim();
+
+      const dupExists = adminData.some(
+        (d, i) =>
+          i !== globalIdx &&
+          String(d.style).trim().toLowerCase() === st.toLowerCase() &&
+          String(d.process).trim().toLowerCase() === newProc.toLowerCase()
+      );
+      if (dupExists) {
+        alert(`Process "${newProc}" already exists for Style "${st}". Duplicate process not allowed.`);
+        return;
+      }
+
+      markLocalMutation();
       adminData[globalIdx].process = newProc;
       adminData[globalIdx].smv = newSmv;
+      adminData = deduplicateAdminList(adminData);
 
-      if (styleInput.value.trim() === String(st).trim()) {
+      if (styleInput.value.trim().toLowerCase() === st.toLowerCase()) {
         populateOperationsForStyle(styleInput.value, false);
         opSelect.value = newProc;
         applySmvFromAdmin();
       }
 
-      renderAdminStyleGroups();
-      refreshStyleDatalist();
-      flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv}) in Google Sheet!`);
+      syncLiveUI();
+      flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv})`);
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     };
 
     window.deleteAdmin = async function (idx) {
+      const target = adminData[idx];
+      if (!target) return;
+      markLocalMutation();
       adminData.splice(idx, 1);
+      adminData = deduplicateAdminList(adminData);
+      if (styleInput.value.trim().toLowerCase() === String(target.style).trim().toLowerCase()) {
+        populateOperationsForStyle(styleInput.value, false);
+      }
       syncLiveUI();
+      flashStatus(`Deleted process "${target.process}" from Style "${target.style}"`);
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     };
 
     document.getElementById("btn-import-excel-paste").addEventListener("click", async () => {
@@ -2444,11 +2559,12 @@
       });
 
       if (importedCount > 0) {
-        renderOperatorTable();
+        markLocalMutation();
         document.getElementById("excel-paste-area").value = "";
-        alert(`${importedCount} operators imported & synced to Google Sheet!`);
+        syncLiveUI();
+        alert(`${importedCount} operators imported & available in Entry Sheet!`);
         await postToGoogleSheet({ action: "syncOperators", operators: opData });
-        setTimeout(() => loadFromGoogleSheet(true), 700);
+        setTimeout(() => loadFromGoogleSheet(true), 1200);
       } else {
         alert("No valid rows found. Make sure columns are: ID, Name, Dept, Line, JobType.");
       }
@@ -2470,10 +2586,12 @@
         opData.push({ id, name, dep, line, jobtype });
       }
 
-      renderOperatorTable();
+      markLocalMutation();
       e.target.reset();
+      syncLiveUI();
+      flashStatus(`Operator ${id} (${name}) updated in Entry Sheet`);
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     });
 
     function renderOperatorTable() {
@@ -2492,10 +2610,11 @@
     }
 
     window.deleteOp = async function (idx) {
+      markLocalMutation();
       opData.splice(idx, 1);
-      renderOperatorTable();
+      syncLiveUI();
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     };
 
     window.deleteRowEntry = async function (globalRowIdx) {
@@ -2504,11 +2623,12 @@
       if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
         return;
       }
+      markLocalMutation();
       rowData.splice(globalRowIdx, 1);
       syncLiveUI();
       flashStatus(`Deleted entry for ID ${target.id} from Google Sheet`);
       await postToGoogleSheet({ action: "replaceRows", rows: rowData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     };
 
     function getRowExactSmv(r) {
@@ -2966,13 +3086,14 @@
     }
 
     document.getElementById("btn-load-sample").addEventListener("click", async () => {
-      adminData = JSON.parse(JSON.stringify(INITIAL_SAMPLE_ADMIN));
+      markLocalMutation();
+      adminData = deduplicateAdminList(INITIAL_SAMPLE_ADMIN);
       opData = JSON.parse(JSON.stringify(INITIAL_SAMPLE_OP));
       syncLiveUI();
       flashStatus("Loaded sample Admin & Operator Info to Google Sheet");
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 700);
+      setTimeout(() => loadFromGoogleSheet(true), 1200);
     });
 
     function updateSummary() {
@@ -3002,8 +3123,10 @@
     }
 
     function syncLiveUI() {
+      adminData = deduplicateAdminList(adminData);
       refreshStyleDatalist();
       populateOperationsForStyle(styleInput.value, true);
+      applyOperatorLookup();
       updateTopEnteredWH();
       renderAdminStyleGroups();
       renderOperatorTable();
