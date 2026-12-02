@@ -1374,11 +1374,11 @@
         </div>
 
         <form class="inline-form" id="op-add-form">
-          <input id="op-id" type="text" placeholder="ID No." required />
-          <input id="op-name" type="text" placeholder="Operator Name" required />
-          <input id="op-dep" type="text" placeholder="Dept" />
-          <input id="op-line" type="text" placeholder="Line" required />
-          <input id="op-jobtype" type="text" placeholder="JobType" required />
+          <input id="op-id" class="op-form-field" type="text" placeholder="ID No." required />
+          <input id="op-name" class="op-form-field" type="text" placeholder="Operator Name" required />
+          <input id="op-dep" class="op-form-field" type="text" placeholder="Dept" />
+          <input id="op-line" class="op-form-field" type="text" placeholder="Line" required />
+          <input id="op-jobtype" class="op-form-field" type="text" placeholder="JobType" required />
           <button type="submit" class="btn btn-save">Add / Update Single Operator</button>
         </form>
 
@@ -1518,7 +1518,17 @@
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
     function markLocalMutation() {
-      localMutationLockUntil = Date.now() + 2500;
+      localMutationLockUntil = Date.now() + 3000;
+    }
+
+    function isUserTypingInOperatorForm() {
+      const active = document.activeElement;
+      if (active && active.classList && active.classList.contains("op-form-field")) {
+        return true;
+      }
+      const typedId = document.getElementById("op-id")?.value.trim() || "";
+      const typedName = document.getElementById("op-name")?.value.trim() || "";
+      return Boolean(typedId || typedName);
     }
 
     function deduplicateAdminList(list) {
@@ -1780,7 +1790,7 @@
       const styleProcs = [...new Set(matches.map((m) => String(m.process).trim()).filter(Boolean))];
 
       if (styleProcs.length === 0) {
-        opSelect.innerHTML = `<option value="">-- Style Not Found (No Process) --</option>`;
+        opSelect.innerHTML = `<option value="">-- Style Not Found (Add Style in Admin) --</option>`;
         document.getElementById("entry-smv").value = 0;
         recalculateEntry();
         return;
@@ -2166,7 +2176,7 @@
       flashStatus(`Saved ID ${id} to Google Sheet — Incentive: ${incentive.toFixed(2)}`);
 
       await postToGoogleSheet({ action: "saveRow", row: newRow });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     }
 
     function normalizeSheetRow(rawObj) {
@@ -2209,7 +2219,9 @@
 
     async function loadFromGoogleSheet(forceRefresh = false) {
       if (!SHEET_WEBAPP_URL || isSyncing) return;
-      if (!forceRefresh && Date.now() < localMutationLockUntil) return;
+      if (!forceRefresh && (Date.now() < localMutationLockUntil || isUserTypingInOperatorForm())) {
+        return;
+      }
       isSyncing = true;
       try {
         const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now(), { cache: "no-store" });
@@ -2238,7 +2250,7 @@
           }
         }
 
-        if (Array.isArray(data.operators)) {
+        if (Array.isArray(data.operators) && !isUserTypingInOperatorForm()) {
           const parsedOps = data.operators
             .map((o) => ({
               id: String(o.id || "").trim(),
@@ -2366,7 +2378,7 @@
         (duplicateSkipped > 0 ? ` (${duplicateSkipped} duplicate skipped)` : "")
       );
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     });
 
     document.getElementById("admin-search-style").addEventListener("input", renderAdminStyleGroups);
@@ -2493,7 +2505,7 @@
       syncLiveUI();
       flashStatus(`Updated "${oldProc}" -> "${newProc}" (SMV: ${newSmv})`);
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     };
 
     window.deleteAdmin = async function (idx) {
@@ -2508,8 +2520,22 @@
       syncLiveUI();
       flashStatus(`Deleted process "${target.process}" from Style "${target.style}"`);
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     };
+
+    // Instant live preview/save in Operator Info when ID is entered
+    document.getElementById("op-id").addEventListener("input", () => {
+      markLocalMutation();
+      const idVal = document.getElementById("op-id").value.trim();
+      if (!idVal) return;
+      const existing = opData.find((o) => String(o.id).trim() === idVal);
+      if (existing) {
+        if (!document.getElementById("op-name").value) document.getElementById("op-name").value = existing.name || "";
+        if (!document.getElementById("op-dep").value) document.getElementById("op-dep").value = existing.dep || "";
+        if (!document.getElementById("op-line").value) document.getElementById("op-line").value = existing.line || "";
+        if (!document.getElementById("op-jobtype").value) document.getElementById("op-jobtype").value = existing.jobtype || "";
+      }
+    });
 
     document.getElementById("btn-import-excel-paste").addEventListener("click", async () => {
       const rawText = document.getElementById("excel-paste-area").value.trim();
@@ -2547,7 +2573,7 @@
         syncLiveUI();
         alert(`${importedCount} operators imported & available in Entry Sheet!`);
         await postToGoogleSheet({ action: "syncOperators", operators: opData });
-        setTimeout(() => loadFromGoogleSheet(true), 1200);
+        setTimeout(() => loadFromGoogleSheet(true), 1500);
       } else {
         alert("No valid rows found. Make sure columns are: ID, Name, Dept, Line, JobType.");
       }
@@ -2572,9 +2598,9 @@
       markLocalMutation();
       e.target.reset();
       syncLiveUI();
-      flashStatus(`Operator ${id} (${name}) updated in Entry Sheet`);
+      flashStatus(`Operator ${id} (${name}) saved & available in Entry Sheet`);
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     });
 
     function renderOperatorTable() {
@@ -2597,7 +2623,7 @@
       opData.splice(idx, 1);
       syncLiveUI();
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     };
 
     window.deleteRowEntry = async function (globalRowIdx) {
@@ -2611,7 +2637,7 @@
       syncLiveUI();
       flashStatus(`Deleted entry for ID ${target.id} from Google Sheet`);
       await postToGoogleSheet({ action: "replaceRows", rows: rowData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     };
 
     function getRowExactSmv(r) {
@@ -3076,7 +3102,7 @@
       flashStatus("Loaded sample Admin & Operator Info to Google Sheet");
       await postToGoogleSheet({ action: "syncAdmin", admin: adminData });
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
-      setTimeout(() => loadFromGoogleSheet(true), 1200);
+      setTimeout(() => loadFromGoogleSheet(true), 1500);
     });
 
     function updateSummary() {
