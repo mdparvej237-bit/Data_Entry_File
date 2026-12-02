@@ -519,7 +519,7 @@
     .form-box {
       border: 2px solid var(--inner-border);
       border-radius: 6px;
-      overflow: hidden;
+      overflow: visible;
       background-color: var(--outer-frame);
     }
 
@@ -533,6 +533,7 @@
       color: #0f172a;
       border-bottom: 1px solid #64748b;
       background-color: #e2e8f0;
+      border-radius: 4px 4px 0 0;
     }
 
     table.incentive-grid {
@@ -558,6 +559,49 @@
 
     .bg-amber {
       background-color: var(--cell-amber);
+    }
+
+    .style-cell-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .style-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 210px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2px solid #1e3a5f;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      z-index: 99;
+      text-align: left;
+    }
+
+    .style-dropdown-menu.open {
+      display: block;
+    }
+
+    .style-dropdown-option {
+      padding: 6px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .style-dropdown-option:last-child {
+      border-bottom: none;
+    }
+
+    .style-dropdown-option:hover {
+      background: #bae6fd;
     }
 
     .cell-input,
@@ -1125,7 +1169,18 @@
                   <tr>
                     <td class="bg-blue">Style</td>
                     <td class="bg-blue">
-                      <input id="entry-style" class="cell-input nav-field" data-row="1" data-col="0" list="style-datalist" type="text" />
+                      <div class="style-cell-wrap" id="entry-style-wrap">
+                        <input
+                          id="entry-style"
+                          class="cell-input nav-field"
+                          data-row="1"
+                          data-col="0"
+                          type="text"
+                          autocomplete="off"
+                          placeholder="Select / Type Style"
+                        />
+                        <div class="style-dropdown-menu" id="entry-style-dropdown"></div>
+                      </div>
                     </td>
                     <td class="bg-amber">
                       <input id="entry-line" class="cell-input nav-field" data-row="1" data-col="1" type="text" />
@@ -1267,8 +1322,6 @@
           </div>
         </div>
       </div>
-
-      <datalist id="style-datalist"></datalist>
     </section>
 
     <!-- 2. ROW FILE -->
@@ -1518,7 +1571,7 @@
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
     function markLocalMutation() {
-      localMutationLockUntil = Date.now() + 3000;
+      localMutationLockUntil = Date.now() + 4000;
     }
 
     function isUserTypingInOperatorForm() {
@@ -1546,6 +1599,14 @@
         }
       });
       return out;
+    }
+
+    function getAllKnownStyles() {
+      const combined = [
+        ...adminData.map((d) => String(d.style || "").trim()),
+        ...rowData.map((r) => String(r.style || "").trim())
+      ].filter(Boolean);
+      return [...new Set(combined)];
     }
 
     function getAdminSmvExact(styleVal, processVal) {
@@ -1653,6 +1714,7 @@
 
         if (e.key === "Enter") {
           e.preventDefault();
+          closeStyleDropdown();
           nextR = r + 1;
           let target = document.querySelector(`.nav-field[data-row="${nextR}"][data-col="${nextC}"]`) ||
                        document.querySelector(`.nav-field[data-row="${nextR}"][data-col="0"]`);
@@ -1760,19 +1822,64 @@
     });
 
     const styleInput = document.getElementById("entry-style");
+    const styleDropdownEl = document.getElementById("entry-style-dropdown");
     const opSelect = document.getElementById("entry-operation");
 
+    function renderStyleDropdownMenu(filterAll = false) {
+      const styles = getAllKnownStyles();
+      const typed = filterAll ? "" : styleInput.value.trim().toLowerCase();
+      const matched = typed
+        ? styles.filter((s) => s.toLowerCase().includes(typed))
+        : styles;
+      const listToShow = matched.length > 0 ? matched : styles;
+
+      if (listToShow.length === 0) {
+        styleDropdownEl.innerHTML = `<div class="style-dropdown-option" style="color:#64748b;">No style in Admin yet</div>`;
+      } else {
+        styleDropdownEl.innerHTML = listToShow
+          .map((st) => `<div class="style-dropdown-option" onmousedown="selectStyleFromDropdown('${escapeJs(st)}')">${escapeHtml(st)}</div>`)
+          .join("");
+      }
+    }
+
+    window.selectStyleFromDropdown = function (selectedSt) {
+      styleInput.value = selectedSt;
+      closeStyleDropdown();
+      populateOperationsForStyle(selectedSt, false);
+    };
+
+    function openStyleDropdown(showAll = true) {
+      renderStyleDropdownMenu(showAll);
+      styleDropdownEl.classList.add("open");
+    }
+
+    function closeStyleDropdown() {
+      styleDropdownEl.classList.remove("open");
+    }
+
+    styleInput.addEventListener("focus", () => openStyleDropdown(true));
+    styleInput.addEventListener("click", () => openStyleDropdown(true));
+    styleInput.addEventListener("input", () => {
+      renderStyleDropdownMenu(false);
+      styleDropdownEl.classList.add("open");
+      populateOperationsForStyle(styleInput.value, false);
+    });
+    styleInput.addEventListener("change", () => populateOperationsForStyle(styleInput.value, false));
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("entry-style-wrap");
+      if (wrap && !wrap.contains(e.target)) {
+        closeStyleDropdown();
+      }
+    });
+
     function refreshStyleDatalist() {
-      const dl = document.getElementById("style-datalist");
       const admDl = document.getElementById("admin-existing-styles-list");
-      const allStyles = [
-        ...adminData.map((d) => String(d.style).trim()),
-        ...rowData.map((r) => String(r.style).trim())
-      ].filter(Boolean);
-      const uniqueStyles = [...new Set(allStyles)];
-      const opts = uniqueStyles.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
-      if (dl) dl.innerHTML = opts;
-      if (admDl) admDl.innerHTML = opts;
+      const uniqueStyles = getAllKnownStyles();
+      if (admDl) {
+        admDl.innerHTML = uniqueStyles.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
+      }
+      renderStyleDropdownMenu(!styleDropdownEl.classList.contains("open"));
     }
 
     function populateOperationsForStyle(styleVal, preserveSelection = true) {
@@ -1828,8 +1935,6 @@
       recalculateEntry();
     }
 
-    styleInput.addEventListener("input", () => populateOperationsForStyle(styleInput.value, false));
-    styleInput.addEventListener("change", () => populateOperationsForStyle(styleInput.value, false));
     opSelect.addEventListener("change", applySmvFromAdmin);
 
     document.getElementById("entry-output").addEventListener("input", recalculateEntry);
@@ -2245,7 +2350,7 @@
 
         if (Array.isArray(data.admin)) {
           const parsedAdmin = deduplicateAdminList(data.admin);
-          if (parsedAdmin.length > 0 || adminData.length === 0) {
+          if (Date.now() >= localMutationLockUntil && (parsedAdmin.length > 0 || adminData.length === 0)) {
             adminData = parsedAdmin;
           }
         }
@@ -2260,12 +2365,12 @@
               jobtype: String(o.jobtype || "").trim()
             }))
             .filter((o) => o.id);
-          if (parsedOps.length > 0 || opData.length === 0) {
+          if (Date.now() >= localMutationLockUntil && (parsedOps.length > 0 || opData.length === 0)) {
             opData = parsedOps;
           }
         }
 
-        if (Array.isArray(data.rows)) {
+        if (Array.isArray(data.rows) && Date.now() >= localMutationLockUntil) {
           rowData = data.rows
             .map(normalizeSheetRow)
             .filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
@@ -2415,7 +2520,7 @@
         const isOpen = activeExpandedStyle === styleName || searchQuery.length > 0;
         html += `
           <div class="style-group-card">
-            <div class="style-group-header" onclick="toggleStyleGroup('${escapeHtml(styleName)}')">
+            <div class="style-group-header" onclick="toggleStyleGroup('${escapeJs(styleName)}')">
               <span>${serial++}. Style: <strong>${escapeHtml(styleName)}</strong> (${items.length} Processes)</span>
               <span>${isOpen ? "▲ Hide Processes" : "▼ Click to Change Process / SMV"}</span>
             </div>
@@ -2523,7 +2628,6 @@
       setTimeout(() => loadFromGoogleSheet(true), 1500);
     };
 
-    // Instant live preview/save in Operator Info when ID is entered
     document.getElementById("op-id").addEventListener("input", () => {
       markLocalMutation();
       const idVal = document.getElementById("op-id").value.trim();
@@ -3128,6 +3232,13 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
         .replace(/"/g, "&quot;");
     }
 
