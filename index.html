@@ -2391,7 +2391,7 @@
         incentive
       };
 
-      const entryKey = `${id}||${style.toLowerCase()}||${operation.toLowerCase()}||${output}||${wh}`;
+      const entryKey = `${id}||${dateVal}||${style.toLowerCase()}||${operation.toLowerCase()}||${output}||${wh}`;
       recentSavedEntryKeys.set(entryKey, { date: dateVal, expiresAt: Date.now() + 20000 });
 
       markLocalMutation(15000);
@@ -2432,21 +2432,19 @@
       const effRaw = rawObj.eff !== undefined ? rawObj.eff : "0.0%";
       const incRaw = rawObj.incentive !== undefined ? rawObj.incentive : 0;
 
-      let normDate = normalizeDateISO(dateRaw);
+      const normDate = normalizeDateISO(dateRaw);
       const cleanId = String(idRaw || "").trim();
       const cleanStyle = String(styleRaw || "").trim();
       const cleanOp = String(operationRaw || "").trim();
       const numOut = parseFloat(outputRaw) || 0;
       const numWh = parseFloat(whRaw) || 0;
 
-      const lookupKey = `${cleanId}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
+      const lookupKey = `${cleanId}||${normDate}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
       const lockedEntry = recentSavedEntryKeys.get(lookupKey);
-      if (lockedEntry && Date.now() < lockedEntry.expiresAt) {
-        normDate = lockedEntry.date;
-      }
+      const finalDate = (lockedEntry && Date.now() < lockedEntry.expiresAt) ? lockedEntry.date : normDate;
 
       return {
-        date: normDate,
+        date: finalDate,
         id: cleanId,
         name: String(nameRaw || "").trim(),
         dep: String(depRaw || "").trim(),
