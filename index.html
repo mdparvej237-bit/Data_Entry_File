@@ -1414,7 +1414,7 @@
         <div class="action-row">
           <div>
             <span class="badge">Operator Info</span>
-            <span class="status-note" style="margin-left: 8px;">Copy columns from Excel (ID, Name, Dept, Line, JobType) and paste below</span>
+            <span class="status-note" id="op-count-badge" style="margin-left: 8px;">Total Operators: 0 | Instant Bulk Paste (2000+ supported)</span>
           </div>
         </div>
 
@@ -1555,6 +1555,7 @@
     let rowData = [];
     let adminData = [];
     let opData = [];
+    let opIndexMap = new Map();
     let sheetOperations = [];
     let currentScheme = "Scheeme 1";
     let activeExpandedStyle = null;
@@ -1570,8 +1571,20 @@
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
-    function markLocalMutation() {
-      localMutationLockUntil = Date.now() + 4000;
+    function markLocalMutation(durationMs = 4000) {
+      localMutationLockUntil = Date.now() + durationMs;
+    }
+
+    function rebuildOperatorIndexMap() {
+      opIndexMap = new Map();
+      opData.forEach((o, idx) => {
+        const k = String(o.id || "").trim();
+        if (k) opIndexMap.set(k, idx);
+      });
+      const badge = document.getElementById("op-count-badge");
+      if (badge) {
+        badge.textContent = `Total Operators: ${opData.length} | Instant Bulk Paste (2000+ supported)`;
+      }
     }
 
     function isUserTypingInOperatorForm() {
@@ -1624,7 +1637,8 @@
 
     function resolveOperatorName(idVal, rowName) {
       const cleanId = String(idVal || "").trim();
-      const master = opData.find((o) => String(o.id).trim() === cleanId);
+      const idx = opIndexMap.get(cleanId);
+      const master = idx !== undefined ? opData[idx] : null;
       if (master && String(master.name || "").trim()) return String(master.name).trim();
       if (rowName && String(rowName).trim()) return String(rowName).trim();
       return cleanId ? `ID ${cleanId}` : "Unknown";
@@ -1688,6 +1702,8 @@
 
       if (tabId === "monthly-tab") renderMonthlyReport();
       if (tabId === "share-tab") renderShareView();
+      if (tabId === "operator-tab") renderOperatorTable();
+      if (tabId === "row-file") renderRowTable(document.getElementById("row-filter-date").value);
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1766,7 +1782,8 @@
         statusBox.innerHTML = "Please Check This ID<br>Properly";
         return;
       }
-      const found = opData.find((item) => String(item.id).trim() === idVal);
+      const idx = opIndexMap.get(idVal);
+      const found = idx !== undefined ? opData[idx] : null;
       if (found) {
         document.getElementById("entry-name").value = found.name || "";
         document.getElementById("entry-line").value = found.line || "";
@@ -2632,7 +2649,8 @@
       markLocalMutation();
       const idVal = document.getElementById("op-id").value.trim();
       if (!idVal) return;
-      const existing = opData.find((o) => String(o.id).trim() === idVal);
+      const idx = opIndexMap.get(idVal);
+      const existing = idx !== undefined ? opData[idx] : null;
       if (existing) {
         if (!document.getElementById("op-name").value) document.getElementById("op-name").value = existing.name || "";
         if (!document.getElementById("op-dep").value) document.getElementById("op-dep").value = existing.dep || "";
@@ -2641,18 +2659,20 @@
       }
     });
 
-    document.getElementById("btn-import-excel-paste").addEventListener("click", async () => {
+    document.getElementById("btn-import-excel-paste").addEventListener("click", () => {
       const rawText = document.getElementById("excel-paste-area").value.trim();
       if (!rawText) {
         alert("Please paste data copied from Excel first.");
         return;
       }
 
+      markLocalMutation(9000);
       const lines = rawText.split(/\r?\n/);
       let importedCount = 0;
 
-      lines.forEach((lineStr) => {
-        if (!lineStr.trim()) return;
+      for (let i = 0; i < lines.length; i++) {
+        const lineStr = lines[i];
+        if (!lineStr || !lineStr.trim()) continue;
         const cols = lineStr.includes("\t") ? lineStr.split("\t") : lineStr.split(",");
         const id = (cols[0] || "").trim();
         const name = (cols[1] || "").trim();
@@ -2660,24 +2680,27 @@
         const line = (cols[3] || "").trim();
         const jobtype = (cols[4] || "").trim();
 
-        if (!id || id.toLowerCase() === "id" || id.toLowerCase() === "id no.") return;
+        if (!id || id.toLowerCase() === "id" || id.toLowerCase() === "id no.") continue;
 
-        const existingIdx = opData.findIndex((o) => String(o.id).trim() === id);
-        if (existingIdx >= 0) {
-          opData[existingIdx] = { id, name, dep, line, jobtype };
+        const existingIdx = opIndexMap.get(id);
+        const rec = { id, name, dep, line, jobtype };
+        if (existingIdx !== undefined) {
+          opData[existingIdx] = rec;
         } else {
-          opData.push({ id, name, dep, line, jobtype });
+          opIndexMap.set(id, opData.length);
+          opData.push(rec);
         }
         importedCount++;
-      });
+      }
 
       if (importedCount > 0) {
-        markLocalMutation();
         document.getElementById("excel-paste-area").value = "";
-        syncLiveUI();
-        alert(`${importedCount} operators imported & available in Entry Sheet!`);
-        await postToGoogleSheet({ action: "syncOperators", operators: opData });
-        setTimeout(() => loadFromGoogleSheet(true), 1500);
+        renderOperatorTable();
+        applyOperatorLookup();
+        flashStatus(`${importedCount} operators shown instantly! Syncing to Google Sheet...`);
+        postToGoogleSheet({ action: "syncOperators", operators: opData }).then(() => {
+          flashStatus(`${importedCount} operators synced to Google Sheet!`);
+        });
       } else {
         alert("No valid rows found. Make sure columns are: ID, Name, Dept, Line, JobType.");
       }
@@ -2692,25 +2715,33 @@
       const jobtype = document.getElementById("op-jobtype").value.trim();
       if (!id || !name) return;
 
-      const existingIdx = opData.findIndex((o) => String(o.id).trim() === id);
-      if (existingIdx >= 0) {
-        opData[existingIdx] = { id, name, dep, line, jobtype };
+      const existingIdx = opIndexMap.get(id);
+      const rec = { id, name, dep, line, jobtype };
+      if (existingIdx !== undefined) {
+        opData[existingIdx] = rec;
       } else {
-        opData.push({ id, name, dep, line, jobtype });
+        opIndexMap.set(id, opData.length);
+        opData.push(rec);
       }
 
       markLocalMutation();
       e.target.reset();
-      syncLiveUI();
+      renderOperatorTable();
+      applyOperatorLookup();
       flashStatus(`Operator ${id} (${name}) saved & available in Entry Sheet`);
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
       setTimeout(() => loadFromGoogleSheet(true), 1500);
     });
 
     function renderOperatorTable() {
+      rebuildOperatorIndexMap();
       const tbody = document.getElementById("op-table-body");
-      tbody.innerHTML = opData.map((o, i) => `
-        <tr>
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < opData.length; i++) {
+        const o = opData[i];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
           <td>${i + 1}</td>
           <td>${escapeHtml(o.id)}</td>
           <td>${escapeHtml(o.name)}</td>
@@ -2718,14 +2749,19 @@
           <td>${escapeHtml(o.line)}</td>
           <td>${escapeHtml(o.jobtype)}</td>
           <td><button type="button" class="btn btn-danger" onclick="deleteOp(${i})">Delete</button></td>
-        </tr>
-      `).join("");
+        `;
+        frag.appendChild(tr);
+      }
+
+      tbody.textContent = "";
+      tbody.appendChild(frag);
     }
 
     window.deleteOp = async function (idx) {
       markLocalMutation();
       opData.splice(idx, 1);
-      syncLiveUI();
+      renderOperatorTable();
+      applyOperatorLookup();
       await postToGoogleSheet({ action: "syncOperators", operators: opData });
       setTimeout(() => loadFromGoogleSheet(true), 1500);
     };
@@ -2753,12 +2789,14 @@
 
     function renderRowTable(filterDate = "") {
       const tbody = document.getElementById("row-table-body");
-      const listWithSerial = rowData.map((r, idx) => ({ ...r, serial: idx + 1, globalIdx: idx }));
-      const filtered = filterDate
-        ? listWithSerial.filter((r) => normalizeDateISO(r.date) === filterDate)
-        : listWithSerial;
+      const frag = document.createDocumentFragment();
+      let serial = 0;
 
-      tbody.innerHTML = filtered.map((r) => {
+      for (let idx = 0; idx < rowData.length; idx++) {
+        const r = rowData[idx];
+        serial++;
+        if (filterDate && normalizeDateISO(r.date) !== filterDate) continue;
+
         const smvExact = getRowExactSmv(r);
         const out = parseFloat(r.output) || 0;
         const wh = parseFloat(r.wh) || 0;
@@ -2766,31 +2804,34 @@
         const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
         const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
 
-        return `
-          <tr>
-            <td><strong>${r.serial}</strong></td>
-            <td>${escapeHtml(r.date)}</td>
-            <td>${escapeHtml(r.id)}</td>
-            <td>${escapeHtml(resolveOperatorName(r.id, r.name))}</td>
-            <td>${escapeHtml(r.dep)}</td>
-            <td>${escapeHtml(r.jobtype)}</td>
-            <td>${escapeHtml(r.line)}</td>
-            <td>${escapeHtml(r.style)}</td>
-            <td>${escapeHtml(r.operation)}</td>
-            <td>${smvExact}</td>
-            <td>${out}</td>
-            <td>${wh}</td>
-            <td>${r.tgt}</td>
-            <td>${Math.max(0, Number(r.extra) || 0)}</td>
-            <td>${sah.toFixed(3)}</td>
-            <td>${effStr}</td>
-            <td><strong>${inc.toFixed(2)}</strong></td>
-            <td>
-              <button type="button" class="btn btn-danger" onclick="deleteRowEntry(${r.globalIdx})">Delete</button>
-            </td>
-          </tr>
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${serial}</strong></td>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.id)}</td>
+          <td>${escapeHtml(resolveOperatorName(r.id, r.name))}</td>
+          <td>${escapeHtml(r.dep)}</td>
+          <td>${escapeHtml(r.jobtype)}</td>
+          <td>${escapeHtml(r.line)}</td>
+          <td>${escapeHtml(r.style)}</td>
+          <td>${escapeHtml(r.operation)}</td>
+          <td>${smvExact}</td>
+          <td>${out}</td>
+          <td>${wh}</td>
+          <td>${r.tgt}</td>
+          <td>${Math.max(0, Number(r.extra) || 0)}</td>
+          <td>${sah.toFixed(3)}</td>
+          <td>${effStr}</td>
+          <td><strong>${inc.toFixed(2)}</strong></td>
+          <td>
+            <button type="button" class="btn btn-danger" onclick="deleteRowEntry(${idx})">Delete</button>
+          </td>
         `;
-      }).join("");
+        frag.appendChild(tr);
+      }
+
+      tbody.textContent = "";
+      tbody.appendChild(frag);
     }
 
     document.getElementById("row-filter-date").addEventListener("change", (e) => {
@@ -2887,7 +2928,8 @@
         const id = String(r.id).trim();
         if (!id) return;
         if (!opMap.has(id)) {
-          const master = opData.find((o) => String(o.id).trim() === id) || {};
+          const idx = opIndexMap.get(id);
+          const master = idx !== undefined ? opData[idx] : {};
           opMap.set(id, {
             id,
             name: resolveOperatorName(id, r.name),
@@ -3244,15 +3286,24 @@
 
     function syncLiveUI() {
       adminData = deduplicateAdminList(adminData);
+      rebuildOperatorIndexMap();
       refreshStyleDatalist();
       populateOperationsForStyle(styleInput.value, true);
       applyOperatorLookup();
       updateTopEnteredWH();
       renderAdminStyleGroups();
-      renderOperatorTable();
-      renderRowTable(document.getElementById("row-filter-date").value);
-      renderMonthlyReport();
-      renderShareView();
+      if (document.getElementById("operator-tab").classList.contains("active")) {
+        renderOperatorTable();
+      }
+      if (document.getElementById("row-file").classList.contains("active")) {
+        renderRowTable(document.getElementById("row-filter-date").value);
+      }
+      if (document.getElementById("monthly-tab").classList.contains("active")) {
+        renderMonthlyReport();
+      }
+      if (document.getElementById("share-tab").classList.contains("active")) {
+        renderShareView();
+      }
       updateSummary();
       renderEntryAnalytics();
     }
