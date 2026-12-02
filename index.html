@@ -762,6 +762,16 @@
       border: 1px solid #fca5a5;
     }
 
+    .btn-danger-solid {
+      background: #b91c1c;
+      color: #ffffff;
+      border: 1px solid #7f1d1d;
+    }
+
+    .btn-danger-solid:hover {
+      background: #991b1b;
+    }
+
     .btn-sm {
       padding: 4px 10px;
       font-size: 12px;
@@ -841,6 +851,43 @@
       border: 1px solid #94a3b8;
       border-radius: 5px;
       font-size: 13px;
+    }
+
+    .op-toolbar-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #e8eff5;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .op-search-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .op-search-group input {
+      padding: 6px 10px;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      width: 230px;
+      background: #ffffff;
+    }
+
+    .op-bulk-del-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .badge {
@@ -1435,10 +1482,26 @@
           <button type="submit" class="btn btn-save">Add / Update Single Operator</button>
         </form>
 
+        <div class="op-toolbar-box">
+          <div class="op-search-group">
+            <label for="op-search-input" style="font-weight: 700; font-size: 13px;">Search Operator ID:</label>
+            <input id="op-search-input" type="text" placeholder="Search Operator ID, Name, Line..." oninput="renderOperatorTable()" />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearOpSearch()">Clear</button>
+          </div>
+          <div class="op-bulk-del-group">
+            <span class="status-note" id="op-selected-count">Selected: 0</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedOperators()">Delete Marked</button>
+            <button type="button" class="btn btn-danger-solid btn-sm" onclick="deleteAllOperators()">All Delete</button>
+          </div>
+        </div>
+
         <div class="data-table-wrap">
           <table class="data-table">
             <thead>
               <tr>
+                <th style="width: 42px;">
+                  <input type="checkbox" id="op-select-all" title="Select All" onchange="toggleSelectAllOperators(this.checked)" />
+                </th>
                 <th>SL</th>
                 <th>ID No.</th>
                 <th>Operator Name</th>
@@ -1555,6 +1618,7 @@
     let rowData = [];
     let adminData = [];
     let opData = [];
+    let selectedOpIds = new Set();
     let opIndexMap = new Map();
     let sheetOperations = [];
     let currentScheme = "Scheeme 1";
@@ -1585,6 +1649,12 @@
       if (badge) {
         badge.textContent = `Total Operators: ${opData.length} | Instant Bulk Paste (2000+ supported)`;
       }
+      updateSelectedOpCountLabel();
+    }
+
+    function updateSelectedOpCountLabel() {
+      const el = document.getElementById("op-selected-count");
+      if (el) el.textContent = `Selected: ${selectedOpIds.size}`;
     }
 
     function isUserTypingInOperatorForm() {
@@ -2733,15 +2803,102 @@
       setTimeout(() => loadFromGoogleSheet(true), 1500);
     });
 
+    window.clearOpSearch = function () {
+      const inp = document.getElementById("op-search-input");
+      if (inp) inp.value = "";
+      renderOperatorTable();
+    };
+
+    window.toggleSelectOperator = function (opId, checked) {
+      const key = String(opId || "").trim();
+      if (!key) return;
+      if (checked) selectedOpIds.add(key);
+      else selectedOpIds.delete(key);
+      updateSelectedOpCountLabel();
+    };
+
+    window.toggleSelectAllOperators = function (checked) {
+      const q = (document.getElementById("op-search-input")?.value || "").trim().toLowerCase();
+      for (let i = 0; i < opData.length; i++) {
+        const o = opData[i];
+        const match = !q ||
+          String(o.id || "").toLowerCase().includes(q) ||
+          String(o.name || "").toLowerCase().includes(q) ||
+          String(o.line || "").toLowerCase().includes(q) ||
+          String(o.jobtype || "").toLowerCase().includes(q);
+        if (match) {
+          const key = String(o.id || "").trim();
+          if (checked) selectedOpIds.add(key);
+          else selectedOpIds.delete(key);
+        }
+      }
+      renderOperatorTable();
+    };
+
+    window.deleteSelectedOperators = async function () {
+      if (selectedOpIds.size === 0) {
+        alert("Please mark at least one Operator ID checkbox first.");
+        return;
+      }
+      if (!confirm(`Delete ${selectedOpIds.size} marked operator(s)?`)) {
+        return;
+      }
+      markLocalMutation(9000);
+      opData = opData.filter((o) => !selectedOpIds.has(String(o.id || "").trim()));
+      selectedOpIds.clear();
+      renderOperatorTable();
+      applyOperatorLookup();
+      flashStatus("Marked operators deleted! Syncing to Google Sheet...");
+      await postToGoogleSheet({ action: "syncOperators", operators: opData });
+      flashStatus("Marked operators synced to Google Sheet.");
+    };
+
+    window.deleteAllOperators = async function () {
+      if (opData.length === 0) {
+        alert("Operator list is already empty.");
+        return;
+      }
+      if (!confirm(`Are you sure you want to delete ALL ${opData.length} operators?`)) {
+        return;
+      }
+      markLocalMutation(9000);
+      opData = [];
+      selectedOpIds.clear();
+      renderOperatorTable();
+      applyOperatorLookup();
+      flashStatus("All operators deleted! Syncing to Google Sheet...");
+      await postToGoogleSheet({ action: "syncOperators", operators: opData });
+      flashStatus("All operators synced to Google Sheet.");
+    };
+
     function renderOperatorTable() {
       rebuildOperatorIndexMap();
       const tbody = document.getElementById("op-table-body");
+      const q = (document.getElementById("op-search-input")?.value || "").trim().toLowerCase();
       const frag = document.createDocumentFragment();
+      let visibleCount = 0;
+      let checkedVisibleCount = 0;
 
       for (let i = 0; i < opData.length; i++) {
         const o = opData[i];
+        const idStr = String(o.id || "").trim();
+        const match = !q ||
+          idStr.toLowerCase().includes(q) ||
+          String(o.name || "").toLowerCase().includes(q) ||
+          String(o.dep || "").toLowerCase().includes(q) ||
+          String(o.line || "").toLowerCase().includes(q) ||
+          String(o.jobtype || "").toLowerCase().includes(q);
+        if (!match) continue;
+
+        visibleCount++;
+        const isChecked = selectedOpIds.has(idStr);
+        if (isChecked) checkedVisibleCount++;
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
+          <td>
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSelectOperator('${escapeJs(idStr)}', this.checked)" />
+          </td>
           <td>${i + 1}</td>
           <td>${escapeHtml(o.id)}</td>
           <td>${escapeHtml(o.name)}</td>
@@ -2753,11 +2910,20 @@
         frag.appendChild(tr);
       }
 
+      const selectAllEl = document.getElementById("op-select-all");
+      if (selectAllEl) {
+        selectAllEl.checked = visibleCount > 0 && checkedVisibleCount === visibleCount;
+      }
+
       tbody.textContent = "";
       tbody.appendChild(frag);
     }
 
     window.deleteOp = async function (idx) {
+      const target = opData[idx];
+      if (target) {
+        selectedOpIds.delete(String(target.id || "").trim());
+      }
       markLocalMutation();
       opData.splice(idx, 1);
       renderOperatorTable();
