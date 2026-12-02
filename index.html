@@ -1633,13 +1633,22 @@
     let isSyncing = false;
     let lastSheetSignature = "";
     let localMutationLockUntil = 0;
+    let recentSavedEntryKeys = new Map();
 
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = getLocalTodayISO();
     document.getElementById("entry-date").value = todayISO;
     document.getElementById("row-filter-date").value = "";
     document.getElementById("share-date-picker").value = todayISO;
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
+
+    function getLocalTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       loadFromGoogleSheet(true);
@@ -1656,7 +1665,7 @@
       return `${rLen}|${rFirst}|${rLast}##${aLen}##${oLen}|${oFirst}|${oLast}`;
     }
 
-    function markLocalMutation(durationMs = 2000) {
+    function markLocalMutation(durationMs = 15000) {
       localMutationLockUntil = Date.now() + durationMs;
     }
 
@@ -2382,7 +2391,10 @@
         incentive
       };
 
-      markLocalMutation();
+      const entryKey = `${id}||${style.toLowerCase()}||${operation.toLowerCase()}||${output}||${wh}`;
+      recentSavedEntryKeys.set(entryKey, { date: dateVal, expiresAt: Date.now() + 20000 });
+
+      markLocalMutation(15000);
       rowData.push(newRow);
       syncLiveUI();
 
@@ -2397,10 +2409,9 @@
       document.getElementById("id-status-box").className = "status-box";
       document.getElementById("id-status-box").innerHTML = "Saved to Google Sheet!";
       idInput.focus();
-      flashStatus(`Saved ID ${id} to Google Sheet — Incentive: ${incentive.toFixed(2)}`);
+      flashStatus(`Saved ID ${id} on ${dateVal} — Incentive: ${incentive.toFixed(2)}`);
 
       await postToGoogleSheet({ action: "saveRow", row: newRow });
-      setTimeout(() => loadFromGoogleSheet(true), 1000);
     }
 
     function normalizeSheetRow(rawObj) {
@@ -2421,18 +2432,31 @@
       const effRaw = rawObj.eff !== undefined ? rawObj.eff : "0.0%";
       const incRaw = rawObj.incentive !== undefined ? rawObj.incentive : 0;
 
+      let normDate = normalizeDateISO(dateRaw);
+      const cleanId = String(idRaw || "").trim();
+      const cleanStyle = String(styleRaw || "").trim();
+      const cleanOp = String(operationRaw || "").trim();
+      const numOut = parseFloat(outputRaw) || 0;
+      const numWh = parseFloat(whRaw) || 0;
+
+      const lookupKey = `${cleanId}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
+      const lockedEntry = recentSavedEntryKeys.get(lookupKey);
+      if (lockedEntry && Date.now() < lockedEntry.expiresAt) {
+        normDate = lockedEntry.date;
+      }
+
       return {
-        date: normalizeDateISO(dateRaw),
-        id: String(idRaw || "").trim(),
+        date: normDate,
+        id: cleanId,
         name: String(nameRaw || "").trim(),
         dep: String(depRaw || "").trim(),
         jobtype: String(jobtypeRaw || "").trim(),
         line: String(lineRaw || "").trim(),
-        style: String(styleRaw || "").trim(),
-        operation: String(operationRaw || "").trim(),
+        style: cleanStyle,
+        operation: cleanOp,
         smv: parseFloat(smvRaw) || 0,
-        output: parseFloat(outputRaw) || 0,
-        wh: parseFloat(whRaw) || 0,
+        output: numOut,
+        wh: numWh,
         tgt: parseFloat(tgtRaw) || 0,
         extra: parseFloat(extraRaw) || 0,
         sah: parseFloat(sahRaw) || 0,
