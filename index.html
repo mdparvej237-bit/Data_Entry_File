@@ -1634,6 +1634,7 @@
     let lastSheetSignature = "";
     let localMutationLockUntil = 0;
     let recentSavedEntryKeys = new Map();
+    let lockedDatesByRowSignature = new Map();
 
     const todayISO = getLocalTodayISO();
     document.getElementById("entry-date").value = todayISO;
@@ -1654,6 +1655,24 @@
       loadFromGoogleSheet(true);
     });
 
+    function buildRowIdentityKey(r) {
+      return `${String(r.id || "").trim()}||${String(r.style || "").trim().toLowerCase()}||${String(r.operation || "").trim().toLowerCase()}||${parseFloat(r.output) || 0}||${parseFloat(r.wh) || 0}`;
+    }
+
+    function snapshotCurrentRowDates() {
+      const now = Date.now();
+      for (let i = 0; i < rowData.length; i++) {
+        const r = rowData[i];
+        const exactD = normalizeDateISO(r.date);
+        if (exactD) {
+          lockedDatesByRowSignature.set(buildRowIdentityKey(r), {
+            date: exactD,
+            expiresAt: now + 30000
+          });
+        }
+      }
+    }
+
     function buildFastSignature(rowsArr, adminArr, opsArr) {
       const rLen = Array.isArray(rowsArr) ? rowsArr.length : 0;
       const aLen = Array.isArray(adminArr) ? adminArr.length : 0;
@@ -1665,12 +1684,14 @@
       return `${rLen}|${rFirst}|${rLast}##${aLen}##${oLen}|${oFirst}|${oLast}`;
     }
 
-    function markLocalMutation(durationMs = 15000) {
+    function markLocalMutation(durationMs = 8000) {
       localMutationLockUntil = Date.now() + durationMs;
     }
 
     window.universalRefresh = async function () {
       localMutationLockUntil = 0;
+      lockedDatesByRowSignature.clear();
+      recentSavedEntryKeys.clear();
       isSyncing = false;
       flashStatus("Refreshing live data from Google Sheet...");
       await loadFromGoogleSheet(true);
@@ -2393,8 +2414,9 @@
 
       const entryKey = `${id}||${dateVal}||${style.toLowerCase()}||${operation.toLowerCase()}||${output}||${wh}`;
       recentSavedEntryKeys.set(entryKey, { date: dateVal, expiresAt: Date.now() + 20000 });
+      lockedDatesByRowSignature.set(buildRowIdentityKey(newRow), { date: dateVal, expiresAt: Date.now() + 20000 });
 
-      markLocalMutation(15000);
+      markLocalMutation(8000);
       rowData.push(newRow);
       syncLiveUI();
 
@@ -2441,7 +2463,13 @@
 
       const lookupKey = `${cleanId}||${normDate}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
       const lockedEntry = recentSavedEntryKeys.get(lookupKey);
-      const finalDate = (lockedEntry && Date.now() < lockedEntry.expiresAt) ? lockedEntry.date : normDate;
+      let finalDate = (lockedEntry && Date.now() < lockedEntry.expiresAt) ? lockedEntry.date : normDate;
+
+      const rowSig = `${cleanId}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
+      const lockedRowInfo = lockedDatesByRowSignature.get(rowSig);
+      if (lockedRowInfo && Date.now() < lockedRowInfo.expiresAt) {
+        finalDate = lockedRowInfo.date;
+      }
 
       return {
         date: finalDate,
@@ -2511,6 +2539,7 @@
           rowData = data.rows
             .map(normalizeSheetRow)
             .filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
+          snapshotCurrentRowDates();
           if (sheetOperations.length === 0) {
             sheetOperations = [...new Set(rowData.map((r) => r.operation).filter(Boolean))];
           }
@@ -2995,12 +3024,17 @@
       if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
         return;
       }
-      markLocalMutation();
+      snapshotCurrentRowDates();
+      markLocalMutation(8000);
       rowData.splice(globalRowIdx, 1);
       syncLiveUI();
       flashStatus(`Deleted entry for ID ${target.id} from Google Sheet`);
-      await postToGoogleSheet({ action: "replaceRows", rows: rowData });
-      setTimeout(() => loadFromGoogleSheet(true), 1000);
+
+      const sanitizedRows = rowData.map((r) => ({
+        ...r,
+        date: normalizeDateISO(r.date)
+      }));
+      await postToGoogleSheet({ action: "replaceRows", rows: sanitizedRows });
     };
 
     function getRowExactSmv(r) {
@@ -3433,7 +3467,26 @@
       const s = String(dStr || "").trim();
       if (!s) return "";
 
-      // Exact YYYY-MM-DD match first (avoids UTC timezone shift to previous day)
+      // If ISO timestamp has timezone offset (e.g. 2026-12-01T18:00:00.000Z), convert in +06:00 (Asia/Dhaka) so UTC evening doesn't shift back 1 day
+      const isoWithTz = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?(Z|[+-]\d{2}:?\d{2})?$/i);
+      if (isoWithTz) {
+        const datePart = `${isoWithTz[1]}-${isoWithTz[2]}-${isoWithTz[3]}`;
+        const tzPart = isoWithTz[7] || "";
+        if (!tzPart) {
+          return datePart;
+        }
+        const parsedMs = Date.parse(s);
+        if (!isNaN(parsedMs)) {
+          // Format in Asia/Dhaka (+06:00)
+          const dhakaDate = new Date(parsedMs + 6 * 3600 * 1000);
+          const dy = dhakaDate.getUTCFullYear();
+          const dm = String(dhakaDate.getUTCMonth() + 1).padStart(2, "0");
+          const dd = String(dhakaDate.getUTCDate()).padStart(2, "0");
+          return `${dy}-${dm}-${dd}`;
+        }
+        return datePart;
+      }
+
       const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) {
         return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
