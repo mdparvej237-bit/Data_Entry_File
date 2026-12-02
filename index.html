@@ -1323,14 +1323,14 @@
         <div class="action-row">
           <div>
             <span class="badge">Admin — Style, Process &amp; SMV Setup</span>
-            <span class="status-note" style="margin-left: 8px;">Existing Style Only | No Duplicate Process | Exact SMV</span>
+            <span class="status-note" style="margin-left: 8px;">Add Style &amp; Process First | No Duplicate Process | Exact SMV</span>
           </div>
         </div>
 
         <div class="admin-builder-box">
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px;">
             <label style="font-weight: 700; font-size: 14px;">Style No:</label>
-            <input id="admin-bulk-style" type="text" list="admin-existing-styles-list" placeholder="Select / Enter Existing Style" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 240px;" />
+            <input id="admin-bulk-style" type="text" list="admin-existing-styles-list" placeholder="Enter Style (e.g. KLR 602-117 Stripe 2)" style="padding: 8px 12px; border: 1.5px solid #1e3a5f; border-radius: 5px; font-weight: 700; width: 280px;" />
             <datalist id="admin-existing-styles-list"></datalist>
             <button type="button" id="btn-add-more-process" class="btn btn-secondary">+ Add More Process</button>
             <button type="button" id="btn-save-admin-bulk" class="btn btn-save">Save All Processes</button>
@@ -1536,14 +1536,6 @@
         }
       });
       return out;
-    }
-
-    function hasExistingStyle(styleVal) {
-      const target = String(styleVal || "").trim().toLowerCase();
-      if (!target) return false;
-      const inAdmin = adminData.some((d) => String(d.style || "").trim().toLowerCase() === target);
-      const inRows = rowData.some((r) => String(r.style || "").trim().toLowerCase() === target);
-      return inAdmin || inRows;
     }
 
     function getAdminSmvExact(styleVal, processVal) {
@@ -2103,7 +2095,7 @@
 
       const style = styleInput.value.trim();
       if (!style) {
-        flashStatus("Style is empty — select an existing Style first", true);
+        flashStatus("Style is empty — select or enter a Style first", true);
         styleInput.focus();
         return;
       }
@@ -2116,17 +2108,14 @@
       }
 
       const adminExact = getAdminSmvExact(style, operation);
-      if (adminExact === null) {
-        flashStatus(`Style "${style}" or Operation "${operation}" not found in Admin SMV`, true);
-        return;
-      }
+      const smvInputVal = parseFloat(document.getElementById("entry-smv").value);
+      const smv = adminExact !== null ? adminExact : (isNaN(smvInputVal) ? 0 : smvInputVal);
 
       const dateVal = document.getElementById("entry-date").value.trim();
       const name = resolveOperatorName(id, document.getElementById("entry-name").value.trim());
       const dep = document.getElementById("entry-dep").value.trim();
       const jobtype = document.getElementById("entry-jobtype").value.trim();
       const line = document.getElementById("entry-line").value.trim();
-      const smv = adminExact;
 
       const output = parseFloat(document.getElementById("entry-output").value) || 0;
       const clockHour = parseFloat(document.getElementById("entry-clock").value) || 0;
@@ -2283,7 +2272,6 @@
     setInterval(() => {
       if (accessMode) {
         loadFromGoogleSheet(false);
-        // Also ensure instant 1s UI reflection for any typed ID or active style
         if (idInput.value.trim()) applyOperatorLookup();
         renderEntryAnalytics();
       }
@@ -2313,12 +2301,7 @@
     document.getElementById("btn-save-admin-bulk").addEventListener("click", async () => {
       const styleVal = document.getElementById("admin-bulk-style").value.trim();
       if (!styleVal) {
-        alert("Please select or enter an existing Style number first.");
-        return;
-      }
-
-      if (!hasExistingStyle(styleVal)) {
-        alert(`Style "${styleVal}" does not match any existing style. New process cannot be added for a non-matching style.`);
+        alert("Please enter a Style number first.");
         return;
       }
 
