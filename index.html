@@ -1463,6 +1463,7 @@
             <span class="badge">Operator Info</span>
             <span class="status-note" id="op-count-badge" style="margin-left: 8px;">Total Operators: 0 | Instant Bulk Paste (2000+ supported)</span>
           </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadFromGoogleSheet(true)">Refresh Now (&lt;1s)</button>
         </div>
 
         <div class="admin-builder-box">
@@ -1635,16 +1636,32 @@
     document.getElementById("report-month-picker").value = todayISO.slice(0, 7);
     document.getElementById("share-month-picker").value = todayISO.slice(0, 7);
 
+    // Prefetch data immediately on page load so refresh/PIN unlock reflects within 1s
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromGoogleSheet(true);
+    });
+
+    function buildFastSignature(rowsArr, adminArr, opsArr) {
+      const rLen = Array.isArray(rowsArr) ? rowsArr.length : 0;
+      const aLen = Array.isArray(adminArr) ? adminArr.length : 0;
+      const oLen = Array.isArray(opsArr) ? opsArr.length : 0;
+      const rFirst = rLen ? `${rowsArr[0].id || ""}:${rowsArr[0].output || ""}` : "";
+      const rLast = rLen ? `${rowsArr[rLen - 1].id || ""}:${rowsArr[rLen - 1].output || ""}` : "";
+      const oFirst = oLen ? `${opsArr[0].id || ""}:${opsArr[0].name || ""}` : "";
+      const oLast = oLen ? `${opsArr[oLen - 1].id || ""}:${opsArr[oLen - 1].name || ""}` : "";
+      return `${rLen}|${rFirst}|${rLast}##${aLen}##${oLen}|${oFirst}|${oLast}`;
+    }
+
     function markLocalMutation(durationMs = 4000) {
       localMutationLockUntil = Date.now() + durationMs;
     }
 
     function rebuildOperatorIndexMap() {
       opIndexMap = new Map();
-      opData.forEach((o, idx) => {
-        const k = String(o.id || "").trim();
-        if (k) opIndexMap.set(k, idx);
-      });
+      for (let i = 0; i < opData.length; i++) {
+        const k = String(opData[i].id || "").trim();
+        if (k) opIndexMap.set(k, i);
+      }
       const badge = document.getElementById("op-count-badge");
       if (badge) {
         badge.textContent = `Total Operators: ${opData.length} | Instant Bulk Paste (2000+ supported)`;
@@ -2420,11 +2437,7 @@
         const data = await res.json();
         if (!data || typeof data !== "object") return;
 
-        const sig = JSON.stringify({
-          r: data.rows || [],
-          a: data.admin || [],
-          o: data.operators || []
-        });
+        const sig = buildFastSignature(data.rows, data.admin, data.operators);
 
         if (!forceRefresh && sig === lastSheetSignature) {
           return;
@@ -2437,12 +2450,12 @@
 
         if (Array.isArray(data.admin)) {
           const parsedAdmin = deduplicateAdminList(data.admin);
-          if (Date.now() >= localMutationLockUntil && (parsedAdmin.length > 0 || adminData.length === 0)) {
+          if (forceRefresh || Date.now() >= localMutationLockUntil) {
             adminData = parsedAdmin;
           }
         }
 
-        if (Array.isArray(data.operators) && !isUserTypingInOperatorForm()) {
+        if (Array.isArray(data.operators) && (forceRefresh || !isUserTypingInOperatorForm())) {
           const parsedOps = data.operators
             .map((o) => ({
               id: String(o.id || "").trim(),
@@ -2452,12 +2465,12 @@
               jobtype: String(o.jobtype || "").trim()
             }))
             .filter((o) => o.id);
-          if (Date.now() >= localMutationLockUntil && (parsedOps.length > 0 || opData.length === 0)) {
+          if (forceRefresh || Date.now() >= localMutationLockUntil) {
             opData = parsedOps;
           }
         }
 
-        if (Array.isArray(data.rows) && Date.now() >= localMutationLockUntil) {
+        if (Array.isArray(data.rows) && (forceRefresh || Date.now() >= localMutationLockUntil)) {
           rowData = data.rows
             .map(normalizeSheetRow)
             .filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
@@ -2467,6 +2480,7 @@
         }
 
         if (accessMode) syncLiveUI();
+        else rebuildOperatorIndexMap();
       } catch (err) {
       } finally {
         isSyncing = false;
@@ -3458,9 +3472,7 @@
       applyOperatorLookup();
       updateTopEnteredWH();
       renderAdminStyleGroups();
-      if (document.getElementById("operator-tab").classList.contains("active")) {
-        renderOperatorTable();
-      }
+      renderOperatorTable();
       if (document.getElementById("row-file").classList.contains("active")) {
         renderRowTable(document.getElementById("row-filter-date").value);
       }
