@@ -198,10 +198,10 @@
       border-radius: 999px;
     }
 
-    /* ================= ENTRY FILE TIGHTLY FITTED 3-COLUMN LAYOUT ================= */
+    /* ================= ENTRY FILE 3-COLUMN LAYOUT (TOP 10 | SHEET | LOWER 10) ================= */
     .entry-layout-wrapper {
       display: grid;
-      grid-template-columns: 235px minmax(660px, 1fr) 250px;
+      grid-template-columns: 245px minmax(650px, 1fr) 245px;
       gap: 10px;
       align-items: stretch;
       width: 100%;
@@ -234,11 +234,6 @@
       height: 100%;
     }
 
-    .analytics-card.half-card {
-      flex: 1;
-      height: auto;
-    }
-
     .analytics-card-title {
       font-size: 13px;
       font-weight: 700;
@@ -252,105 +247,21 @@
       gap: 4px;
     }
 
-    .graph-style-search-wrap {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 7px;
-    }
-
-    .graph-style-search-input {
-      width: 100%;
-      padding: 5px 8px;
-      border: 1.5px solid #1e3a5f;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #0f172a;
-      background: #f8fafc;
-      outline: none;
-    }
-
-    .graph-style-search-input:focus {
-      background: #ffffff;
-      border-color: #0f766e;
-    }
-
-    .graph-style-clear-btn {
-      padding: 4px 7px;
-      border: 1px solid #94a3b8;
-      border-radius: 5px;
-      background: #e2e8f0;
-      color: #0f172a;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .graph-style-clear-btn:hover {
-      background: #cbd5e1;
-    }
-
-    .proc-graph-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .proc-bar-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 6px 8px;
-    }
-
-    .proc-bar-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 2px;
-      gap: 4px;
-    }
-
-    .proc-bar-sub {
-      font-size: 10.5px;
-      color: #475569;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .proc-bar-track {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .proc-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0d9488, #1e3a8a);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
     .op-rank-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       flex: 1;
       justify-content: flex-start;
+      max-height: 440px;
+      overflow-y: auto;
     }
 
     .op-rank-row {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
-      padding: 5px 7px;
+      padding: 4px 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -383,7 +294,7 @@
     }
 
     .op-rank-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #0f172a;
       white-space: nowrap;
@@ -392,7 +303,7 @@
     }
 
     .op-rank-id {
-      font-size: 10.5px;
+      font-size: 10px;
       color: #475569;
       font-weight: 600;
     }
@@ -403,19 +314,19 @@
     }
 
     .op-eff-high {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #15803d;
     }
 
     .op-eff-low {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #b91c1c;
     }
 
     .op-inc-val {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: #1e3a8a;
     }
@@ -853,6 +764,24 @@
       font-size: 13px;
     }
 
+    .row-search-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .row-search-input {
+      padding: 5px 9px;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      width: 190px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
     .op-toolbar-box {
       display: flex;
       flex-wrap: wrap;
@@ -1141,30 +1070,14 @@
       </div>
 
       <div class="entry-layout-wrapper">
-        <!-- LEFT SIDEBAR: Process-Wise Production Graph + Style Search -->
+        <!-- LEFT SIDEBAR: Top 10 Highest Efficiency & Incentive -->
         <div class="side-analytics-col">
           <div class="analytics-card">
             <div class="analytics-card-title">
-              <span>Process Production Graph</span>
-              <span style="font-size: 10.5px; color: #0f766e;" id="graph-date-badge">Today</span>
+              <span>Top 10 Highest Eff. &amp; Inc.</span>
             </div>
-            <div class="graph-style-search-wrap">
-              <input
-                type="text"
-                id="graph-style-search"
-                class="graph-style-search-input"
-                placeholder="Search Style..."
-                oninput="renderEntryAnalytics()"
-              />
-              <button
-                type="button"
-                class="graph-style-clear-btn"
-                onclick="clearGraphStyleSearch()"
-                title="Clear Style Search"
-              >✕</button>
-            </div>
-            <div class="proc-graph-list" id="process-production-graph">
-              <div class="status-note" style="text-align:center; padding: 14px 4px;">No production data yet</div>
+            <div class="op-rank-list" id="top10-high-list">
+              <div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>
             </div>
           </div>
         </div>
@@ -1336,22 +1249,13 @@
           </div>
         </div>
 
-        <!-- RIGHT SIDEBAR: Top 5 Highest Efficiency & Incentive + Top 5 Lowest Efficiency -->
+        <!-- RIGHT SIDEBAR: Top 10 Lowest Efficiency -->
         <div class="side-analytics-col">
-          <div class="analytics-card half-card">
+          <div class="analytics-card">
             <div class="analytics-card-title">
-              <span>Top 5 Highest Eff. &amp; Inc.</span>
+              <span>Top 10 Lowest Efficiency</span>
             </div>
-            <div class="op-rank-list" id="top5-high-list">
-              <div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>
-            </div>
-          </div>
-
-          <div class="analytics-card half-card">
-            <div class="analytics-card-title">
-              <span>Top 5 Lowest Efficiency</span>
-            </div>
-            <div class="op-rank-list" id="top5-low-list">
+            <div class="op-rank-list" id="top10-low-list">
               <div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>
             </div>
           </div>
@@ -1381,6 +1285,18 @@
             <span class="status-note" style="margin-left: 8px;">Serial 1 to N | Google Sheet Live Sync | Exact SMV</span>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <div class="row-search-box">
+              <input
+                type="text"
+                id="row-search-input"
+                class="row-search-input"
+                placeholder="Search ID, Name, Style..."
+                oninput="renderRowTable(document.getElementById('row-filter-date').value)"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); triggerRowSearch(); }"
+              />
+              <button type="button" class="btn btn-save btn-sm" id="btn-row-search" onclick="triggerRowSearch()">Search</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-row-search-clear" onclick="clearRowSearch()">Clear</button>
+            </div>
             <button type="button" class="btn btn-save btn-sm" onclick="universalRefresh()">Refresh</button>
             <label style="font-size: 13px; font-weight: 700;">Select Date:</label>
             <input type="date" id="row-filter-date" style="padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px;" />
@@ -2120,73 +2036,10 @@
       document.getElementById("entry-amount").value = incentive.toFixed(2);
     }
 
-    window.clearGraphStyleSearch = function () {
-      const inp = document.getElementById("graph-style-search");
-      if (inp) inp.value = "";
-      renderEntryAnalytics();
-    };
-
     function renderEntryAnalytics() {
       const selectedDateISO = normalizeDateISO(document.getElementById("entry-date").value);
       const dateRows = rowData.filter((r) => normalizeDateISO(r.date) === selectedDateISO);
       const displayRows = dateRows.length > 0 ? dateRows : rowData;
-
-      const styleSearchVal = (document.getElementById("graph-style-search")?.value || "").trim().toLowerCase();
-      const graphSourceRows = styleSearchVal
-        ? displayRows.filter((r) => String(r.style || "").trim().toLowerCase().includes(styleSearchVal))
-        : displayRows;
-
-      const badgeEl = document.getElementById("graph-date-badge");
-      if (badgeEl) {
-        if (styleSearchVal) {
-          badgeEl.textContent = `Style: ${styleSearchVal.toUpperCase()}`;
-        } else {
-          badgeEl.textContent = dateRows.length > 0 ? selectedDateISO : "All";
-        }
-      }
-
-      const graphBox = document.getElementById("process-production-graph");
-      if (graphBox) {
-        if (graphSourceRows.length === 0) {
-          graphBox.innerHTML = `<div class="status-note" style="text-align:center; padding: 14px 4px;">${
-            styleSearchVal ? "No entries for this style" : "No production data yet"
-          }</div>`;
-        } else {
-          const procTotals = new Map();
-          let grandOut = 0;
-          graphSourceRows.forEach((r) => {
-            const opName = String(r.operation || "Other").trim();
-            const qty = parseFloat(r.output) || 0;
-            grandOut += qty;
-            if (!procTotals.has(opName)) {
-              procTotals.set(opName, { qty: 0, entries: 0 });
-            }
-            const cur = procTotals.get(opName);
-            cur.qty += qty;
-            cur.entries += 1;
-          });
-
-          const sortedProcs = Array.from(procTotals.entries()).sort((a, b) => b[1].qty - a[1].qty);
-          const maxQty = Math.max(...sortedProcs.map((p) => p[1].qty), 1);
-
-          graphBox.innerHTML = sortedProcs.map(([procName, info]) => {
-            const widthPct = Math.max(5, Math.min(100, (info.qty / maxQty) * 100));
-            const sharePct = grandOut > 0 ? ((info.qty / grandOut) * 100).toFixed(1) : "0.0";
-            return `
-              <div class="proc-bar-item">
-                <div class="proc-bar-top">
-                  <span>${escapeHtml(procName)}</span>
-                  <span style="color:#0f766e;">${info.qty} pcs</span>
-                </div>
-                <div class="proc-bar-sub">${info.entries} entry | ${sharePct}% of ${grandOut} pcs</div>
-                <div class="proc-bar-track">
-                  <div class="proc-bar-fill" style="width: ${widthPct.toFixed(1)}%;"></div>
-                </div>
-              </div>
-            `;
-          }).join("");
-        }
-      }
 
       const opSummaryMap = new Map();
       displayRows.forEach((r) => {
@@ -2221,15 +2074,15 @@
           effPct: (o.sah / o.wh) * 100
         }));
 
-      const highListEl = document.getElementById("top5-high-list");
+      const highListEl = document.getElementById("top10-high-list");
       if (highListEl) {
-        const top5High = [...opStats]
+        const top10High = [...opStats]
           .sort((a, b) => b.effPct - a.effPct || b.inc - a.inc)
-          .slice(0, 5);
+          .slice(0, 10);
 
-        highListEl.innerHTML = top5High.length === 0
+        highListEl.innerHTML = top10High.length === 0
           ? `<div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>`
-          : top5High.map((op, idx) => `
+          : top10High.map((op, idx) => `
               <div class="op-rank-row">
                 <div class="op-rank-left">
                   <div class="op-rank-badge">${idx + 1}</div>
@@ -2246,15 +2099,15 @@
             `).join("");
       }
 
-      const lowListEl = document.getElementById("top5-low-list");
+      const lowListEl = document.getElementById("top10-low-list");
       if (lowListEl) {
-        const top5Low = [...opStats]
+        const top10Low = [...opStats]
           .sort((a, b) => a.effPct - b.effPct)
-          .slice(0, 5);
+          .slice(0, 10);
 
-        lowListEl.innerHTML = top5Low.length === 0
+        lowListEl.innerHTML = top10Low.length === 0
           ? `<div class="status-note" style="text-align:center; padding: 10px 4px;">No entries yet</div>`
-          : top5Low.map((op, idx) => `
+          : top10Low.map((op, idx) => `
               <div class="op-rank-row">
                 <div class="op-rank-left">
                   <div class="op-rank-badge low-badge">${idx + 1}</div>
@@ -3044,8 +2897,24 @@
       return isNaN(val) ? 0 : val;
     }
 
+    window.triggerRowSearch = function () {
+      const inp = document.getElementById("row-search-input");
+      if (inp) inp.focus();
+      renderRowTable(document.getElementById("row-filter-date").value);
+    };
+
+    window.clearRowSearch = function () {
+      const inp = document.getElementById("row-search-input");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      renderRowTable(document.getElementById("row-filter-date").value);
+    };
+
     function renderRowTable(filterDate = "") {
       const tbody = document.getElementById("row-table-body");
+      const searchQ = (document.getElementById("row-search-input")?.value || "").trim().toLowerCase();
       const frag = document.createDocumentFragment();
       let serial = 0;
 
@@ -3053,6 +2922,14 @@
         const r = rowData[idx];
         serial++;
         if (filterDate && normalizeDateISO(r.date) !== filterDate) continue;
+
+        const resolvedName = resolveOperatorName(r.id, r.name);
+        if (searchQ) {
+          const hay = [
+            r.date, r.id, resolvedName, r.dep, r.jobtype, r.line, r.style, r.operation
+          ].join(" ").toLowerCase();
+          if (!hay.includes(searchQ)) continue;
+        }
 
         const smvExact = getRowExactSmv(r);
         const out = parseFloat(r.output) || 0;
@@ -3066,7 +2943,7 @@
           <td><strong>${serial}</strong></td>
           <td>${escapeHtml(r.date)}</td>
           <td>${escapeHtml(r.id)}</td>
-          <td>${escapeHtml(resolveOperatorName(r.id, r.name))}</td>
+          <td>${escapeHtml(resolvedName)}</td>
           <td>${escapeHtml(r.dep)}</td>
           <td>${escapeHtml(r.jobtype)}</td>
           <td>${escapeHtml(r.line)}</td>
@@ -3467,7 +3344,6 @@
       const s = String(dStr || "").trim();
       if (!s) return "";
 
-      // If ISO timestamp has timezone offset (e.g. 2026-12-01T18:00:00.000Z), convert in +06:00 (Asia/Dhaka) so UTC evening doesn't shift back 1 day
       const isoWithTz = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?(Z|[+-]\d{2}:?\d{2})?$/i);
       if (isoWithTz) {
         const datePart = `${isoWithTz[1]}-${isoWithTz[2]}-${isoWithTz[3]}`;
@@ -3477,7 +3353,6 @@
         }
         const parsedMs = Date.parse(s);
         if (!isNaN(parsedMs)) {
-          // Format in Asia/Dhaka (+06:00)
           const dhakaDate = new Date(parsedMs + 6 * 3600 * 1000);
           const dy = dhakaDate.getUTCFullYear();
           const dm = String(dhakaDate.getUTCMonth() + 1).padStart(2, "0");
