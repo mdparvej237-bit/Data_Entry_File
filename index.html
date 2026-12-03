@@ -715,6 +715,7 @@
     .data-table-wrap {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
       border-radius: 6px;
       margin-top: 8px;
@@ -1015,6 +1016,75 @@
       color: #0f172a;
       font-weight: 700;
       margin-top: 2px;
+    }
+
+    /* ================= MOBILE & DESKTOP RESPONSIVE POLISH FOR MONTHLY & SHARE VIEW ================= */
+    @media (max-width: 768px) {
+      .top-header {
+        padding: 8px 10px;
+      }
+
+      .brand-title {
+        font-size: 14.5px;
+      }
+
+      .tab-bar {
+        padding: 5px 6px 0;
+        gap: 4px;
+      }
+
+      .tab-btn {
+        padding: 6px 9px;
+        font-size: 11.5px;
+      }
+
+      .tab-content {
+        padding: 6px 8px 12px;
+      }
+
+      .page-surface {
+        padding: 10px;
+      }
+
+      .share-kpi-grid {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+        gap: 7px;
+      }
+
+      .share-kpi-card {
+        padding: 8px 8px;
+      }
+
+      .share-kpi-label {
+        font-size: 11px;
+      }
+
+      .share-kpi-val {
+        font-size: 16px;
+      }
+
+      table.monthly-table {
+        font-size: 10.5px;
+      }
+
+      table.monthly-table th,
+      table.monthly-table td {
+        padding: 4px 6px;
+      }
+
+      .col-id {
+        min-width: 64px;
+        width: 64px;
+      }
+
+      .col-name {
+        min-width: 120px;
+        width: 120px;
+      }
+
+      .sticky-col-2 {
+        left: 64px;
+      }
     }
   </style>
 </head>
@@ -1447,7 +1517,7 @@
             <input type="month" id="report-month-picker" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: 700;" />
             <input type="text" id="report-search-input" placeholder="Search ID, Name, Line, Jobtype..." style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 5px; width: 230px;" />
           </div>
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-save btn-sm" onclick="universalRefresh()">Refresh</button>
             <button type="button" id="btn-download-monthly-csv" class="btn btn-export">Download Monthly Summary (CSV/Excel)</button>
           </div>
