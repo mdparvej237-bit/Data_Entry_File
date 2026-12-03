@@ -1663,11 +1663,10 @@
     }
 
     function getAllKnownStyles() {
-      const combined = [
-        ...adminData.map((d) => String(d.style || "").trim()),
-        ...rowData.map((r) => String(r.style || "").trim())
-      ].filter(Boolean);
-      return [...new Set(combined)];
+      const adminStyles = adminData
+        .map((d) => String(d.style || "").trim())
+        .filter(Boolean);
+      return [...new Set(adminStyles)];
     }
 
     function getAdminSmvExact(styleVal, processVal) {
