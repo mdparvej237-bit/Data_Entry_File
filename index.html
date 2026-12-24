@@ -1511,18 +1511,7 @@
             </div>
           </div>
 
-          <!-- BOTTOM: DATE-WISE EFFICIENCY GRAPH -->
-          <div class="date-eff-graph-card">
-            <div class="date-eff-header">
-              <div class="date-eff-title">Date-Wise Efficiency Graph (Efficiency % by Date)</div>
-              <span class="status-note" id="date-eff-summary">Formula: Total SAH / Total WH × 100</span>
-            </div>
-            <div class="date-eff-chart-wrap">
-              <div class="date-eff-bars" id="date-wise-efficiency-bars">
-                <div class="status-note" style="width:100%; text-align:center; padding: 20px 8px;">No date-wise efficiency data yet</div>
-              </div>
-            </div>
-          </div>
+
         </section>
 
         <!-- 2. ROW FILE -->
@@ -1575,6 +1564,7 @@
                     <th>SAH</th>
                     <th>Eff.%</th>
                     <th>Incentive</th>
+                    <th>Edit Date</th>
                     <th>Delete</th>
                   </tr>
                 </thead>
@@ -1802,6 +1792,48 @@
     let localMutationLockUntil = 0;
     let recentSavedEntryKeys = new Map();
     let lockedDatesByRowSignature = new Map();
+    const LOCKED_DATES_STORAGE_KEY = "jl_permanent_locked_dates_v1";
+    const MAX_INCENTIVE_EFF = 1.56;
+
+    function calcIncentiveCapped156(sah, wh) {
+      const h = parseFloat(wh) || 0;
+      const s = parseFloat(sah) || 0;
+      if (h <= 0 || s <= 0) return 0;
+      const cappedSah = Math.min(s, h * MAX_INCENTIVE_EFF);
+      const extraSah = Math.max(0, cappedSah - (h * 0.70));
+      return extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+    }
+
+    function loadPermanentLockedDates() {
+      try {
+        const raw = localStorage.getItem(LOCKED_DATES_STORAGE_KEY);
+        if (!raw) return;
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") {
+          Object.keys(obj).forEach((k) => {
+            const d = String(obj[k] || "").trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+              lockedDatesByRowSignature.set(k, { date: d, permanent: true });
+            }
+          });
+        }
+      } catch (err) {}
+    }
+
+    function savePermanentLockedDates() {
+      try {
+        const obj = {};
+        lockedDatesByRowSignature.forEach((val, key) => {
+          const d = typeof val === "string" ? val : val?.date;
+          if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+            obj[key] = d;
+          }
+        });
+        localStorage.setItem(LOCKED_DATES_STORAGE_KEY, JSON.stringify(obj));
+      } catch (err) {}
+    }
+
+    loadPermanentLockedDates();
 
     const todayISO = getLocalTodayISO();
     document.getElementById("entry-date").value = todayISO;
@@ -1827,17 +1859,21 @@
     }
 
     function snapshotCurrentRowDates() {
-      const now = Date.now();
+      let changed = false;
       for (let i = 0; i < rowData.length; i++) {
         const r = rowData[i];
+        const key = buildRowIdentityKey(r);
+        if (lockedDatesByRowSignature.has(key)) continue;
         const exactD = normalizeDateISO(r.date);
-        if (exactD) {
-          lockedDatesByRowSignature.set(buildRowIdentityKey(r), {
+        if (exactD && /^\d{4}-\d{2}-\d{2}$/.test(exactD)) {
+          lockedDatesByRowSignature.set(key, {
             date: exactD,
-            expiresAt: now + 30000
+            permanent: true
           });
+          changed = true;
         }
       }
+      if (changed) savePermanentLockedDates();
     }
 
     function buildFastSignature(rowsArr, adminArr, opsArr) {
@@ -1857,8 +1893,6 @@
 
     window.universalRefresh = async function () {
       localMutationLockUntil = 0;
-      lockedDatesByRowSignature.clear();
-      recentSavedEntryKeys.clear();
       isSyncing = false;
       flashStatus("Refreshing live data from Google Sheet...");
       await loadFromGoogleSheet(true);
@@ -2270,9 +2304,7 @@
       const effDecimal = clockHour > 0 ? (sah / clockHour) : 0;
       const effPct = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
 
-      const targetSah70 = clockHour * 0.70;
-      const extraSah = clockHour > 0 ? Math.max(0, sah - targetSah70) : 0;
-      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+      const incentive = calcIncentiveCapped156(sah, clockHour);
 
       const tgtPerHour70 = smv > 0 ? Number(((60 / smv) * 0.70).toFixed(2)) : 0;
       const totalTarget70 = (smv > 0 && clockHour > 0) ? Number((tgtPerHour70 * clockHour).toFixed(2)) : 0;
@@ -2299,7 +2331,7 @@
         const out = parseFloat(r.output) || 0;
         const wh = parseFloat(r.wh) || 0;
         const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
+        const inc = calcIncentiveCapped156(sah, wh);
 
         if (!opSummaryMap.has(id)) {
           opSummaryMap.set(id, {
@@ -2373,70 +2405,6 @@
             `).join("");
       }
 
-      renderDateWiseEfficiencyGraph();
-    }
-
-    function renderDateWiseEfficiencyGraph() {
-      const barsContainer = document.getElementById("date-wise-efficiency-bars");
-      const summaryEl = document.getElementById("date-eff-summary");
-      if (!barsContainer) return;
-
-      if (!rowData.length) {
-        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 20px 8px;">No date-wise efficiency data yet</div>`;
-        if (summaryEl) summaryEl.textContent = "Formula: Total SAH / Total WH × 100";
-        return;
-      }
-
-      const dateMap = new Map();
-      rowData.forEach((r) => {
-        const dKey = normalizeDateISO(r.date);
-        if (!dKey) return;
-        const smvExact = getRowExactSmv(r);
-        const out = parseFloat(r.output) || 0;
-        const wh = parseFloat(r.wh) || 0;
-        const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-
-        if (!dateMap.has(dKey)) {
-          dateMap.set(dKey, { date: dKey, sah: 0, wh: 0 });
-        }
-        const cur = dateMap.get(dKey);
-        cur.sah += sah;
-        cur.wh += wh;
-      });
-
-      const sortedDates = Array.from(dateMap.values())
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .map((d) => ({
-          ...d,
-          eff: d.wh > 0 ? (d.sah / d.wh) * 100 : 0
-        }));
-
-      if (!sortedDates.length) {
-        barsContainer.innerHTML = `<div class="status-note" style="width:100%; text-align:center; padding: 20px 8px;">No date-wise efficiency data yet</div>`;
-        return;
-      }
-
-      const maxEff = Math.max(...sortedDates.map((d) => d.eff), 100);
-      if (summaryEl) {
-        const avgAll = sortedDates.reduce((s, d) => s + d.eff, 0) / sortedDates.length;
-        summaryEl.textContent = `${sortedDates.length} Date(s) | Avg Efficiency: ${avgAll.toFixed(1)}%`;
-      }
-
-      barsContainer.innerHTML = sortedDates.map((item) => {
-        const heightPct = Math.max(4, Math.min(100, (item.eff / maxEff) * 100));
-        const shortDate = item.date.length >= 10
-          ? `${item.date.slice(8, 10)}/${item.date.slice(5, 7)}`
-          : item.date;
-        return `
-          <div class="date-eff-col" title="${escapeHtml(item.date)}: ${item.eff.toFixed(1)}% (SAH ${item.sah.toFixed(2)} / WH ${item.wh})">
-            <div class="date-eff-pct-label">${item.eff.toFixed(1)}%</div>
-            <div class="date-eff-track">
-              <div class="date-eff-bar" style="height: ${heightPct.toFixed(1)}%;"></div>
-            </div>
-            <div class="date-eff-date-label">${escapeHtml(shortDate)}</div>
-          </div>
-        `;
-      }).join("");
     }
 
     async function postToGoogleSheet(payload) {
@@ -2492,12 +2460,12 @@
       const sah = (output > 0 && smv > 0) ? Number(((output * smv) / 60).toFixed(4)) : 0;
       const effDecimal = clockHour > 0 ? (sah / clockHour) : 0;
       const effText = clockHour > 0 ? (effDecimal * 100).toFixed(1) + "%" : "0.0%";
-      const extraSah = clockHour > 0 ? Math.max(0, sah - (clockHour * 0.70)) : 0;
-      const incentive = extraSah > 0 ? Number((extraSah * 60 * 0.80).toFixed(2)) : 0;
+      const incentive = calcIncentiveCapped156(sah, clockHour);
       const extra = Math.max(0, Number((output - tgt).toFixed(2)));
 
       const newRow = {
         date: dateVal,
+        dateText: dateVal,
         id,
         name,
         dep,
@@ -2516,8 +2484,9 @@
       };
 
       const entryKey = `${id}||${dateVal}||${style.toLowerCase()}||${operation.toLowerCase()}||${output}||${wh}`;
-      recentSavedEntryKeys.set(entryKey, { date: dateVal, expiresAt: Date.now() + 20000 });
-      lockedDatesByRowSignature.set(buildRowIdentityKey(newRow), { date: dateVal, expiresAt: Date.now() + 20000 });
+      recentSavedEntryKeys.set(entryKey, { date: dateVal, permanent: true });
+      lockedDatesByRowSignature.set(buildRowIdentityKey(newRow), { date: dateVal, permanent: true });
+      savePermanentLockedDates();
 
       markLocalMutation(8000);
       rowData.push(newRow);
@@ -2564,14 +2533,11 @@
       const numOut = parseFloat(outputRaw) || 0;
       const numWh = parseFloat(whRaw) || 0;
 
-      const lookupKey = `${cleanId}||${normDate}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
-      const lockedEntry = recentSavedEntryKeys.get(lookupKey);
-      let finalDate = (lockedEntry && Date.now() < lockedEntry.expiresAt) ? lockedEntry.date : normDate;
-
       const rowSig = `${cleanId}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
       const lockedRowInfo = lockedDatesByRowSignature.get(rowSig);
-      if (lockedRowInfo && Date.now() < lockedRowInfo.expiresAt) {
-        finalDate = lockedRowInfo.date;
+      let finalDate = (lockedRowInfo && lockedRowInfo.date) ? lockedRowInfo.date : normDate;
+      if (!lockedRowInfo && finalDate && /^\d{4}-\d{2}-\d{2}$/.test(finalDate)) {
+        lockedDatesByRowSignature.set(rowSig, { date: finalDate, permanent: true });
       }
 
       return {
@@ -3127,6 +3093,8 @@
       if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
         return;
       }
+      lockedDatesByRowSignature.delete(buildRowIdentityKey(target));
+      savePermanentLockedDates();
       snapshotCurrentRowDates();
       markLocalMutation(8000);
       rowData.splice(globalRowIdx, 1);
@@ -3136,6 +3104,35 @@
       const sanitizedRows = rowData.map((r) => ({
         ...r,
         date: normalizeDateISO(r.date)
+      }));
+      await postToGoogleSheet({ action: "replaceRows", rows: sanitizedRows });
+    };
+
+    window.editRowDate = async function (globalRowIdx) {
+      const target = rowData[globalRowIdx];
+      if (!target) return;
+      const oldDate = normalizeDateISO(target.date);
+      const input = prompt(`Change date for ID ${target.id} (${target.name || "Operator"}) [Format: YYYY-MM-DD]:`, oldDate);
+      if (input === null) return;
+      const newDate = normalizeDateISO(input.trim());
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+        alert("Please enter a valid date in YYYY-MM-DD format (e.g. 2026-12-24).");
+        return;
+      }
+      if (newDate === oldDate) return;
+
+      markLocalMutation(8000);
+      target.date = newDate;
+      target.dateText = newDate;
+      lockedDatesByRowSignature.set(buildRowIdentityKey(target), { date: newDate, permanent: true });
+      savePermanentLockedDates();
+      syncLiveUI();
+      flashStatus(`Date changed for ID ${target.id}: ${oldDate} → ${newDate} (Locked)`);
+
+      const sanitizedRows = rowData.map((r) => ({
+        ...r,
+        date: normalizeDateISO(r.date),
+        dateText: normalizeDateISO(r.date)
       }));
       await postToGoogleSheet({ action: "replaceRows", rows: sanitizedRows });
     };
@@ -3186,7 +3183,7 @@
         const wh = parseFloat(r.wh) || 0;
         const sah = (out > 0 && smvExact > 0) ? Number(((out * smvExact) / 60).toFixed(4)) : 0;
         const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
-        const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
+        const inc = calcIncentiveCapped156(sah, wh);
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -3207,6 +3204,9 @@
           <td>${sah.toFixed(3)}</td>
           <td>${effStr}</td>
           <td><strong>${inc.toFixed(2)}</strong></td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editRowDate(${idx})">Edit Date</button>
+          </td>
           <td>
             <button type="button" class="btn btn-danger" onclick="deleteRowEntry(${idx})">Delete</button>
           </td>
@@ -3244,7 +3244,7 @@
         const wh = parseFloat(r.wh) || 0;
         const sah = (out > 0 && smvExact > 0) ? Number(((out * smvExact) / 60).toFixed(4)) : 0;
         const effStr = wh > 0 ? ((sah / wh) * 100).toFixed(1) + "%" : "0.0%";
-        const inc = wh > 0 ? Number((Math.max(0, sah - (wh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
+        const inc = calcIncentiveCapped156(sah, wh);
 
         const vals = [
           r.serial, r.date, r.id, resolveOperatorName(r.id, r.name), r.dep, r.jobtype, r.line, r.style,
@@ -3296,7 +3296,7 @@
       const totalSah = rec.sah;
       const totalWh = rec.wh;
       const eff = totalWh > 0 ? ((totalSah / totalWh) * 100).toFixed(1) + "%" : "0.0%";
-      const inc = totalWh > 0 ? Number((Math.max(0, totalSah - (totalWh * 0.70)) * 60 * 0.80).toFixed(2)) : 0;
+      const inc = calcIncentiveCapped156(totalSah, totalWh);
       return { totalSah, totalWh, eff, inc };
     }
 
@@ -3496,7 +3496,7 @@
         const out = parseFloat(r.output) || 0;
         const wh = parseFloat(r.wh) || 0;
         const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
+        const inc = calcIncentiveCapped156(sah, wh);
         return s + inc;
       }, 0);
 
@@ -3662,7 +3662,7 @@
         const out = parseFloat(r.output) || 0;
         const wh = parseFloat(r.wh) || 0;
         const sah = (out > 0 && smvExact > 0) ? ((out * smvExact) / 60) : (parseFloat(r.sah) || 0);
-        const inc = wh > 0 ? Math.max(0, sah - (wh * 0.70)) * 60 * 0.80 : 0;
+        const inc = calcIncentiveCapped156(sah, wh);
         return sum + inc;
       }, 0);
 
