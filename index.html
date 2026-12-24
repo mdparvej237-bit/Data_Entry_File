@@ -1792,7 +1792,18 @@
     let localMutationLockUntil = 0;
     let recentSavedEntryKeys = new Map();
     let lockedDatesByRowSignature = new Map();
-    const LOCKED_DATES_STORAGE_KEY = "jl_permanent_locked_dates_v1";
+    const LOCKED_DATES_STORAGE_KEY = "jl_permanent_locked_dates_v2";
+
+    function formatDateLikeSheet(isoStr) {
+      const iso = normalizeDateISO(isoStr);
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return isoStr || "";
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const day = parseInt(m[3], 10);
+      const mon = months[parseInt(m[2], 10) - 1] || m[2];
+      const yr = m[1].slice(2);
+      return `${day}-${mon}-${yr}`;
+    }
     const MAX_INCENTIVE_EFF = 1.56;
 
     function calcIncentiveCapped156(sah, wh) {
@@ -1858,19 +1869,23 @@
       return `${String(r.id || "").trim()}||${String(r.style || "").trim().toLowerCase()}||${String(r.operation || "").trim().toLowerCase()}||${parseFloat(r.output) || 0}||${parseFloat(r.wh) || 0}`;
     }
 
+    function buildRowSlotKey(rowIndex, r) {
+      return `row_${rowIndex}||${String(r.id || "").trim()}||${String(r.style || "").trim().toLowerCase()}||${String(r.operation || "").trim().toLowerCase()}||${parseFloat(r.output) || 0}||${parseFloat(r.wh) || 0}`;
+    }
+
     function snapshotCurrentRowDates() {
+      // Do NOT cross-lock different rows with identical output/WH.
+      // Only explicit Save / Edit Date writes a slot lock.
       let changed = false;
       for (let i = 0; i < rowData.length; i++) {
         const r = rowData[i];
-        const key = buildRowIdentityKey(r);
-        if (lockedDatesByRowSignature.has(key)) continue;
+        const key = buildRowSlotKey(i, r);
         const exactD = normalizeDateISO(r.date);
         if (exactD && /^\d{4}-\d{2}-\d{2}$/.test(exactD)) {
-          lockedDatesByRowSignature.set(key, {
-            date: exactD,
-            permanent: true
-          });
-          changed = true;
+          if (!lockedDatesByRowSignature.has(key)) {
+            lockedDatesByRowSignature.set(key, { date: exactD, permanent: true });
+            changed = true;
+          }
         }
       }
       if (changed) savePermanentLockedDates();
@@ -2483,13 +2498,11 @@
         incentive
       };
 
-      const entryKey = `${id}||${dateVal}||${style.toLowerCase()}||${operation.toLowerCase()}||${output}||${wh}`;
-      recentSavedEntryKeys.set(entryKey, { date: dateVal, permanent: true });
-      lockedDatesByRowSignature.set(buildRowIdentityKey(newRow), { date: dateVal, permanent: true });
-      savePermanentLockedDates();
-
       markLocalMutation(8000);
+      const newSlotIdx = rowData.length;
       rowData.push(newRow);
+      lockedDatesByRowSignature.set(buildRowSlotKey(newSlotIdx, newRow), { date: dateVal, permanent: true });
+      savePermanentLockedDates();
       syncLiveUI();
 
       idInput.value = "";
@@ -2508,7 +2521,7 @@
       await postToGoogleSheet({ action: "saveRow", row: newRow });
     }
 
-    function normalizeSheetRow(rawObj) {
+    function normalizeSheetRow(rawObj, rowIndex) {
       const dateRaw = rawObj.date !== undefined ? rawObj.date : "";
       const idRaw = rawObj.id !== undefined ? rawObj.id : (rawObj.idno !== undefined ? rawObj.idno : "");
       const nameRaw = rawObj.name !== undefined ? rawObj.name : "";
@@ -2533,12 +2546,11 @@
       const numOut = parseFloat(outputRaw) || 0;
       const numWh = parseFloat(whRaw) || 0;
 
-      const rowSig = `${cleanId}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`;
-      const lockedRowInfo = lockedDatesByRowSignature.get(rowSig);
+      const slotKey = (typeof rowIndex === "number")
+        ? `row_${rowIndex}||${cleanId}||${cleanStyle.toLowerCase()}||${cleanOp.toLowerCase()}||${numOut}||${numWh}`
+        : "";
+      const lockedRowInfo = slotKey ? lockedDatesByRowSignature.get(slotKey) : null;
       let finalDate = (lockedRowInfo && lockedRowInfo.date) ? lockedRowInfo.date : normDate;
-      if (!lockedRowInfo && finalDate && /^\d{4}-\d{2}-\d{2}$/.test(finalDate)) {
-        lockedDatesByRowSignature.set(rowSig, { date: finalDate, permanent: true });
-      }
 
       return {
         date: finalDate,
@@ -2606,7 +2618,7 @@
 
         if (Array.isArray(data.rows) && (forceRefresh || Date.now() >= localMutationLockUntil)) {
           rowData = data.rows
-            .map(normalizeSheetRow)
+            .map((r, idx) => normalizeSheetRow(r, idx))
             .filter((r) => r.id !== "" || r.output > 0 || r.wh > 0);
           snapshotCurrentRowDates();
           if (sheetOperations.length === 0) {
@@ -3093,11 +3105,10 @@
       if (!confirm(`Delete entry for ID ${target.id} (${target.name || "Operator"}) on ${target.date}?`)) {
         return;
       }
-      lockedDatesByRowSignature.delete(buildRowIdentityKey(target));
-      savePermanentLockedDates();
-      snapshotCurrentRowDates();
       markLocalMutation(8000);
       rowData.splice(globalRowIdx, 1);
+      lockedDatesByRowSignature.clear();
+      snapshotCurrentRowDates();
       syncLiveUI();
       flashStatus(`Deleted entry for ID ${target.id} from Google Sheet`);
 
@@ -3124,7 +3135,7 @@
       markLocalMutation(8000);
       target.date = newDate;
       target.dateText = newDate;
-      lockedDatesByRowSignature.set(buildRowIdentityKey(target), { date: newDate, permanent: true });
+      lockedDatesByRowSignature.set(buildRowSlotKey(globalRowIdx, target), { date: newDate, permanent: true });
       savePermanentLockedDates();
       syncLiveUI();
       flashStatus(`Date changed for ID ${target.id}: ${oldDate} → ${newDate} (Locked)`);
@@ -3188,7 +3199,7 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${serial}</strong></td>
-          <td>${escapeHtml(r.date)}</td>
+          <td title="${escapeHtml(normalizeDateISO(r.date))}">${escapeHtml(formatDateLikeSheet(r.date))}</td>
           <td>${escapeHtml(r.id)}</td>
           <td>${escapeHtml(resolvedName)}</td>
           <td>${escapeHtml(r.dep)}</td>
@@ -3247,7 +3258,7 @@
         const inc = calcIncentiveCapped156(sah, wh);
 
         const vals = [
-          r.serial, r.date, r.id, resolveOperatorName(r.id, r.name), r.dep, r.jobtype, r.line, r.style,
+          r.serial, formatDateLikeSheet(r.date), r.id, resolveOperatorName(r.id, r.name), r.dep, r.jobtype, r.line, r.style,
           r.operation, smvExact, out, wh, r.tgt,
           Math.max(0, Number(r.extra) || 0), sah.toFixed(3), effStr,
           inc.toFixed(2)
